@@ -6,12 +6,26 @@ namespace NearDupFinder.Test.dominio;
 public class LoginTest
 {
     
-  
+    private Seguridad _servicioLogin;
+    
+    [TestInitialize]
+    public void Inicializar()  
+    { 
+        _servicioLogin = new Seguridad();
+    }
+    
+    [TestCleanup]
+    public void Limpiar() 
+    { 
+        _servicioLogin = null;
+    }
+    
+    
     [TestMethod]
     public void Login_DebeFallar_CuandoEmailEsVacio()
     {
         // Arrange
-        Seguridad _servicioLogin= new Seguridad();
+   
         // Act
         var resultado = _servicioLogin.Autenticar("", "1234");
 
@@ -23,7 +37,7 @@ public class LoginTest
     public void Login_DebeFallar_CuandoPasswordEsVacio()
     {
         // Arrange
-        Seguridad _servicioLogin= new Seguridad();
+        
         
         // Act
         var resultado = _servicioLogin.Autenticar("usuario@gmail.com", "");
@@ -37,7 +51,7 @@ public class LoginTest
     public void Login_DebeFallar_CuandoEmailNoTieneFormatoValido()
     {
         // Arrange
-        Seguridad _servicioLogin= new Seguridad();
+    
         
         // Act
         var resultado = _servicioLogin.Autenticar("usuariogmail.com", "1234");
