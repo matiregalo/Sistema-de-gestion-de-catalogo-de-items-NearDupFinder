@@ -24,10 +24,12 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install dependencies
-        run: dotnet restore ./NearDupFinder/NearDupFinder.sln 
+        run: dotnet restore
+        working-directory: ./NearDupFinder
 
       - name: Run build
         run: dotnet build --configuration Release
+        working-directory: ./NearDupFinder
 
   test:
     name: Test
@@ -52,7 +54,8 @@ jobs:
 
       - name: Generate Test Results
         run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFilePrefix=test-results" --results-directory ./coverage
-
+        working-directory: ./NearDupFinder
+        
       - name: Uploaded Test Results
         uses: dorny/test-reporter@v1
         if: always()
