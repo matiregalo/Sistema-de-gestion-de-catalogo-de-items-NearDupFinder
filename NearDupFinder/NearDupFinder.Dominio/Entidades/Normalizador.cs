@@ -36,4 +36,5 @@ public class Normalizador
         string retorno = stringBuilder.ToString().Normalize(NormalizationForm.FormC).ToLower();
         return retorno;
     }
+    
 }
