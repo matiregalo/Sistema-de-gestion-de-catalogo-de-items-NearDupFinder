@@ -4,20 +4,24 @@ namespace NearDupFinder.Dominio;
 
 public class CatalogoProductos
 {
-    public string titulo { get; set; }
+        public string titulo { get; set; }
+        public string? descripcion { get; set; }
 
-    public CatalogoProductos(string titulo)
-    {
-        if (string.IsNullOrWhiteSpace(titulo))
+        public CatalogoProductos(string titulo)
         {
-            throw new CatalogoProductosException("No se soporta títulos vacíos");
+            if (string.IsNullOrWhiteSpace(titulo))
+            {
+                throw new CatalogoProductosException("No se soporta títulos vacíos");
+            }
+            if (titulo.Length>120)
+            {
+                throw new CatalogoProductosException("El titulo debe tener una longitud menor a 120 caracteres");
+            }
+            this.titulo = titulo;
         }
-
-        if (titulo.Length > 120)
+        public CatalogoProductos(string titulo, string? descripcion)
+            : this(titulo) 
         {
-            throw new CatalogoProductosException("El titulo debe tener una longitud menor a 120 caracteres");
+            this.descripcion = descripcion;
         }
-
-        this.titulo = titulo;
-    }
 }

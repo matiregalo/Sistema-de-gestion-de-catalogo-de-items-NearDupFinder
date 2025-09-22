@@ -25,5 +25,20 @@ public class CatalagoTest
     
             Assert.AreEqual("El titulo debe tener una longitud menor a 120 caracteres", exception.Message);
         }
+        [TestMethod]
+        public void CatalogoProductos_TituloValido_SinDescripcion()
+        {
+            CatalogoProductos catalogoProductos = new CatalogoProductos("Producto válido");
+            Assert.AreEqual("Producto válido", catalogoProductos.titulo);
+            Assert.IsNull(catalogoProductos.descripcion);
+        }
+
+        [TestMethod]
+        public void CatalogoProductos_DescOpc()
+        {
+            CatalogoProductos catalogoProductos = new CatalogoProductos("Mi producto", "Detalle del producto");
+            Assert.AreEqual("Mi producto", catalogoProductos.titulo);
+            Assert.AreEqual("Detalle del producto", catalogoProductos.descripcion);
+        }
 
 }
