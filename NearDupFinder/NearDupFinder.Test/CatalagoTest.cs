@@ -40,5 +40,17 @@ public class CatalagoTest
             Assert.AreEqual("Mi producto", catalogoProductos.titulo);
             Assert.AreEqual("Detalle del producto", catalogoProductos.descripcion);
         }
-
+    
+            [TestMethod]
+            public void CatalogoProductos_DescMayor400_LanzaCatalogoProductosException()
+            {
+                string descripcion = new string('D', 401);
+                string titulo = new string('A', 100);
+                CatalogoProductosException exception = Assert.ThrowsException<CatalogoProductosException>(() =>
+                {
+                    CatalogoProductos catalogoProductos = new CatalogoProductos(titulo, descripcion);
+                });
+        
+                Assert.AreEqual("La descripcion debe tener una longitud menor a 400 caracteres", exception.Message);
+            }
 }

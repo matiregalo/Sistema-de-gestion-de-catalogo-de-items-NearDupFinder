@@ -22,6 +22,10 @@ public class CatalogoProductos
         public CatalogoProductos(string titulo, string? descripcion)
             : this(titulo) 
         {
+            if (descripcion.Length>400)
+            {
+                throw new CatalogoProductosException("La descripcion debe tener una longitud menor a 140 caracteres");
+            }
             this.descripcion = descripcion;
         }
 }
