@@ -65,6 +65,9 @@ public class ItemTest
         
         item.Titulo = "Producto valido";
         item.Descripcion = "Descripcion valida";
+        item.Marca = "Marca valida";
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
         
         item.Validar();
     }
@@ -86,6 +89,10 @@ public class ItemTest
         var item = new Item();
         item.Titulo = new String('A', 120);
         item.Descripcion = "Descripcion valida";
+        item.Marca = "Marca valida";
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
+
         item.Validar();
     }
     [TestMethod]
@@ -94,6 +101,10 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "A";
         item.Descripcion = "Descripcion valida";
+        item.Marca = "Marca valida";
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
+
         item.Validar();
     }
     #endregion
@@ -152,6 +163,10 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "Producto válido";
         item.Descripcion = new string('D', 400); 
+        item.Marca = "Marca valida";
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
+
             
         item.Validar();
     }
@@ -161,11 +176,119 @@ public class ItemTest
     {
         var item = new Item();
         item.Titulo = "Producto válido";
-        item.Descripcion = "D"; 
+        item.Descripcion = "D";
+        item.Marca = "Marca valida";
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
+
             
         item.Validar();
     }
 
+    
+    #endregion
+    
+    #region marca
+    [TestMethod]
+    
+    public void ItemValidarLongitudFueraMaxMarca()
+    {
+        
+        var item = new Item();
+        item.Titulo = "Producto valido";
+        item.Descripcion = "Descripcion valida";
+        item.Marca = new string('M', 61); 
+            
+        
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
+
+        Assert.AreEqual("la marca no debe exceder 60 caracteres",excepcion.Message);
+    }
+
+    [TestMethod]
+    public void ItemValidarLongitud60CaracteresDescripcion()
+    {
+        
+        var item = new Item();
+        item.Titulo = "Producto válido";
+        item.Descripcion = "Descripción válida";
+        item.Marca = new string('M', 60); 
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
+
+            
+        
+        item.Validar();
+    }
+    #endregion
+    
+    #region modelo
+    public void ItemValidarLongitudFueraMaxModelo()
+    {
+        
+        var item = new Item();
+        item.Titulo = "Producto valido";
+        item.Descripcion = "Descripcion valida";
+        item.Marca = "Marca valida";
+        item.Modelo = new string('M', 61); 
+        item.Categoria = "categoria valida";
+
+            
+        
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
+
+        Assert.AreEqual("el modelo no debe exceder 60 caracteres",excepcion.Message);
+    }
+
+    [TestMethod]
+    public void ItemValidarLongitud60CaracteresModelo()
+    {
+        
+        var item = new Item();
+        item.Titulo = "Producto válido";
+        item.Descripcion = "Descripción válida";
+        item.Marca = new string('M', 60);
+        item.Modelo = "modelo valido";
+        item.Categoria = "categoria valida";
+
+            
+        
+        item.Validar();
+    }
+    #endregion
+    
+    #region categoria
+    public void ItemValidarLongitudFueraMaxCategoria()
+    {
+        
+        var item = new Item();
+        item.Titulo = "Producto valido";
+        item.Descripcion = "Descripcion valida";
+        item.Marca = "Marca valida";
+        item.Modelo = "Modelo valido";
+        item.Categoria = new string ('A', 41);
+            
+        
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
+
+        Assert.AreEqual("la categoria no debe exceder 40 caracteres",excepcion.Message);
+    }
+
+    [TestMethod]
+    public void ItemValidarLongitud60CaracteresCategoria()
+    {
+        
+        var item = new Item();
+        item.Titulo = "Producto válido";
+        item.Descripcion = "Descripción válida";
+        item.Categoria = new string('A', 40);
+        item.Modelo = "modelo valido";
+        item.Marca = "Marca valida";
+
+            
+        
+        item.Validar();
+    }
     
     #endregion
     
