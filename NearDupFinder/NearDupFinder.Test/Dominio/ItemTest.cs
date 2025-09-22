@@ -62,8 +62,35 @@ public class ItemTest
     public void ItemValidarConTitulo()
     {
         var item = new Item();
+        
         item.Titulo = "Producto válido";
         
+        item.Validar();
+    }
+
+    [TestMethod]
+    public void ItemValidarLongitudFueraMaxTitulo()
+    {
+        var item = new Item();
+        
+        item.Titulo = new String('A', 121);
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
+
+        Assert.AreEqual("El titulo no debe exceder 120 caracteres",excepcion.Message);
+    }
+
+    [TestMethod]
+    public void ItemValidarLongitud120CaracteresTitulo()
+    {
+        var item = new Item();
+        item.Titulo = new String('A', 120);
+        item.Validar();
+    }
+    [TestMethod]
+    public void ItemValidarLongitudMinimaCaracteresTitulo()
+    {
+        var item = new Item();
+        item.Titulo = "A";
         item.Validar();
     }
     #endregion

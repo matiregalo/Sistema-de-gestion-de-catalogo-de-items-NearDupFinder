@@ -23,6 +23,10 @@ public class Item
         {
             throw new InvalidItemException("El titulo es obligatorio");
         }
+        if (Titulo.Length > 120)
+        {
+            throw new InvalidItemException("El titulo no debe exceder 120 caracteres");
+        }
     }
 
 }
