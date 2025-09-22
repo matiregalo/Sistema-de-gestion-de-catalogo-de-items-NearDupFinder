@@ -68,7 +68,7 @@ public class ItemTest
         item.Marca = "Marca valida";
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
-        
+        item.Catalogo = _catalogoTest;
         item.Validar();
     }
 
@@ -92,6 +92,7 @@ public class ItemTest
         item.Marca = "Marca valida";
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
+        item.Catalogo = _catalogoTest;
 
         item.Validar();
     }
@@ -104,6 +105,7 @@ public class ItemTest
         item.Marca = "Marca valida";
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
+        item.Catalogo = _catalogoTest;
 
         item.Validar();
     }
@@ -166,6 +168,7 @@ public class ItemTest
         item.Marca = "Marca valida";
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
+        item.Catalogo = _catalogoTest;
 
             
         item.Validar();
@@ -180,6 +183,7 @@ public class ItemTest
         item.Marca = "Marca valida";
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
+        item.Catalogo = _catalogoTest;
 
             
         item.Validar();
@@ -215,6 +219,7 @@ public class ItemTest
         item.Marca = new string('M', 60); 
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
+        item.Catalogo = _catalogoTest;
 
             
         
@@ -250,6 +255,7 @@ public class ItemTest
         item.Marca = new string('M', 60);
         item.Modelo = "modelo valido";
         item.Categoria = "categoria valida";
+        item.Catalogo = _catalogoTest;
 
             
         
@@ -284,12 +290,78 @@ public class ItemTest
         item.Categoria = new string('A', 40);
         item.Modelo = "modelo valido";
         item.Marca = "Marca valida";
+        item.Catalogo = _catalogoTest;
 
             
         
         item.Validar();
     }
     
+    #endregion
+    
+    #region catalogo
+    //public class Catalogo
+    //{
+      //  public int Id { get; set; }
+        //public string? Titulo { get; set; }
+        //public string? Descripcion { get; set; }
+    //}
+    private Catalogo _catalogoTest;
+    
+    [TestInitialize]
+    public void Setup()
+    {
+        _catalogoTest = new Catalogo 
+        { 
+            Id = 1, 
+            Titulo = "Catálogo Test",
+            Descripcion = "Descripción del catálogo"
+        };
+    }
+    
+    [TestMethod]
+    public void Item_PuedeAsignarCatalogo()
+    {
+        // Arrange
+        var item = new Item();
+            
+        // Act
+        item.Catalogo = _catalogoTest;
+            
+        // Assert
+        Assert.AreEqual(_catalogoTest, item.Catalogo);
+        Assert.AreEqual(1, item.Catalogo.Id);
+    }
+
+    [TestMethod]
+    //[ExpectedException(typeof(InvalidItemException))]
+    public void ValidarItem_CatalogoNulo_DebeLanzarExcepcion()
+    {
+        // Arrange
+        var item = new Item();
+        item.Titulo = "Producto válido";
+        item.Descripcion = "Descripción válida";
+        item.Catalogo = null; // Sin catálogo
+            
+        // Act & Assert
+        //item.Validar();
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
+
+        Assert.AreEqual("El catalogo es obligatorio",excepcion.Message);
+    }
+
+    [TestMethod]
+    public void ValidarItem_ConCatalogo_NoDebeLanzarExcepcion()
+    {
+        // Arrange
+        var item = new Item();
+        item.Titulo = "Producto válido";
+        item.Descripcion = "Descripción válida";
+        item.Catalogo = _catalogoTest;
+            
+        // Act & Assert
+        item.Validar();
+    }
     #endregion
     
 }
