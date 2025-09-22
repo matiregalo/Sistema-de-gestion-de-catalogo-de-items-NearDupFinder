@@ -1,4 +1,6 @@
+using Moq;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Test.dominio;
 
@@ -7,17 +9,24 @@ public class LoginTest
 {
     
     private Seguridad _servicioLogin;
+    private Mock<IServicioSeguridadHash> _mockServicioSeguridadHash;
+    private Mock<IUsuarioRepositorio> _mockRepositorio;
+    
     
     [TestInitialize]
     public void Inicializar()  
     { 
-        _servicioLogin = new Seguridad();
+        _mockRepositorio = new Mock<IUsuarioRepositorio>();
+        _mockServicioSeguridadHash = new Mock<IServicioSeguridadHash>();
+        _servicioLogin = new Seguridad(_mockRepositorio.Object, _mockServicioSeguridadHash.Object);
     }
     
     [TestCleanup]
     public void Limpiar() 
     { 
         _servicioLogin = null;
+        _mockRepositorio = null;
+        _mockServicioSeguridadHash = null;
     }
     
     
@@ -51,11 +60,24 @@ public class LoginTest
     public void Login_DebeFallar_CuandoEmailNoTieneFormatoValido()
     {
         // Arrange
-    
         
         // Act
         var resultado = _servicioLogin.Autenticar("usuariogmail.com", "1234");
 
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+
+    
+    [TestMethod]
+    public void Login_DebeFallar_SiUsuarioNoExiste()
+    {
+        // Arrange  
+        _mockRepositorio.Setup(repo => repo.BuscarPorEmail(It.IsAny<string>())).Returns((Usuario)null);
+
+        // Act
+        var resultado = _servicioLogin.Autenticar("noexiste@gmail.com", "1234");
+        
         // Assert
         Assert.IsFalse(resultado);
     }
