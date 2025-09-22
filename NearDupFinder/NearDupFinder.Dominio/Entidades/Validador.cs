@@ -1,4 +1,5 @@
 using System.Net.Mail;
+using NearDupFinder.Dominio.Exceptions;
 
 namespace NearDupFinder.Dominio.Entidades;
 
@@ -21,5 +22,13 @@ public class Validador
             return false;
         }
 
+    }
+    
+    public static void IsPasswordValido(string password)
+    {
+        if (password.Length < 8)
+        {
+            throw new LoginException("El password debe tener al menos 8 caracteres.");
+        }
     }
 }
