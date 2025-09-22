@@ -23,10 +23,11 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install dependencies
-        run: dotnet restore
+        run: dotnet restore NearDupFinder/NearDupFinder.sln
 
       - name: Run build
-        run: dotnet build --configuration Release
+        run: dotnet build NearDupFinder/NearDupFinder.sln --configuration Release
+
 
   test:
     name: Test
@@ -44,13 +45,15 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install Dependencies
-        run: dotnet restore
+        run: dotnet restore NearDupFinder/NearDupFinder.sln
+
 
       - name: Run Build
-        run: dotnet build --configuration Release
+        run: dotnet build NearDupFinder/NearDupFinder.sln --configuration Release
+
 
       - name: Generate Test Results
-        run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFilePrefix=test-results" --results-directory ./coverage
+        run: dotnet test NearDupFinder/NearDupFinder.sln --configuration Release --no-build --verbosity normal --logger "trx;LogFilePrefix=test-results" --results-directory ./coverage
 
       - name: Uploaded Test Results
         uses: dorny/test-reporter@v1
@@ -68,7 +71,7 @@ jobs:
           only-summary: false
 
       - name: Generate Test Coverage
-        run: dotnet test --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage --settings .runsettings
+        run: dotnet test NearDupFinder/NearDupFinder.sln --configuration Release --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage --settings .runsettings
 
       - name: Join Coverage Reports
         uses: danielpalme/ReportGenerator-GitHub-Action@5.3.9
@@ -124,7 +127,7 @@ jobs:
 
            if echo $LATEST | egrep '^[0-9]+\.[0-9]+$'; then
             BUMPED="${LATEST}.0"
-          else
+          else  
             BUMPED=$(echo $LATEST | awk -F. '{ print $1 "." $2 "." ($3 + 1) }')
           fi
 
