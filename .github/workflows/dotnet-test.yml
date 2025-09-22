@@ -7,6 +7,7 @@ on:
 
 env:
   DOTNET_VERSION: '8.0.x'
+  WORKING_DIRECTORY: ./NearDupFinder 
 
 jobs:
   build:
@@ -27,7 +28,6 @@ jobs:
 
       - name: Run build
         run: dotnet build NearDupFinder/NearDupFinder.sln --configuration Release
-
 
   test:
     name: Test
@@ -54,7 +54,7 @@ jobs:
 
       - name: Generate Test Results
         run: dotnet test NearDupFinder/NearDupFinder.sln --configuration Release --no-build --verbosity normal --logger "trx;LogFilePrefix=test-results" --results-directory ./coverage
-
+        
       - name: Uploaded Test Results
         uses: dorny/test-reporter@v1
         if: always()
