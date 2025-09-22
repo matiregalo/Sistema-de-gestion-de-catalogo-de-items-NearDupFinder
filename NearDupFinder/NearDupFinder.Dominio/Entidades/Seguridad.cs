@@ -10,6 +10,9 @@ public class Seguridad
         if (string.IsNullOrEmpty(password))
             return false;
         
+        if (!Validador.IsEmailValido(email)) 
+            return false;
+        
         return true;
     }
 }
