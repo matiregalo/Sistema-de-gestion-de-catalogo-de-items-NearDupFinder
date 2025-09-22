@@ -16,4 +16,16 @@ public class PasswordValidatorTest
         // Act & Assert
         Validador.IsPasswordValido(passwordCorta);
     }
+    
+    [TestMethod]
+    [ExpectedException(typeof(LoginException))]
+    public void Validate_DebeLanzarArgumentException_SiPasswordNoTieneMayuscula()
+    {
+        // Arrange
+        var passwordSinMayuscula = "password123!";
+
+        // Act & Assert
+        Validador.IsPasswordValido(passwordSinMayuscula);
+    }
+    
 }

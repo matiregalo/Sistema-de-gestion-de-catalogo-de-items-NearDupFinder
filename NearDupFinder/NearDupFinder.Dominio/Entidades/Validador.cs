@@ -30,5 +30,10 @@ public class Validador
         {
             throw new LoginException("El password debe tener al menos 8 caracteres.");
         }
+        
+        if (!password.Any(char.IsUpper))
+        {
+            throw new LoginException("El password debe contener al menos una letra mayúscula.");
+        }
     }
 }
