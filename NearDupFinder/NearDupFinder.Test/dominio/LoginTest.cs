@@ -81,5 +81,27 @@ public class LoginTest
         // Assert
         Assert.IsFalse(resultado);
     }
+    
+    [TestMethod]
+    public void Login_DebeFallar_SiPasswordEsIncorrecto()
+    {
+        // Arrange
+        var usuarioFalso = new Usuario
+        {
+            Email = "usuario@gmail.com", 
+            Nombre ="Juan",
+            Apellido="", 
+            FechaNacimiento=DateTime.Now
+        };
+        _mockRepositorio.Setup(repo => repo.BuscarPorEmail("usuario@gmail.com")).Returns(usuarioFalso);
+        _mockServicioSeguridadHash.Setup(s => s.Verificar("password_incorrecto", "hash_correcto")).Returns(false);
+
+        // Act
+        var resultado = _servicioLogin.Autenticar("usuario@gmail.com", "password_incorrecto");
+
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+
 
 }

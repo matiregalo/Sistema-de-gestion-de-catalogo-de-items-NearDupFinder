@@ -32,6 +32,14 @@ public class Seguridad
             return false;
         }
         
+        var passwordValido =  _servicioHash.Verificar(password, usuario.PasswordHash);
+
+        if (!passwordValido)
+        {
+            return false;
+        } 
+
+        
         return true;
     }
 }
