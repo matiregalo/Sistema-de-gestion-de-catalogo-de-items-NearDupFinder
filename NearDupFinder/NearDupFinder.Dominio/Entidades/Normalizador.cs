@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 namespace NearDupFinder.Dominio.Entidades;
 
 public class Normalizador
@@ -7,8 +10,27 @@ public class Normalizador
         if (string.IsNullOrEmpty(texto))
             return string.Empty;
 
-        var textoProcesado = texto.ToLower();
+        var textoProcesado = QuitarTildes(texto.ToLower());
         
         return textoProcesado;
+    }
+    
+    
+    private static string QuitarTildes(string texto)
+    {
+        string textoNormalizado = texto.Normalize(NormalizationForm.FormD);
+        var stringBuilder = new StringBuilder();
+
+        foreach (var c in textoNormalizado)
+        {
+            var unicodeCategory = CharUnicodeInfo.GetUnicodeCategory(c);
+            if (unicodeCategory != UnicodeCategory.NonSpacingMark)
+            {
+                stringBuilder.Append(c);
+            }
+        }
+
+        string retorno = stringBuilder.ToString().Normalize(NormalizationForm.FormC).ToLower();
+        return retorno;
     }
 }

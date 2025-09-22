@@ -19,4 +19,19 @@ public class NormalizadorTest
         // Assert
         Assert.AreEqual(esperado, resultado);
     }
+    
+    
+    [TestMethod]
+    public void Normalizar_DebeRemoverTildes()
+    {
+        // Arrange
+        var texto = "Pingüino Ágil";
+        var esperado = "pinguino agil";  
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
 }
