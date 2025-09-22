@@ -24,7 +24,7 @@ public class CatalogoProductos
         {
             if (descripcion.Length>400)
             {
-                throw new CatalogoProductosException("La descripcion debe tener una longitud menor a 140 caracteres");
+                throw new CatalogoProductosException("La descripcion debe tener una longitud menor a 400 caracteres");
             }
             this.descripcion = descripcion;
         }
