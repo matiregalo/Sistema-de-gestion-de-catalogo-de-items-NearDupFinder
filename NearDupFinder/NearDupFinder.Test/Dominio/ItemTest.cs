@@ -65,9 +65,6 @@ public class ItemTest
         
         item.Titulo = "Producto valido";
         item.Descripcion = "Descripcion valida";
-        item.Marca = "Marca valida";
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
         item.Catalogo = _catalogoTest;
         item.Validar();
     }
@@ -89,9 +86,6 @@ public class ItemTest
         var item = new Item();
         item.Titulo = new String('A', 120);
         item.Descripcion = "Descripcion valida";
-        item.Marca = "Marca valida";
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
         item.Catalogo = _catalogoTest;
 
         item.Validar();
@@ -102,9 +96,6 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "A";
         item.Descripcion = "Descripcion valida";
-        item.Marca = "Marca valida";
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
         item.Catalogo = _catalogoTest;
 
         item.Validar();
@@ -165,9 +156,6 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "Producto válido";
         item.Descripcion = new string('D', 400); 
-        item.Marca = "Marca valida";
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
         item.Catalogo = _catalogoTest;
 
             
@@ -180,9 +168,6 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "Producto válido";
         item.Descripcion = "D";
-        item.Marca = "Marca valida";
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
         item.Catalogo = _catalogoTest;
 
             
@@ -217,8 +202,6 @@ public class ItemTest
         item.Titulo = "Producto válido";
         item.Descripcion = "Descripción válida";
         item.Marca = new string('M', 60); 
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
         item.Catalogo = _catalogoTest;
 
             
@@ -234,9 +217,8 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "Producto valido";
         item.Descripcion = "Descripcion valida";
-        item.Marca = "Marca valida";
         item.Modelo = new string('M', 61); 
-        item.Categoria = "categoria valida";
+        
 
             
         
@@ -252,9 +234,7 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "Producto válido";
         item.Descripcion = "Descripción válida";
-        item.Marca = new string('M', 60);
-        item.Modelo = "modelo valido";
-        item.Categoria = "categoria valida";
+        item.Modelo = new string('A', 60); 
         item.Catalogo = _catalogoTest;
 
             
@@ -270,8 +250,6 @@ public class ItemTest
         var item = new Item();
         item.Titulo = "Producto valido";
         item.Descripcion = "Descripcion valida";
-        item.Marca = "Marca valida";
-        item.Modelo = "Modelo valido";
         item.Categoria = new string ('A', 41);
             
         
@@ -288,8 +266,6 @@ public class ItemTest
         item.Titulo = "Producto válido";
         item.Descripcion = "Descripción válida";
         item.Categoria = new string('A', 40);
-        item.Modelo = "modelo valido";
-        item.Marca = "Marca valida";
         item.Catalogo = _catalogoTest;
 
             
@@ -300,12 +276,7 @@ public class ItemTest
     #endregion
     
     #region catalogo
-    //public class Catalogo
-    //{
-      //  public int Id { get; set; }
-        //public string? Titulo { get; set; }
-        //public string? Descripcion { get; set; }
-    //}
+  
     private Catalogo _catalogoTest;
     
     [TestInitialize]
@@ -322,29 +293,28 @@ public class ItemTest
     [TestMethod]
     public void Item_PuedeAsignarCatalogo()
     {
-        // Arrange
+        
         var item = new Item();
             
-        // Act
+        
         item.Catalogo = _catalogoTest;
             
-        // Assert
+        
         Assert.AreEqual(_catalogoTest, item.Catalogo);
         Assert.AreEqual(1, item.Catalogo.Id);
     }
 
     [TestMethod]
-    //[ExpectedException(typeof(InvalidItemException))]
+    
     public void ValidarItem_CatalogoNulo_DebeLanzarExcepcion()
     {
-        // Arrange
+        
         var item = new Item();
         item.Titulo = "Producto válido";
         item.Descripcion = "Descripción válida";
-        item.Catalogo = null; // Sin catálogo
+        item.Catalogo = null; 
             
-        // Act & Assert
-        //item.Validar();
+        
         var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
 
         Assert.AreEqual("El catalogo es obligatorio",excepcion.Message);
@@ -353,13 +323,13 @@ public class ItemTest
     [TestMethod]
     public void ValidarItem_ConCatalogo_NoDebeLanzarExcepcion()
     {
-        // Arrange
+        
         var item = new Item();
         item.Titulo = "Producto válido";
         item.Descripcion = "Descripción válida";
         item.Catalogo = _catalogoTest;
             
-        // Act & Assert
+        
         item.Validar();
     }
     #endregion
