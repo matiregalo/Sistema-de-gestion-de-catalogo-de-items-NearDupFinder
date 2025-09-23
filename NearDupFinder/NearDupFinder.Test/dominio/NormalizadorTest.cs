@@ -20,7 +20,6 @@ public class NormalizadorTest
         Assert.AreEqual(esperado, resultado);
     }
     
-    
     [TestMethod]
     public void Normalizar_DebeRemoverTildes()
     {
@@ -35,13 +34,26 @@ public class NormalizadorTest
         Assert.AreEqual(esperado, resultado);
     }
     
-    
     [TestMethod]
     public void Normalizar_DebeReemplazarNoAlfanumericosPorEspacio()
     {
         // Arrange
         var texto = "Hola, Mundo! ¿100%?";
         var esperado = "hola mundo 100";  
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
+    
+    [TestMethod]
+    public void Normalizar_DebeColapsarEspaciosMultiplesYRecortarExtremos()
+    {
+        // Arrange
+        var texto = "  Hola   Mundo  ";
+        var esperado = "hola mundo";
 
         // Act
         var resultado = Normalizador.Normalizar(texto);
@@ -64,5 +76,31 @@ public class NormalizadorTest
         Assert.AreEqual(esperado, resultado);
     }
     
-    
+    [TestMethod]
+    public void Normalizar_DebeDevolverVacioSiTextoEsNull()
+    {
+        // Arrange
+        string? texto = null;
+        var esperado = string.Empty;
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
+
+    [TestMethod]
+    public void Normalizar_DebeDevolverVacioSiTextoEsCadenaVacia()
+    {
+        // Arrange
+        string texto = "";
+        var esperado = string.Empty;
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
 }
