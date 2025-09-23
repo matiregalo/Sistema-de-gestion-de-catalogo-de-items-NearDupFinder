@@ -35,5 +35,11 @@ public class Validador
         {
             throw new LoginException("El password debe contener al menos una letra mayúscula.");
         }
+        
+        if (!password.Any(char.IsLower))
+        {
+            throw new LoginException("El password debe contener al menos una letra minúscula.");
+        }
     }
+    
 }
