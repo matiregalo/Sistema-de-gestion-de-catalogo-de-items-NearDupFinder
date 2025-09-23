@@ -1,4 +1,5 @@
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 
 namespace NearDupFinder.Test.dominio;
 
@@ -26,14 +27,14 @@ public class ProductoTest
     [DataRow(null)]
     [DataRow("")]
     [DataRow(" ")]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(ProductoException))]
     public void Constructor_DebeLanzarExcepcion_SiTituloEsNuloOVacio(string tituloInvalido)
     {
         new Producto(1, tituloInvalido, "una descripción");
     }
     
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(ProductoException))]
     public void Constructor_DebeLanzarExcepcion_SiTituloExcede120Caracteres()
     {
         var tituloLargo = new string('a', 121);
@@ -41,7 +42,7 @@ public class ProductoTest
     }
     
     [TestMethod]
-    [ExpectedException(typeof(ArgumentException))]
+    [ExpectedException(typeof(ProductoException))]
     public void Constructor_DebeLanzarExcepcion_SiDescripcionExcede400Caracteres()
     {
         var descripcionLarga = new string('a', 401);

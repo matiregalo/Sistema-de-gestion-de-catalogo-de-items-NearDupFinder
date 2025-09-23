@@ -1,3 +1,5 @@
+using NearDupFinder.Dominio.Exceptions;
+
 namespace NearDupFinder.Dominio.Entidades;
 
 
@@ -10,16 +12,16 @@ public class Producto
     public Producto(int id, string titulo, string descripcion)
     { 
         if (string.IsNullOrWhiteSpace(titulo))
-            throw new ArgumentException("El título es obligatorio.", nameof(titulo));
+            throw new ProductoException("El título es obligatorio.");
         
         if (titulo.Length > 120)
-            throw new ArgumentException("El título no puede exceder los 120 caracteres.", nameof(titulo));
+            throw new ProductoException("El título no puede exceder los 120 caracteres.");
         
         if (string.IsNullOrEmpty(descripcion))
-            throw new ArgumentException("La descripción es obligatoria.", nameof(descripcion));
+            throw new ProductoException("La descripción es obligatoria.");
         
         if (descripcion.Length > 400)
-            throw new ArgumentException("La descripción no puede exceder los 400 caracteres.", nameof(descripcion));
+            throw new ProductoException("La descripción no puede exceder los 400 caracteres.");
         
         Id = id;
         Titulo = titulo;
