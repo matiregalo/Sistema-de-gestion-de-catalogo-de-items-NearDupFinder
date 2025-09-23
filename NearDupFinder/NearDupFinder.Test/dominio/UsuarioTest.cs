@@ -39,4 +39,21 @@ public class UsuarioTest
         Assert.AreEqual(email, usuario.Email);
         Assert.AreEqual(fechaNacimiento, usuario.FechaNacimiento);
     }
+    
+    [TestMethod]
+    public void Constructor_DeberiaLanzarArgumentException_CuandoNombreEsVacio()
+    {
+        // Arrange
+        string nombre = "";
+        string apellido = "Mendez";
+        string email = "test@test.com";
+        DateTime fecha = new DateTime(1981, 3, 23);
+
+        // Act & Assert
+        // Verificamos que la excepción se lanza exactamente al llamar al constructor.
+        Assert.ThrowsException<ArgumentException>(() => 
+        {
+            new Usuario(nombre, apellido, email, fecha);
+        });
+    }
 }
