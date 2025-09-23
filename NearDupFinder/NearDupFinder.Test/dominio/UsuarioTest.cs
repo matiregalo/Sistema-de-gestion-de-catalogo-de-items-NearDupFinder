@@ -56,4 +56,21 @@ public class UsuarioTest
             new Usuario(nombre, apellido, email, fecha);
         });
     }
+    
+    
+    [TestMethod]
+    public void Constructor_DeberiaLanzarArgumentException_CuandoApellidoEsVacio()
+    {
+        // Arrange
+        string nombre = "Sebastian";
+        string apellido = "";
+        string email = "test@test.com";
+        DateTime fecha = new DateTime(1981, 3, 23);
+         
+        // Act & Assert
+          Assert.ThrowsException<ArgumentException>(() => 
+        {
+            new Usuario(nombre, apellido, email, fecha);
+        });
+    }
 }
