@@ -37,12 +37,12 @@ public class ItemRepositorio : IItemRepositorio
             throw new ItemNotFoundException($"Item con ID {item.Id} no encontrado");
         }
             
-        // Actualizar el item en la lista
+        
         var index = items.IndexOf(existingItem);
         items[index] = item;
     }
 
-    // GREEN Ciclo 12: Delete
+    
     public void Delete(int id)
     {
         var item = items.FirstOrDefault(i => i.Id == id);
@@ -55,7 +55,7 @@ public class ItemRepositorio : IItemRepositorio
     }
 }
     
-// Excepción para item no encontrado
+
 public class ItemNotFoundException : Exception
 {
     public ItemNotFoundException() : base() { }

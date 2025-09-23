@@ -115,6 +115,7 @@ public class ItemTest
         Assert.AreEqual("descripcion del item",item.Descripcion);
     }
     
+    [TestMethod]
     public void ItemValidarDescripcionNull()
     {
         var item = new Item();
@@ -211,6 +212,7 @@ public class ItemTest
     #endregion
     
     #region modelo
+    [TestMethod]
     public void ItemValidarLongitudFueraMaxModelo()
     {
         
@@ -244,6 +246,7 @@ public class ItemTest
     #endregion
     
     #region categoria
+    [TestMethod]
     public void ItemValidarLongitudFueraMaxCategoria()
     {
         
