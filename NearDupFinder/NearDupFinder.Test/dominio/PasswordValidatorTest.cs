@@ -60,4 +60,14 @@ public class PasswordValidatorTest
         // Act & Assert
         Validador.IsPasswordValido(passwordSinEspecial);
     }
+    
+    [TestMethod]
+    public void Validate_NoDebeLanzarExcepcion_SiPasswordEsValida()
+    {
+        // Arrange
+        var passwordValida = "Password123!";
+
+        // Act
+        Validador.IsPasswordValido(passwordValida); 
+    }
 }
