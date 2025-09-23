@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace NearDupFinder.Dominio.Entidades;
 
@@ -8,6 +9,8 @@ public class Normalizador
     public static string? Normalizar(string texto)
     { 
         var textoProcesado =  QuitarTildes(texto.ToLower());
+        textoProcesado = Regex.Replace(textoProcesado, "[^a-z0-9]", " ");
+        textoProcesado = Regex.Replace(textoProcesado, @"\s+", " ").Trim();
         return textoProcesado;
     }
     
