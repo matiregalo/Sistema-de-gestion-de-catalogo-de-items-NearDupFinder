@@ -26,5 +26,11 @@ public class Producto
         Descripcion = descripcion;
     }
  
+    public void Actualizar(string nuevoTitulo, string nuevaDescripcion)
+    {
+        Titulo = nuevoTitulo;
+        Descripcion = nuevaDescripcion;
+    }
+
     
 }

@@ -47,4 +47,20 @@ public class ProductoTest
         var descripcionLarga = new string('a', 401);
         new Producto(1, "Título Válido", descripcionLarga);
     }
+    
+    [TestMethod]
+    public void Actualizar_ConDatosValidos_DebeModificarPropiedades()
+    {
+        // Arrange
+        var producto = new Producto(1, "Título Original", "Desc Original");
+        var nuevoTitulo = "Título Modificado";
+        var nuevaDescripcion = "Descripción Modificada";
+
+        // Act
+        producto.Actualizar(nuevoTitulo, nuevaDescripcion);
+
+        // Assert
+        Assert.AreEqual(nuevoTitulo, producto.Titulo);
+        Assert.AreEqual(nuevaDescripcion, producto.Descripcion);
+    }
 }
