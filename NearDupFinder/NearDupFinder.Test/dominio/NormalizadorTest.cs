@@ -61,4 +61,18 @@ public class NormalizadorTest
         // Assert
         Assert.AreEqual(esperado, resultado);
     }
+    
+    [TestMethod]
+    public void Normalizar_DebeAplicarTodasLasReglasCorrectamente()
+    {
+        // Arrange
+        var texto = "  ¡HOLA, PINGÜINO Ágil! --- ¿listo para el 100%?  ";
+        var esperado = "hola pinguino agil listo para el 100";
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
 }
