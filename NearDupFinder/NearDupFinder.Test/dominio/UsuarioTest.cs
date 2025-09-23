@@ -1,4 +1,5 @@
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 
 namespace NearDupFinder.Test.dominio;
 
@@ -50,8 +51,7 @@ public class UsuarioTest
         DateTime fecha = new DateTime(1981, 3, 23);
 
         // Act & Assert
-        // Verificamos que la excepción se lanza exactamente al llamar al constructor.
-        Assert.ThrowsException<ArgumentException>(() => 
+        Assert.ThrowsException<UsuarioException>(() => 
         {
             new Usuario(nombre, apellido, email, fecha);
         });
@@ -68,7 +68,7 @@ public class UsuarioTest
         DateTime fecha = new DateTime(1981, 3, 23);
          
         // Act & Assert
-          Assert.ThrowsException<ArgumentException>(() => 
+          Assert.ThrowsException<UsuarioException>(() => 
         {
             new Usuario(nombre, apellido, email, fecha);
         });
@@ -85,7 +85,7 @@ public class UsuarioTest
         DateTime fecha = new DateTime(1981, 3, 23);
 
         // Act & Assert
-         Assert.ThrowsException<ArgumentException>(() => 
+         Assert.ThrowsException<UsuarioException>(() => 
         {
             new Usuario(nombre, apellido, email, fecha);
         });
@@ -115,9 +115,11 @@ public class UsuarioTest
         DateTime fecha = DateTime.Today.AddDays(1);  
   
         // Act & Assert
-         Assert.ThrowsException<ArgumentException>(() => 
+         Assert.ThrowsException<UsuarioException>(() => 
         {
             new Usuario(nombre, apellido, email, fecha);
         });
     }
+    
+   
 }
