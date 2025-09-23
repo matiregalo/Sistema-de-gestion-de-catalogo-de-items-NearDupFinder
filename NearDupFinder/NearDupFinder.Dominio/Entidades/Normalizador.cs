@@ -7,8 +7,12 @@ public class Normalizador
 {
     public static string? Normalizar(string texto)
     { 
-        var textoProcesado =  texto.ToLower();
-        
+        var textoProcesado =  QuitarTildes(texto.ToLower());
+        return textoProcesado;
+    }
+    
+    private static string QuitarTildes(string texto)
+    {
         string textoNormalizado = texto.Normalize(NormalizationForm.FormD);
         var stringBuilder = new StringBuilder();
 
@@ -21,8 +25,7 @@ public class Normalizador
             }
         }
 
-        textoProcesado = stringBuilder.ToString().Normalize(NormalizationForm.FormC).ToLower();
-       
-        return textoProcesado;
+        string retorno = stringBuilder.ToString().Normalize(NormalizationForm.FormC).ToLower();
+        return retorno;
     }
-}
+} 
