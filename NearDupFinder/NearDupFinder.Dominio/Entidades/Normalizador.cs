@@ -9,8 +9,7 @@ public class Normalizador
     public static string? Normalizar(string texto)
     { 
         var textoProcesado =  QuitarTildes(texto.ToLower());
-        textoProcesado = Regex.Replace(textoProcesado, "[^a-z0-9]", " ");
-        textoProcesado = Regex.Replace(textoProcesado, @"\s+", " ").Trim();
+        textoProcesado = LimpiarCaracteresYEspacios(textoProcesado);
         return textoProcesado;
     }
     
@@ -32,5 +31,10 @@ public class Normalizador
         return retorno;
     }
     
-    
+    private static string LimpiarCaracteresYEspacios(string texto)
+    {
+        string sinCaracteresEspeciales = Regex.Replace(texto, "[^a-z0-9]", " ");
+        string conEspaciosColapsados = Regex.Replace(sinCaracteresEspeciales, @"\s+", " ").Trim();
+        return conEspaciosColapsados;
+    }
 } 
