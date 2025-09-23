@@ -38,4 +38,15 @@ public class PasswordValidatorTest
         // Act & Assert
         Validador.IsPasswordValido(passwordSinMinuscula);
     }
+    
+    [TestMethod]
+    [ExpectedException(typeof(LoginException))]
+    public void Validate_DebeLanzarArgumentException_SiPasswordNoTieneNumero()
+    {
+        // Arrange
+        var passwordSinNumero = "PasswordChar!";
+
+        // Act & Assert
+        Validador.IsPasswordValido(passwordSinNumero);
+    }
 }

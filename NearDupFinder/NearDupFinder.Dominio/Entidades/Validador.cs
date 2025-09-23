@@ -40,6 +40,11 @@ public class Validador
         {
             throw new LoginException("El password debe contener al menos una letra minúscula.");
         }
+        
+        if (!password.Any(char.IsDigit))
+        {
+            throw new LoginException("El password debe contener al menos un número.");
+        }
     }
     
 }
