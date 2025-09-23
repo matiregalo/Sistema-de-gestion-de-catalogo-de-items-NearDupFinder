@@ -45,6 +45,11 @@ public class Validador
         {
             throw new LoginException("El password debe contener al menos un número.");
         }
+        
+        if (password.All(char.IsLetterOrDigit))
+        {
+            throw new LoginException("El password debe contener al menos un carácter especial.");
+        }
     }
     
 }

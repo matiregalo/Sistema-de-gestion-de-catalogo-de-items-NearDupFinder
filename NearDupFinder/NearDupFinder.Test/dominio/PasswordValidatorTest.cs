@@ -49,4 +49,15 @@ public class PasswordValidatorTest
         // Act & Assert
         Validador.IsPasswordValido(passwordSinNumero);
     }
+    
+    [TestMethod]
+    [ExpectedException(typeof(LoginException))]
+    public void Validate_DebeLanzarArgumentException_SiPasswordNoTieneCaracterEspecial()
+    {
+        // Arrange
+        var passwordSinEspecial = "Password123";
+
+        // Act & Assert
+        Validador.IsPasswordValido(passwordSinEspecial);
+    }
 }
