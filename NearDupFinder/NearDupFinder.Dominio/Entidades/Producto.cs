@@ -12,9 +12,13 @@ public class Producto
         if (string.IsNullOrWhiteSpace(titulo))
             throw new ArgumentException("El título es obligatorio.", nameof(titulo));
         
+        if (titulo.Length > 120)
+            throw new ArgumentException("El título no puede exceder los 120 caracteres.", nameof(titulo));
+        
         Id = id;
         Titulo = titulo;
         Descripcion = descripcion;
     }
  
+    
 }

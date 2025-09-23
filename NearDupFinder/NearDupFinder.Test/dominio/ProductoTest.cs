@@ -31,4 +31,12 @@ public class ProductoTest
     {
         new Producto(1, tituloInvalido, "una descripción");
     }
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Constructor_DebeLanzarExcepcion_SiTituloExcede120Caracteres()
+    {
+        var tituloLargo = new string('a', 121);
+        new Producto(1, tituloLargo, "descripción");
+    }
 }
