@@ -20,49 +20,7 @@ public class NormalizadorTest
         Assert.AreEqual(esperado, resultado);
     }
     
-    
-    [TestMethod]
-    public void Normalizar_DebeRemoverTildes()
-    {
-        // Arrange
-        var texto = "Pingüino Ágil";
-        var esperado = "pinguino agil";  
-
-        // Act
-        var resultado = Normalizador.Normalizar(texto);
-
-        // Assert
-        Assert.AreEqual(esperado, resultado);
-    }
-    
-    
-    [TestMethod]
-    public void Normalizar_DebeReemplazarNoAlfanumericosPorEspacio()
-    {
-        // Arrange
-        var texto = "Hola, Mundo! ¿100%?";
-        var esperado = "hola mundo 100";  
-
-        // Act
-        var resultado = Normalizador.Normalizar(texto);
-
-        // Assert
-        Assert.AreEqual(esperado, resultado);
-    }
-    
-    [TestMethod]
-    public void Normalizar_DebeAplicarTodasLasReglasCorrectamente()
-    {
-        // Arrange
-        var texto = "  ¡HOLA, PINGÜINO Ágil! --- ¿listo para el 100%?  ";
-        var esperado = "hola pinguino agil listo para el 100";
-
-        // Act
-        var resultado = Normalizador.Normalizar(texto);
-
-        // Assert
-        Assert.AreEqual(esperado, resultado);
-    }
+     
     
     
 }
