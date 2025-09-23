@@ -36,6 +36,18 @@ public class NormalizadorTest
     }
     
      
-    
+    [TestMethod]
+    public void Normalizar_DebeReemplazarNoAlfanumericosPorEspacio()
+    {
+        // Arrange
+        var texto = "Hola, Mundo! ¿100%?";
+        var esperado = "hola mundo 100";  
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
     
 }
