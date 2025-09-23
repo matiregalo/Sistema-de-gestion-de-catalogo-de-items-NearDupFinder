@@ -8,6 +8,9 @@ public class Normalizador
 {
     public static string? Normalizar(string texto)
     { 
+        if (string.IsNullOrEmpty(texto)) 
+            return string.Empty;
+        
         var textoProcesado =  QuitarTildes(texto.ToLower());
         textoProcesado = LimpiarCaracteresYEspacios(textoProcesado);
         return textoProcesado;
