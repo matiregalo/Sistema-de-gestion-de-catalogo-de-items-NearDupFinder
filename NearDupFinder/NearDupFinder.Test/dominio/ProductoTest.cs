@@ -11,7 +11,7 @@ public class ProductoTest
     {
         // Arrange
         var titulo = "Mi Primer Producto";
-        var descripcion = "Esta es una descripción válida.";
+        var descripcion = "Esta es una descripción valida.";
 
         // Act
         var producto = new Producto(1, titulo, descripcion);
@@ -23,30 +23,50 @@ public class ProductoTest
         Assert.AreEqual(descripcion, producto.Descripcion);
     }
     
-    [DataTestMethod]
-    [DataRow(null)]
-    [DataRow("")]
-    [DataRow(" ")]
-    [ExpectedException(typeof(ProductoException))]
-    public void Constructor_DebeLanzarExcepcion_SiTituloEsNuloOVacio(string tituloInvalido)
+    [TestMethod]
+    public void Constructor_DebeLanzarExcepcion_SiTituloEsNull()
     {
-        new Producto(1, tituloInvalido, "una descripción");
+        // Act & Assert
+        Assert.ThrowsException<ProductoException>(() => 
+            new Producto(1, null, "una descripción"));
+    }
+
+    [TestMethod]
+    public void Constructor_DebeLanzarExcepcion_SiTituloEsVacio()
+    {
+        // Act & Assert
+        Assert.ThrowsException<ProductoException>(() => 
+            new Producto(1, "", "una descripción"));
+    }
+
+    [TestMethod]
+    public void Constructor_DebeLanzarExcepcion_SiTituloEsEspaciosEnBlanco()
+    {
+        // Act & Assert
+        Assert.ThrowsException<ProductoException>(() => 
+            new Producto(1, " ", "una descripción"));
     }
     
     [TestMethod]
-    [ExpectedException(typeof(ProductoException))]
     public void Constructor_DebeLanzarExcepcion_SiTituloExcede120Caracteres()
     {
+        // Arrange
         var tituloLargo = new string('a', 121);
-        new Producto(1, tituloLargo, "descripción");
+
+        // Act & Assert
+        Assert.ThrowsException<ProductoException>(() => 
+            new Producto(1, tituloLargo, "descripción"));
     }
     
     [TestMethod]
-    [ExpectedException(typeof(ProductoException))]
     public void Constructor_DebeLanzarExcepcion_SiDescripcionExcede400Caracteres()
     {
+        // Arrange
         var descripcionLarga = new string('a', 401);
-        new Producto(1, "Título Válido", descripcionLarga);
+
+        // Act & Assert
+        Assert.ThrowsException<ProductoException>(() => 
+            new Producto(1, "Título Válido", descripcionLarga));
     }
     
     [TestMethod]
