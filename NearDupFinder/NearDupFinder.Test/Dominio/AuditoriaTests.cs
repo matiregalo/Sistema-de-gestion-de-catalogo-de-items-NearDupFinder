@@ -1,3 +1,5 @@
+using NearDupFinder.Dominio.Servicios;
+
 namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
