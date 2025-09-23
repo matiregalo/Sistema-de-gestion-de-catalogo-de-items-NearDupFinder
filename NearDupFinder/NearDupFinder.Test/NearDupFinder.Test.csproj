@@ -22,6 +22,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\NearDupFinder.Dominio\NearDupFinder.Dominio.csproj" />
+      <ProjectReference Include="..\NearDupFinder.Infraestructura\NearDupFinder.Infraestructura.csproj" />
     </ItemGroup>
 
 </Project>

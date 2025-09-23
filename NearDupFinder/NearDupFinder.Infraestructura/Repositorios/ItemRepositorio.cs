@@ -1,0 +1,28 @@
+﻿namespace NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Dominio.Repositorios;
+using NearDupFinder.Dominio;
+
+public class ItemRepositorio : IItemRepositorio
+{
+    private readonly List<Item> items;
+
+    public ItemRepositorio()
+    {
+        items = new List<Item>();
+    }
+
+    public void Add(Item item)
+    {
+        items.Add(item);
+    }
+
+    public Item? GetById(int id)
+    {
+        return items.FirstOrDefault(i => i.Id == id);
+    }
+
+    public IEnumerable<Item> GetAll()
+    {
+        return items;
+    }
+}
