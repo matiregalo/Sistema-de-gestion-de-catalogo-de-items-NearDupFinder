@@ -9,6 +9,9 @@ public class Producto
 
     public Producto(int id, string titulo, string descripcion)
     { 
+        if (string.IsNullOrWhiteSpace(titulo))
+            throw new ArgumentException("El título es obligatorio.", nameof(titulo));
+        
         Id = id;
         Titulo = titulo;
         Descripcion = descripcion;

@@ -21,4 +21,14 @@ public class ProductoTest
         Assert.AreEqual(titulo, producto.Titulo);
         Assert.AreEqual(descripcion, producto.Descripcion);
     }
+    
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    [ExpectedException(typeof(ArgumentException))]
+    public void Constructor_DebeLanzarExcepcion_SiTituloEsNuloOVacio(string tituloInvalido)
+    {
+        new Producto(1, tituloInvalido, "una descripción");
+    }
 }
