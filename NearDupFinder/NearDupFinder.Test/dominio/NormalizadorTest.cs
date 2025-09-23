@@ -75,4 +75,32 @@ public class NormalizadorTest
         // Assert
         Assert.AreEqual(esperado, resultado);
     }
+    
+    [TestMethod]
+    public void Normalizar_DebeDevolverVacioSiTextoEsNull()
+    {
+        // Arrange
+        string? texto = null;
+        var esperado = string.Empty;
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
+
+    [TestMethod]
+    public void Normalizar_DebeDevolverVacioSiTextoEsCadenaVacia()
+    {
+        // Arrange
+        string texto = "";
+        var esperado = string.Empty;
+
+        // Act
+        var resultado = Normalizador.Normalizar(texto);
+
+        // Assert
+        Assert.AreEqual(esperado, resultado);
+    }
 }
