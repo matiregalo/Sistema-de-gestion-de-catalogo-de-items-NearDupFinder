@@ -73,4 +73,21 @@ public class UsuarioTest
             new Usuario(nombre, apellido, email, fecha);
         });
     }
+    
+    
+    [TestMethod]
+    public void Constructor_DeberiaLanzarArgumentException_CuandoEmailNoEsValido()
+    {
+        // Arrange
+        string nombre = "Sebastian";
+        string apellido = "Mendez";
+        string email = "noesunemail@";
+        DateTime fecha = new DateTime(1981, 3, 23);
+
+        // Act & Assert
+         Assert.ThrowsException<ArgumentException>(() => 
+        {
+            new Usuario(nombre, apellido, email, fecha);
+        });
+    }
 }
