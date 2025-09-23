@@ -26,6 +26,10 @@ public class Validador
     
     public static void IsPasswordValido(string password)
     {
+       
+        if (string.IsNullOrWhiteSpace(password))
+            throw new LoginException("El password no puede ser nulo o vacío.");
+        
         if (password.Length < 8)
         {
             throw new LoginException("El password debe tener al menos 8 caracteres.");
