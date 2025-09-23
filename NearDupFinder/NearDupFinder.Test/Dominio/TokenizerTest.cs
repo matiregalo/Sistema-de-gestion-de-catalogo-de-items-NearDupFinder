@@ -18,4 +18,19 @@ public class TokenizerTest
         // Assert
         CollectionAssert.AreEqual(esperado, resultado);
     }
+    
+    [TestMethod]
+    public void Tokenize_DebeEliminarTokensDeLongitudUno()
+    {
+        // Arrange
+        var textoNormalizado = "a uno dos tres cuatro cinco seis";
+        var esperado = new List<string> { "uno", "dos", "tres", "cuatro", "cinco" ,"seis"};
+
+        // Act
+        var resultado = Tokenizer.Tokenize(textoNormalizado);
+
+        // Assert
+        CollectionAssert.AreEqual(esperado, resultado);
+    }
+
 }
