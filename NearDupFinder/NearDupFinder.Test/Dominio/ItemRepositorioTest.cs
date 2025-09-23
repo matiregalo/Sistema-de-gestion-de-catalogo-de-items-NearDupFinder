@@ -24,7 +24,7 @@ public class ItemRepositorioTest
     [TestMethod]
     public void AddItemValido()
     {
-        // Arrange
+        
         var item = new Item
         {
             Titulo = "Producto Test",
@@ -32,11 +32,11 @@ public class ItemRepositorioTest
             Catalogo = catalogoTest
         };
 
-        // Act
+        
         repositorio.Add(item);
         var itemAgregado = repositorio.GetById(item.Id);
 
-        // Assert
+        
         Assert.IsNotNull(itemAgregado);
         Assert.AreEqual(item.Id, itemAgregado.Id);
         Assert.AreEqual(item.Titulo, itemAgregado.Titulo);
@@ -45,25 +45,73 @@ public class ItemRepositorioTest
     [TestMethod]
     public void ItemNoExistenteNull()
     {
-        // Act
+        
         var item = repositorio.GetById(999);
 
-        // Assert
+       
         Assert.IsNull(item);
     }
 
     [TestMethod]
     public void ItemsListaVacia()
     {
-        // Act
+       
         var items = repositorio.GetAll();
 
-        // Assert
+        
         Assert.IsNotNull(items);
         Assert.AreEqual(0, ((List<Item>)items).Count);
     }
     
+    [TestMethod]
+    public void Add_ItemConTituloNull()
+    {
+        
+        var item = new Item
+        {
+            Titulo = null, 
+            Descripcion = "Descripcion valida",
+            Catalogo = catalogoTest
+        };
+
+       
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Add(item));
+
+        Assert.AreEqual("El titulo es obligatorio",excepcion.Message);
+    }
     
+    [TestMethod]
+    public void Add_ItemConDescripcionVacia()
+    {
+        
+        var item = new Item
+        {
+            Titulo = "Título valido",
+            Descripcion = "", 
+            Catalogo = catalogoTest
+        };
+
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Add(item));
+
+        Assert.AreEqual("La descripcion es obligatorio",excepcion.Message);
+    }
+    
+    
+    [TestMethod]
+    public void Add_ItemConCatalogoNull()
+    {
+        var item = new Item
+        {
+            Titulo = "Titulo valido",
+            Descripcion = "Descripcion valida",
+            Catalogo = null 
+        };
+
+       
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Add(item));
+
+        Assert.AreEqual("El catalogo es obligatorio",excepcion.Message);
+    }
 
     
 }

@@ -17,6 +17,7 @@ public class ItemRepositorio : IItemRepositorio
 
     public void Add(Item item)
     {
+        item.Validar();
         items.Add(item);
     }
 
