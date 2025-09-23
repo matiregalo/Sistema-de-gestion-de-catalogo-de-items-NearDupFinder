@@ -90,4 +90,34 @@ public class UsuarioTest
             new Usuario(nombre, apellido, email, fecha);
         });
     }
+    
+    [TestMethod]
+    public void Constructor_DeberiaGuardarFechaNacimientoCorrectamente()
+    {
+        // Arrange
+        DateTime fecha = new DateTime(1981, 5, 23);
+
+        // Act
+        var usuario = new Usuario("Sebastian", "Mendez", "test@test.com", fecha);
+
+        // Assert
+        Assert.AreEqual(fecha, usuario.FechaNacimiento);
+    }
+    
+    
+    [TestMethod]
+    public void Constructor_DeberiaLanzarArgumentException_CuandoFechaNacimientoEsFutura()
+    {
+        // Arrange
+        string nombre = "Sebastian";
+        string apellido = "Mendez";
+        string email = "test@test.com";
+        DateTime fecha = DateTime.Today.AddDays(1);  
+  
+        // Act & Assert
+         Assert.ThrowsException<ArgumentException>(() => 
+        {
+            new Usuario(nombre, apellido, email, fecha);
+        });
+    }
 }
