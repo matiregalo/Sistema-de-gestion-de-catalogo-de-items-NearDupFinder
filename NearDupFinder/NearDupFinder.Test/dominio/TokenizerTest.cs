@@ -34,4 +34,18 @@ public class TokenizerTest
         // Assert
         CollectionAssert.AreEqual(esperado, resultado);
     }
+    
+    [TestMethod]
+    public void Tokenize_DebeManejarStringVacioCorrectamente()
+    {
+        // Arrange
+        var textoVacio = "";
+        var esperado = new List<string>();
+
+        // Act
+        var resultado = Tokenizer.Tokenize(textoVacio);
+
+        // Assert
+        CollectionAssert.AreEqual(esperado, resultado);
+    }
 }
