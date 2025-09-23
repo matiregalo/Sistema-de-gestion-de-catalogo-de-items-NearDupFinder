@@ -1,0 +1,19 @@
+namespace NearDupFinder.Test.Dominio;
+
+[TestClass]
+public class TokenizerTest
+{
+    [TestMethod]
+    public void Tokenize_DebeSepararElTextoPorEspacios()
+    {
+        // Arrange
+        var textoNormalizado = "hola mundo de prueba";
+        var esperado = new List<string> { "hola", "mundo", "de", "prueba" };
+
+        // Act
+        var resultado = Tokenizer.Tokenize(textoNormalizado);
+
+        // Assert
+        CollectionAssert.AreEqual(esperado, resultado);
+    }
+}
