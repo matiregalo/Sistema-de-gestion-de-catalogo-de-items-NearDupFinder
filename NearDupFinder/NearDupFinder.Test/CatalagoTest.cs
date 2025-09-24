@@ -53,4 +53,15 @@ public class CatalagoTest
         
                 Assert.AreEqual("La descripcion debe tener una longitud menor a 400 caracteres", exception.Message);
             }
+                [TestMethod]
+                public void ActualizaciónCatalogoProductos()
+                {
+                    string descripcion = new string('D', 40);
+                    string titulo = new string('A', 100);
+                        CatalogoProductos catalogoProductos = new CatalogoProductos(titulo, descripcion);
+                        catalogoProductos.Actualizar("titulo", "descripción");
+            
+                    Assert.AreEqual(catalogoProductos.titulo, "titulo");
+                }
+                
 }
