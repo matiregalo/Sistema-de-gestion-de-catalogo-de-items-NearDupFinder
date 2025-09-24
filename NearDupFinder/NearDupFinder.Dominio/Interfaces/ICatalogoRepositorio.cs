@@ -1,4 +1,6 @@
-﻿namespace ProyectoOb;
+﻿using NearDupFinder.Dominio;
+
+namespace ProyectoOb;
 
 public interface ICatalogoRepositorio
 {
