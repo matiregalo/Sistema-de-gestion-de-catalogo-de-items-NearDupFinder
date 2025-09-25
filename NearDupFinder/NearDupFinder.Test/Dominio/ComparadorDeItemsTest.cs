@@ -46,4 +46,19 @@ public class ComparadorDeItemsTest
         // Assert
         Assert.AreEqual(0.5, resultado, 0.001);
     }
+    
+    [TestMethod]
+    public void CalcularJaccardDescripcionesSimilares()
+    {
+        // Arrange
+        var descripcionA = "Notebook ultraliviana con procesador";
+        var descripcionB = "Notebook gamer con tarjeta";
+        
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularJaccardDescripcion(descripcionA, descripcionB);
+    
+        // Assert
+        Assert.AreEqual(0.333, resultado, 0.001);
+    }
 }
