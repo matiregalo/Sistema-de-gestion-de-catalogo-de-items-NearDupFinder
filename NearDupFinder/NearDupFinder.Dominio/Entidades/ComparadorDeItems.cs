@@ -25,4 +25,8 @@ public class ComparadorDeItems
         
         return (double)interseccion / union;
     }
+    public static double CalcularJaccardDescripcion(string descripcionA, string descripcionB)
+    {
+        return CalcularJaccard(descripcionA, descripcionB);
+    }
 }
