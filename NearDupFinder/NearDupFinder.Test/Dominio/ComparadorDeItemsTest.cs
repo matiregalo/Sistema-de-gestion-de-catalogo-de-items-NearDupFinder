@@ -61,4 +61,19 @@ public class ComparadorDeItemsTest
         // Assert
         Assert.AreEqual(0.333, resultado, 0.001);
     }
+    
+    [TestMethod]
+    public void CalcularMarcaEq_MarcasIguales()
+    {
+        // Arrange
+        var marcaA = "Apple";
+        var marcaB = "APPLE";
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularMarcaEq(marcaA, marcaB);
+    
+        // Assert
+        Assert.AreEqual(1, resultado);
+    }
+    
 }
