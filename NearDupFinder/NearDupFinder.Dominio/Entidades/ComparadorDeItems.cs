@@ -7,6 +7,21 @@ public class ComparadorDeItems
         return CalcularJaccard(tituloA, tituloB);
     }
     
+    public static double CalcularJaccardDescripcion(string descripcionA, string descripcionB)
+    {
+        return CalcularJaccard(descripcionA, descripcionB);
+    }
+    
+    public static int CalcularMarcaEq(string marcaA, string marcaB)
+    {
+        return CalcularIgualdad(marcaA, marcaB);
+    }
+    
+    public static int CalcularModeloEq(string modeloA, string modeloB)
+    {
+        return CalcularIgualdad(modeloA, modeloB);
+    }
+    
     private static double CalcularJaccard(string textoA, string textoB)
     {
         if (string.IsNullOrEmpty(textoA) && string.IsNullOrEmpty(textoB))
@@ -25,30 +40,15 @@ public class ComparadorDeItems
         
         return (double)interseccion / union;
     }
-    public static double CalcularJaccardDescripcion(string descripcionA, string descripcionB)
-    {
-        return CalcularJaccard(descripcionA, descripcionB);
-    }
     
-    public static int CalcularMarcaEq(string marcaA, string marcaB)
+    private static int CalcularIgualdad(string campoA, string campoB)
     {
-        if (string.IsNullOrEmpty(marcaA) || string.IsNullOrEmpty(marcaB))
+        if (string.IsNullOrEmpty(campoA) || string.IsNullOrEmpty(campoB))
             return 0;
-    
-        var marcaNormalizadaA = Normalizador.Normalizar(marcaA);
-        var marcaNormalizadaB = Normalizador.Normalizar(marcaB);
-    
-        return marcaNormalizadaA == marcaNormalizadaB ? 1 : 0;
-    }
-    
-    public static int CalcularModeloEq(string modeloA, string modeloB)
-    {
-        if (string.IsNullOrEmpty(modeloA) || string.IsNullOrEmpty(modeloB))
-            return 0;
-    
-        var modeloNormalizadoA = Normalizador.Normalizar(modeloA);
-        var modeloNormalizadoB = Normalizador.Normalizar(modeloB);
-    
-        return modeloNormalizadoA == modeloNormalizadoB ? 1 : 0;
+        
+        var campoNormalizadoA = Normalizador.Normalizar(campoA);
+        var campoNormalizadoB = Normalizador.Normalizar(campoB);
+        
+        return campoNormalizadoA == campoNormalizadoB ? 1 : 0;
     }
 }

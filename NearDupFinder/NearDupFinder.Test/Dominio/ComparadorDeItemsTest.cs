@@ -4,6 +4,8 @@ using NearDupFinder.Dominio.Entidades;
 [TestClass]
 public class ComparadorDeItemsTest
 {
+    #region titulo
+    
     [TestMethod]
     public void CalcularJaccardTituloAmbosTitulosVacios()
     {
@@ -47,6 +49,63 @@ public class ComparadorDeItemsTest
         Assert.AreEqual(0.5, resultado, 0.001);
     }
     
+    //nuevos test
+    [TestMethod]
+    public void CalcularJaccardSoloUnTituloVacio()
+    {
+        // Arrange
+        var tituloA = "";
+        var tituloB = "iPhone 13";
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+        
+        Assert.AreEqual(0.0, resultado);
+    }
+    [TestMethod]
+    public void CalcularJaccardTitulosSonCaracteresEspeciales()
+    {
+        // Arrange
+        var tituloA = "!!!";
+        var tituloB = "###";
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+    
+        // Assert
+        Assert.AreEqual(0.0, resultado);
+    }
+
+    [TestMethod]
+    public void CalcularJaccardTitulosSonSoloLetras()
+    {
+        // Arrange
+        var tituloA = "a b c";
+        var tituloB = "x y z";
+        
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+    
+        // Assert
+        Assert.AreEqual(0.0, resultado);
+    }
+    [TestMethod]
+    public void CalcularJaccardTitulosDiferentes()
+    {
+        // Arrange
+        var tituloA = "Laptop Dell";
+        var tituloB = "Mouse Gamer";
+        
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+    
+        // Assert
+        Assert.AreEqual(0.0, resultado);
+    }
+    #endregion
+    #region descripciones
     [TestMethod]
     public void CalcularJaccardDescripcionesSimilares()
     {
@@ -61,7 +120,8 @@ public class ComparadorDeItemsTest
         // Assert
         Assert.AreEqual(0.333, resultado, 0.001);
     }
-    
+    #endregion
+    #region marcaEq
     [TestMethod]
     public void CalcularMarcaEq_MarcasIguales()
     {
@@ -103,7 +163,8 @@ public class ComparadorDeItemsTest
         // Assert
         Assert.AreEqual(0, resultado);
     }
-    
+    #endregion
+    #region modeloEq
     [TestMethod]
     public void CalcularModeloEq_ModelosIguales()
     {
@@ -117,5 +178,5 @@ public class ComparadorDeItemsTest
         // Assert
         Assert.AreEqual(1, resultado);
     }
-    
+    #endregion
 }
