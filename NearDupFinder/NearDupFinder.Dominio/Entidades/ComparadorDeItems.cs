@@ -40,4 +40,15 @@ public class ComparadorDeItems
     
         return marcaNormalizadaA == marcaNormalizadaB ? 1 : 0;
     }
+    
+    public static int CalcularModeloEq(string modeloA, string modeloB)
+    {
+        if (string.IsNullOrEmpty(modeloA) || string.IsNullOrEmpty(modeloB))
+            return 0;
+    
+        var modeloNormalizadoA = Normalizador.Normalizar(modeloA);
+        var modeloNormalizadoB = Normalizador.Normalizar(modeloB);
+    
+        return modeloNormalizadoA == modeloNormalizadoB ? 1 : 0;
+    }
 }
