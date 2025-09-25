@@ -29,4 +29,15 @@ public class ComparadorDeItems
     {
         return CalcularJaccard(descripcionA, descripcionB);
     }
+    
+    public static int CalcularMarcaEq(string marcaA, string marcaB)
+    {
+        if (string.IsNullOrEmpty(marcaA) || string.IsNullOrEmpty(marcaB))
+            return 0;
+    
+        var marcaNormalizadaA = Normalizador.Normalizar(marcaA);
+        var marcaNormalizadaB = Normalizador.Normalizar(marcaB);
+    
+        return marcaNormalizadaA == marcaNormalizadaB ? 1 : 0;
+    }
 }
