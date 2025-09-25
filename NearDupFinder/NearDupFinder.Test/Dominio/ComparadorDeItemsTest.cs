@@ -76,4 +76,32 @@ public class ComparadorDeItemsTest
         Assert.AreEqual(1, resultado);
     }
     
+    [TestMethod]
+    public void CalcularMarcaEq_MarcaEsVacia()
+    {
+        // Arrange
+        var marcaA = "Samsung";
+        var marcaB = "";
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularMarcaEq(marcaA, marcaB);
+    
+        // Assert
+        Assert.AreEqual(0, resultado);
+    }
+
+    [TestMethod]
+    public void CalcularMarcaEq_MarcasSonDiferentes()
+    {
+        // Arrange
+        var marcaA = "Samsung";
+        var marcaB = "Apple";
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularMarcaEq(marcaA, marcaB);
+    
+        // Assert
+        Assert.AreEqual(0, resultado);
+    }
+    
 }
