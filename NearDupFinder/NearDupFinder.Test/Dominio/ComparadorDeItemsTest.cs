@@ -104,4 +104,18 @@ public class ComparadorDeItemsTest
         Assert.AreEqual(0, resultado);
     }
     
+    [TestMethod]
+    public void CalcularModeloEq_ModelosIguales()
+    {
+        // Arrange
+        var modeloA = "XPS-13";
+        var modeloB = "XPS 13";
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularModeloEq(modeloA, modeloB);
+    
+        // Assert
+        Assert.AreEqual(1, resultado);
+    }
+    
 }
