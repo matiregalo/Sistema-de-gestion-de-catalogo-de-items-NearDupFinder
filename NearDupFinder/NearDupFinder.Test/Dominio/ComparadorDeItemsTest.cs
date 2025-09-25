@@ -31,4 +31,19 @@ public class ComparadorDeItemsTest
         // Assert
         Assert.AreEqual(1.0, resultado);
     }
+    
+    [TestMethod]
+    public void CalcularJaccardTitulosSimilaresNoIgual()
+    {
+        // Arrange
+        var tituloA = "iPhone 13 Pro";
+        var tituloB = "iPhone 13 Max";
+        
+    
+        // Act
+        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+    
+        // Assert
+        Assert.AreEqual(0.5, resultado, 0.001);
+    }
 }
