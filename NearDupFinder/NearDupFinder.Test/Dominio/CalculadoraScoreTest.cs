@@ -1,4 +1,6 @@
-﻿namespace NearDupFinder.Test.Dominio;
+﻿using NearDupFinder.Dominio.Entidades;
+
+namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
 public class CalculadoraScoreTest
@@ -13,7 +15,7 @@ public class CalculadoraScoreTest
         int modeloEq = 0;
         
         // Act
-        var score = CalculadorScore.Calcular(
+        var score = CalculadoraScore.Calcular(
             jaccardTitulo, jaccardDescripcion, marcaEq, modeloEq);
         
         // Assert
