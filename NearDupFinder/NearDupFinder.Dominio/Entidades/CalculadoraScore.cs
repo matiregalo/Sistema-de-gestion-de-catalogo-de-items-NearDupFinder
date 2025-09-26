@@ -8,6 +8,10 @@ public class CalculadoraScore
         int marcaEq, 
         int modeloEq)
     {
-        return 0.0;
+        return 0.45 * jaccardTitulo 
+               + 0.35 * jaccardDescripcion 
+               + 0.10 * marcaEq 
+               + 0.10 * modeloEq;
     }
+    
 }
