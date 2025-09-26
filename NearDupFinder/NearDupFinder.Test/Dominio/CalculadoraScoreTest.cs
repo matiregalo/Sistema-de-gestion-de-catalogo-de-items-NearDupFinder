@@ -38,4 +38,38 @@ public class CalculadoraScoreTest
         // Assert
         Assert.AreEqual(1.0, score);
     }
+    [TestMethod]
+    public void CalcularScoreConValoresDelEjemploDeLetra()
+    {
+        // Arrange
+        double jaccardTitulo = 0.80;
+        double jaccardDescripcion = 0.50;
+        int marcaEq = 1;
+        int modeloEq = 0;
+    
+        // Act
+        var score = CalculadoraScore.Calcular(
+            jaccardTitulo, jaccardDescripcion, marcaEq, modeloEq);
+    
+        // Assert
+        Assert.AreEqual(0.635, score, 0.001);
+    }
+    [TestMethod] 
+    public void CalcularScoreSoloTituloEs1()
+    {
+        // Arrange
+        double jaccardTitulo = 1.0;
+        double jaccardDescripcion = 0.0;
+        int marcaEq = 0;
+        int modeloEq = 0;
+    
+        // Act
+        var score = CalculadoraScore.Calcular(
+            jaccardTitulo, jaccardDescripcion, marcaEq, modeloEq);
+    
+        // Assert
+        Assert.AreEqual(0.45, score, 0.001);
+    }
+    
+    
 }
