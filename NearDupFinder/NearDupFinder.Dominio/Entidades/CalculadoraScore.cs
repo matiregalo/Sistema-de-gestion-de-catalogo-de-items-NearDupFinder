@@ -2,16 +2,20 @@
 
 public class CalculadoraScore
 {
+    private const double PESO_TITULO = 0.45;
+    private const double PESO_DESCRIPCION = 0.35;
+    private const double PESO_MARCA = 0.10;
+    private const double PESO_MODELO = 0.10;
     public static double Calcular(
         double jaccardTitulo, 
         double jaccardDescripcion, 
         int marcaEq, 
         int modeloEq)
     {
-        return 0.45 * jaccardTitulo 
-               + 0.35 * jaccardDescripcion 
-               + 0.10 * marcaEq 
-               + 0.10 * modeloEq;
+        return PESO_TITULO * jaccardTitulo 
+               + PESO_DESCRIPCION * jaccardDescripcion 
+               + PESO_MARCA * marcaEq 
+               + PESO_MODELO * modeloEq;
     }
     public static double CalcularScoreEntreItems(Item itemA, Item itemB)
     {
