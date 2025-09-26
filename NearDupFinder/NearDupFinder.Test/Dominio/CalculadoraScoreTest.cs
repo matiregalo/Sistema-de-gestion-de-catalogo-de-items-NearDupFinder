@@ -98,4 +98,18 @@ public class CalculadoraScoreTest
         Assert.AreEqual(1.0, score); 
     }
     
+    [TestMethod]
+    public void CalcularScoreEntreItemsCuandoItemAEsNulo()
+    {
+        // Arrange
+        Item itemA = null;
+        var itemB = new Item { Titulo = "Test" };
+    
+        // Act
+        var score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
+    
+        // Assert
+        Assert.AreEqual(0.0, score);
+    }
+    
 }
