@@ -111,5 +111,32 @@ public class CalculadoraScoreTest
         // Assert
         Assert.AreEqual(0.0, score);
     }
+    [TestMethod]
+    public void CalcularScoreEntreItemsConItemsDiferentes()
+    {
+        // Arrange
+        var itemA = new Item 
+        { 
+            Titulo = "iPhone 13 Pro",
+            Descripcion = "Smartphone Apple premium",
+            Marca = "Apple",
+            Modelo = "13 Pro"
+        };
+    
+        var itemB = new Item 
+        { 
+            Titulo = "iPhone 13",
+            Descripcion = "Telefono Apple",
+            Marca = "Apple",
+            Modelo = "13"
+        };
+    
+        // Act
+        var score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
+    
+        // Assert
+        Assert.IsTrue(score > 0.3 && score < 0.8);
+        
+    }
     
 }
