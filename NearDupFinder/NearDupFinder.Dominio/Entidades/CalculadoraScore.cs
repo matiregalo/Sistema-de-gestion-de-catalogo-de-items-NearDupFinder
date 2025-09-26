@@ -19,6 +19,9 @@ public class CalculadoraScore
     }
     public static double CalcularScoreEntreItems(Item itemA, Item itemB)
     {
+        if (itemA == null || itemB == null)
+            return 0.0;
+    
         var jaccardTitulo = ComparadorDeItems.CalcularJaccardTitulo(
             itemA.Titulo, itemB.Titulo);
     
