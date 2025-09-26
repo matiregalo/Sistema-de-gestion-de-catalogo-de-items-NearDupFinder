@@ -1,4 +1,5 @@
-﻿using NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Test.Dominio;
 
@@ -91,10 +92,10 @@ public class CalculadoraScoreTest
         };
     
         // Act
-        var score = CalculadorScore.CalcularScoreEntreItems(itemA, itemB);
+        var score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
     
         // Assert
-        Assert.AreEqual(1.0, score); // Items idénticos = score 1.0
+        Assert.AreEqual(1.0, score); 
     }
     
 }
