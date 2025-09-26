@@ -21,4 +21,21 @@ public class CalculadoraScoreTest
         // Assert
         Assert.AreEqual(0.0, score);
     }
+    
+    [TestMethod]
+    public void CalcularScoreCamposSonUno()
+    {
+        // Arrange
+        double jaccardTitulo = 1.0;
+        double jaccardDescripcion = 1.0;
+        int marcaEq = 1;
+        int modeloEq = 1;
+    
+        // Act
+        var score = CalculadoraScore.Calcular(
+            jaccardTitulo, jaccardDescripcion, marcaEq, modeloEq);
+    
+        // Assert
+        Assert.AreEqual(1.0, score);
+    }
 }
