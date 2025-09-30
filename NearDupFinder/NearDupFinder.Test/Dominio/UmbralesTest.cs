@@ -59,12 +59,15 @@ public class UmbralesTest
         double t_dup = 0.75;
         double score = 0.76;
         double score2 = 0.74;
+        double score3 = 0.59;
         //Act
         var res = Umbrales.Evaluar(score);
         var res2 = Umbrales.Evaluar(score2);
+        var res3 = Umbrales.Evaluar(score3);
         //Assert
         Assert.AreEqual("DUPLICADO SUGERIDO", res);
         Assert.AreEqual("POSIBLE DUPLICADO", res2);
+        Assert.AreEqual("NO DUPLICADO", res3);
     }
 }
 
