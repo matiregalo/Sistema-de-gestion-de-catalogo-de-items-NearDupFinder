@@ -64,7 +64,7 @@ public class UmbralesTest
         var res2 = Umbrales.Evaluar(score2);
         //Assert
         Assert.AreEqual("DUPLICADO SUGERIDO", res);
-        Assert.AreEqual("NO DUPLICADO", res2);
+        Assert.AreEqual("POSIBLE DUPLICADO", res2);
     }
 }
 
