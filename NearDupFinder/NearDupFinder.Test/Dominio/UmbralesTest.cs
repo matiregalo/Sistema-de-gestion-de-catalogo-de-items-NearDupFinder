@@ -32,7 +32,7 @@ public class UmbralesTest
         var score = Umbrales.EvaluarItems(itemA,itemB);
         
         // Assert
-        Assert.AreEqual(1.0, score);
+        Assert.AreEqual("DUPLICADO SUGERIDO", score);
     }
     
     [TestMethod]

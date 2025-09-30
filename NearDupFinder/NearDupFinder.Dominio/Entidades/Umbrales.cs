@@ -4,9 +4,10 @@ public class Umbrales
 {
     private const double t_alert = 0.60;
     private const double t_dup = 0.75;
-    public static double EvaluarItems(Item itemA, Item itemB)
+    public static string EvaluarItems(Item itemA, Item itemB)
     {
-        return CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
+        double score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
+        return Evaluar(score);
     }
 
     public static string Evaluar(double score)
