@@ -1,4 +1,5 @@
 ﻿using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 
 
 namespace NearDupFinder.Test.Dominio;
@@ -32,5 +33,13 @@ public class UmbralesTest
         
         // Assert
         Assert.AreEqual(1.0, score);
+    }
+}
+
+public class Umbrales
+{
+    public static double EvaluarItems(Item itemA, Item itemB)
+    {
+        return CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
     }
 }
