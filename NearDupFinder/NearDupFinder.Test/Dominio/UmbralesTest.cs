@@ -36,7 +36,7 @@ public class UmbralesTest
     }
     
     [TestMethod]
-    public void UnitTest()
+    public void EvaluarTest()
     {
         // Arrange
         double t_alert = 0.60;
