@@ -53,7 +53,7 @@ public class UmbralesTest
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void EvaluarTest2()
     {
         //Arrange
         double t_dup = 0.75;
