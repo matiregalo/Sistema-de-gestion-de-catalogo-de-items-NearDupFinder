@@ -4,8 +4,8 @@ namespace NearDupFinder.Dominio;
 
 public class CatalogoProductos
 {
-        public string titulo { get; set; }
-        public string? descripcion { get; set; }
+        public string titulo { get; private set; }
+        public string? descripcion { get; private set; }
 
         public CatalogoProductos(string titulo)
         {
