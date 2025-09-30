@@ -8,7 +8,7 @@ namespace NearDupFinder.Test.Dominio;
 public class UmbralesTest
 {
     [TestMethod]
-    public void UnitTest()
+    public void EvaluarItemsTest()
     {
             // Arrange
             var itemA = new Item 
@@ -36,10 +36,3 @@ public class UmbralesTest
     }
 }
 
-public class Umbrales
-{
-    public static double EvaluarItems(Item itemA, Item itemB)
-    {
-        return CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
-    }
-}
