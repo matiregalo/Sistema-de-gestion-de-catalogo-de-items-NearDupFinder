@@ -34,5 +34,17 @@ public class UmbralesTest
         // Assert
         Assert.AreEqual(1.0, score);
     }
+    
+    [TestMethod]
+    public void UnitTest()
+    {
+        // Arrange
+        double t_alert = 0.60;
+        double score = 0.61;
+        // Act
+        var res = Umbrales.Evaluar(score);
+        // Assert
+        Assert.AreEqual("POSIBLE DUPLICADO", res);
+    }
 }
 
