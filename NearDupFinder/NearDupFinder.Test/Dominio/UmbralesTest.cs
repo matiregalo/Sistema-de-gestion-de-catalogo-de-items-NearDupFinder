@@ -51,5 +51,20 @@ public class UmbralesTest
         Assert.AreEqual("NO DUPLICADO", res2);
 
     }
+
+    [TestMethod]
+    public void UnitTest()
+    {
+        //Arrange
+        double t_dup = 0.75;
+        double score = 0.76;
+        double score2 = 0.74;
+        //Act
+        var res = Umbrales.Evaluar(score);
+        var res2 = Umbrales.Evaluar(score2);
+        //Assert
+        Assert.AreEqual("DUPLICADO SUGERIDO", res);
+        Assert.AreEqual("NO DUPLICADO", res2);
+    }
 }
 
