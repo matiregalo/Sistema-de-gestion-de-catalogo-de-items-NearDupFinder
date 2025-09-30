@@ -1,3 +1,5 @@
+using NearDupFinder.Dominio.Exceptions;
+
 namespace NearDupFinder.Dominio.Entidades;
 
 public class Usuario
@@ -17,22 +19,22 @@ public class Usuario
     {
         if (string.IsNullOrWhiteSpace(nombre))
         {
-            throw new ArgumentException("El nombre no puede ser vacío.", nameof(nombre));
+            throw new UsuarioException("El nombre no puede ser vacío.");
         }
       
         if (string.IsNullOrWhiteSpace(apellido))
         {
-            throw new ArgumentException("El apellido no puede ser vacío.", nameof(apellido));
+            throw new UsuarioException("El apellido no puede ser vacío.");
         }
        
         if (!Validador.IsEmailValido(email))
         {
-            throw new ArgumentException("El formato del email no es válido.", nameof(email));
+            throw new UsuarioException("El formato del email no es válido.");
         }
         
         if (fechaNacimiento > DateTime.Today)
         {
-            throw new ArgumentException("La fecha de nacimiento no puede ser mayor a la actual.", nameof(fechaNacimiento));
+            throw new UsuarioException("La fecha de nacimiento no puede ser mayor a la actual.");
         }
         
         this.Nombre = nombre;
