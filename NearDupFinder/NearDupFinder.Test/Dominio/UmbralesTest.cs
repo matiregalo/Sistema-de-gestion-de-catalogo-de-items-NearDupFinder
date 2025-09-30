@@ -41,10 +41,15 @@ public class UmbralesTest
         // Arrange
         double t_alert = 0.60;
         double score = 0.61;
+        double score2 = 0.50;
         // Act
         var res = Umbrales.Evaluar(score);
+        var res2 = Umbrales.Evaluar(score2);
+
         // Assert
         Assert.AreEqual("POSIBLE DUPLICADO", res);
+        Assert.AreEqual("NO DUPLICADO", res2);
+
     }
 }
 
