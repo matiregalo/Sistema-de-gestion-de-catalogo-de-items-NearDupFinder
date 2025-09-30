@@ -10,4 +10,8 @@
       <ProjectReference Include="..\NearDupFinder.Dominio\NearDupFinder.Dominio.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Compile Remove="Class1.cs" />
+    </ItemGroup>
+
 </Project>
