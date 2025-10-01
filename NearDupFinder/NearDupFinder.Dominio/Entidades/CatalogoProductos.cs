@@ -4,8 +4,8 @@ namespace NearDupFinder.Dominio;
 
 public class CatalogoProductos
 {
-        public string titulo { get; private set; }
-        public string? descripcion { get; private set; }
+        public string Titulo { get; private set; }
+        public string? Descripcion { get; private set; }
 
         public CatalogoProductos(string titulo)
         {
@@ -17,7 +17,7 @@ public class CatalogoProductos
             {
                 throw new CatalogoProductosException("El titulo debe tener una longitud menor a 120 caracteres");
             }
-            this.titulo = titulo;
+            this.Titulo = titulo;
         }
         public CatalogoProductos(string titulo, string? descripcion)
             : this(titulo) 
@@ -26,7 +26,7 @@ public class CatalogoProductos
             {
                 throw new CatalogoProductosException("La descripcion debe tener una longitud menor a 400 caracteres");
             }
-            this.descripcion = descripcion;
+            this.Descripcion = descripcion;
         }
         public void Actualizar(string nuevoTitulo, string? nuevaDescripcion)
         {
@@ -39,7 +39,7 @@ public class CatalogoProductos
             if (nuevaDescripcion != null && nuevaDescripcion.Length > 400)
                 throw new CatalogoProductosException("La descripción debe tener una longitud menor a 400 caracteres");
 
-            this.titulo = nuevoTitulo;
-            this.descripcion = nuevaDescripcion;
+            this.Titulo = nuevoTitulo;
+            this.Descripcion = nuevaDescripcion;
         }
 }

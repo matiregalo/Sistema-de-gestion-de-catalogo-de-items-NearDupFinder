@@ -29,16 +29,16 @@ public class CatalagoTest
         public void CatalogoProductos_TituloValido_SinDescripcion()
         {
             CatalogoProductos catalogoProductos = new CatalogoProductos("Producto válido");
-            Assert.AreEqual("Producto válido", catalogoProductos.titulo);
-            Assert.IsNull(catalogoProductos.descripcion);
+            Assert.AreEqual("Producto válido", catalogoProductos.Titulo);
+            Assert.IsNull(catalogoProductos.Descripcion);
         }
 
         [TestMethod]
         public void CatalogoProductos_DescOpc()
         {
             CatalogoProductos catalogoProductos = new CatalogoProductos("Mi producto", "Detalle del producto");
-            Assert.AreEqual("Mi producto", catalogoProductos.titulo);
-            Assert.AreEqual("Detalle del producto", catalogoProductos.descripcion);
+            Assert.AreEqual("Mi producto", catalogoProductos.Titulo);
+            Assert.AreEqual("Detalle del producto", catalogoProductos.Descripcion);
         }
     
             [TestMethod]
@@ -61,8 +61,8 @@ public class CatalagoTest
                         CatalogoProductos catalogoProductos = new CatalogoProductos(titulo, descripcion);
                         catalogoProductos.Actualizar("titulo", "descripción");
             
-                    Assert.AreEqual(catalogoProductos.titulo, "titulo");
-                    Assert.AreEqual(catalogoProductos.descripcion, "descripción");
+                    Assert.AreEqual(catalogoProductos.Titulo, "titulo");
+                    Assert.AreEqual(catalogoProductos.Descripcion, "descripción");
                 }
                 [TestMethod]
                 public void ActualizaciónCatalogoProductos_TitMayor120_LanzaCatalogoProductoException()
@@ -73,7 +73,7 @@ public class CatalagoTest
                     string tituloNuevo = new string('A', 121);
                     CatalogoProductosException exception = Assert.ThrowsException<CatalogoProductosException>(() =>
                     {
-                       catalogoProductos.Actualizar(tituloNuevo, catalogoProductos.descripcion);
+                       catalogoProductos.Actualizar(tituloNuevo, catalogoProductos.Descripcion);
                     });
             
                     Assert.AreEqual("El título debe tener una longitud menor a 120 caracteres", exception.Message);
@@ -87,7 +87,7 @@ public class CatalagoTest
                     string descNueva = new string('A', 4001);
                     CatalogoProductosException exception = Assert.ThrowsException<CatalogoProductosException>(() =>
                     {
-                        catalogoProductos.Actualizar(catalogoProductos.titulo, descNueva);
+                        catalogoProductos.Actualizar(catalogoProductos.Titulo, descNueva);
                     });
             
                     Assert.AreEqual("La descripción debe tener una longitud menor a 400 caracteres", exception.Message);
@@ -101,7 +101,7 @@ public class CatalagoTest
                     string tituloNuevo = "";
                     CatalogoProductosException exception = Assert.ThrowsException<CatalogoProductosException>(() =>
                     {
-                        catalogoProductos.Actualizar(tituloNuevo, catalogoProductos.descripcion);
+                        catalogoProductos.Actualizar(tituloNuevo, catalogoProductos.Descripcion);
                     });
             
                     Assert.AreEqual("No se soporta títulos vacíos", exception.Message);

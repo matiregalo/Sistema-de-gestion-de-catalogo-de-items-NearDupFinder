@@ -58,7 +58,7 @@ public class CatalogoRepositorioTest
 
         catalogoRepositorio.Update(catalogo,"titulo nuevo" ,"descripcion nueva" );
         
-        Assert.AreEqual("titulo nuevo", catalogoRepositorio.GetAll()[0].titulo);
-        Assert.AreEqual("descripcion nueva", catalogoRepositorio.GetAll()[0].descripcion);
+        Assert.AreEqual("titulo nuevo", catalogoRepositorio.GetAll()[0].Titulo);
+        Assert.AreEqual("descripcion nueva", catalogoRepositorio.GetAll()[0].Descripcion);
     }
 }
