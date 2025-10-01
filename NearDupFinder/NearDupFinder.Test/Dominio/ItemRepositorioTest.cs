@@ -1,6 +1,4 @@
-﻿using NearDupFinder.Dominio.Exceptions;
-
-namespace NearDupFinder.Test;
+﻿namespace NearDupFinder.Test;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios;
