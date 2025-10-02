@@ -1,14 +1,9 @@
-﻿namespace NearDupFinder.Dominio;
+﻿using NearDupFinder.Dominio.Exceptions;
+
+namespace NearDupFinder.Dominio;
 
 
-//excepciones
-public class InvalidItemException : Exception
-{
-    public InvalidItemException(string mensajeTexto) : base(mensajeTexto) { }
-}
-//
 
-//
 public class Item
 {
     private static int proxId = 1;

@@ -1,4 +1,6 @@
-﻿namespace NearDupFinder.Infraestructura.Repositorios;
+﻿using NearDupFinder.Dominio.Exceptions;
+
+namespace NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Dominio.Repositorios;
 using NearDupFinder.Dominio;
 
@@ -55,9 +57,4 @@ public class ItemRepositorio : IItemRepositorio
     }
 }
     
-
-public class ItemNotFoundException : Exception
-{
-    public ItemNotFoundException() : base() { }
-    public ItemNotFoundException(string message) : base(message) { }
-}
+    
