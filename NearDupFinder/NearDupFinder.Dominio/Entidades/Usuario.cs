@@ -1,9 +1,11 @@
 using NearDupFinder.Dominio.Exceptions;
+using NearDupFinder.Dominio.Utiles;
 
 namespace NearDupFinder.Dominio.Entidades;
 
 public class Usuario
 { 
+    public int Id { get; set; }
     public string Email { get; set; }
     public string PasswordHash { get; set; }
     public string Nombre { get; set; }
@@ -20,7 +22,7 @@ public class Usuario
         
     }
     
-    public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento,string passwordHash="",List<string> roles=null )
+    public Usuario(int id,string nombre, string apellido, string email, DateTime fechaNacimiento,string passwordHash="",List<string> roles=null )
     {
         if (string.IsNullOrWhiteSpace(nombre))
         {
@@ -41,6 +43,7 @@ public class Usuario
         {
             throw new UsuarioException("La fecha de nacimiento no puede ser mayor a la actual.");
         }
+        this.Id = id;   
         this.Nombre = nombre;
         this.Apellido = apellido;
         this.Email = email;

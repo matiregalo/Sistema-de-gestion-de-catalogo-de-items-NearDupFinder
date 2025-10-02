@@ -4,9 +4,9 @@ namespace NearDupFinder.Dominio.Interfaces;
 
 public interface IUsuarioService
 {
-    Task<IEnumerable<Usuario>> ObtenerTodos();
-    Task<Usuario?> ObtenerPorId(int id);
+    Task<IEnumerable<Usuario>> ObtenerTodos(); 
     Task<Usuario?> ObtenerPorEmail(string email);
+    Task<Usuario?> ObtenerPorId(int id);
     Task<Usuario> CrearUsuario(Usuario usuario);
     Task<Usuario> ActualizarUsuario(Usuario usuario);
     Task<bool> EliminarUsuario(int id);
