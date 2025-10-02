@@ -15,9 +15,14 @@ public class ItemRepositorio : IItemRepositorio
 
     public void Add(Item item)
     {
+        item.Id = items.OrderByDescending(x => x.Id).Select(x => x.Id)
+            .FirstOrDefault() + 1;
         item.Validar();
         items.Add(item);
     }
+
+
+    
 
     public Item? GetById(int id)
     {
