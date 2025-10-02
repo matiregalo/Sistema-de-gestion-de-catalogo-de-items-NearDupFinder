@@ -1,3 +1,5 @@
+using NearDupFinder.Dominio.Repositorios;
+using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -5,6 +7,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddSingleton<IItemRepositorio, ItemRepositorio>();
+
+
 
 var app = builder.Build();
 

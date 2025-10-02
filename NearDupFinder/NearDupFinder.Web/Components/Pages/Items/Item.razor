@@ -1,0 +1,47 @@
+﻿@page "/Item"
+@using NearDupFinder.Dominio.Repositorios
+@using NearDupFinder.Infraestructura.Repositorios
+@inject IItemRepositorio ItemRepositorio
+
+<PageTitle>Item</PageTitle>
+
+<h1>Lista de Items
+    <a href="/items/create" class="btn btn-success btn-sm" style="float: right; margin-right: 40px;">Crear</a>
+    </h1>
+
+
+
+    <table class="table">
+        <thead>
+        <tr>
+            <th>Producto (Título)</th>
+            <th>Estado de duplicado</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in items)
+        {
+            <tr>
+                <td>@item.Titulo</td>
+                <td>@item.Descripcion</td>
+                <td>
+                    <a class="btn btn-success btn-sm" href="items/@item.Id/edit/">Editar</a>
+                    <button class="btn btn-danger btn-sm" @onclick="(() => DeleteItem(item.Id))"> Eliminar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+
+@code {
+
+    private List<Dominio.Item> items = new List<Dominio.Item>();
+
+    protected override void OnInitialized()
+    {
+        items = ItemRepositorio.GetAll().ToList();
+    }
+
+
+}
