@@ -62,6 +62,23 @@ public class ItemRepositorioTest
     }
     
     [TestMethod]
+    public void Add_ItemDespuesDeDelete_ReutilizaIdsCorrectamente()
+    {
+        var item1 = CrearItemValido();
+        var item2 = CrearItemValido();
+
+        repositorio.Add(item1); 
+        repositorio.Add(item2); 
+
+        repositorio.Delete(item1.Id);
+
+        var item3 = CrearItemValido();
+        repositorio.Add(item3); 
+
+        Assert.AreEqual(3, item3.Id);
+    }
+    
+    [TestMethod]
     public void ItemNoExistenteNull()
     {
         
