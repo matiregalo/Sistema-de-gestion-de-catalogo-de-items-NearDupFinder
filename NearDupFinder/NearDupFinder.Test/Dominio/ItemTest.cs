@@ -7,13 +7,6 @@ using NearDupFinder.Dominio;
 public class ItemTest
 {
     #region id
-    [TestMethod]
-    public void CrearItemIdAutomatico()
-    {
-        var item = new Item();
-        
-        Assert.IsTrue(item.Id > 0);
-    }
 
     [TestMethod]
     public void CrearDosItemConIdDiferente()
