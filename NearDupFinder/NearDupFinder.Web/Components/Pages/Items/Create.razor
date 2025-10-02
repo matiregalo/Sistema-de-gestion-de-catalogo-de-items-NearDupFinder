@@ -1,77 +1,73 @@
 ﻿@page "/items/create"
-@using NearDupFinder.Infraestructura.Repositorios
-@using NearDupFinder.Dominio
 @using NearDupFinder.Dominio.Repositorios
 @inject IItemRepositorio ItemRepository
 @inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
 
 <PageTitle>Create Item</PageTitle>
 <h3>Create Item</h3>
 
+
 <form>
     <div class="form-group">
-        
-        <label for="title">Titulo</label>
-        
-        <input type="text" class="form-control" id="title" @bind="currentItem.Titulo"/>
-
+        <label for="title">Título</label>
+        <input type="text" class="form-control" id="title" @bind="currentItem.Titulo" />
     </div>
     
     <div class="form-group">
-        
-        <label for="title">Descripción</label>
-        
-        <input type="text" class="form-control" id="descripcion" @bind="currentItem.Descripcion"/>
-
+        <label for="descripcion">Descripción</label>
+        <input type="text" class="form-control" id="descripcion" @bind="currentItem.Descripcion" />
     </div>
     
     <div class="form-group">
-        
-        <label for="title">Marca</label>
-        
-        <input type="text" class="form-control" id="marca" @bind="currentItem.Marca"/>
-
+        <label for="marca">Marca</label>
+        <input type="text" class="form-control" id="marca" @bind="currentItem.Marca" />
     </div>
+    
     <div class="form-group">
-        
-        <label for="title">Modelo</label>
-        
-        <input type="text" class="form-control" id="modelo" @bind="currentItem.Modelo"/>
-
+        <label for="modelo">Modelo</label>
+        <input type="text" class="form-control" id="modelo" @bind="currentItem.Modelo" />
     </div>
+    
     <div class="form-group">
-        
-        <label for="title">Categoria</label>
-        
-        <input type="text" class="form-control" id="categoria" @bind="currentItem.Categoria"/>
-
+        <label for="categoria">Categoría</label>
+        <input type="text" class="form-control" id="categoria" @bind="currentItem.Categoria" />
     </div>
+    
+    <div class="form-group">
+        <label>Catálogo</label>
+        <p class="form-control-plaintext">@currentItem.Catalogo?.Titulo</p>
+    </div>
+    
     <button type="button" class="btn btn-primary" @onclick="SaveChanges">Guardar cambios</button>
-
-    <a href="/items">Cancelar</a>
+    <a href="/Item" class="btn btn-secondary">Cancelar</a>
 </form>
 
-
-
 @code {
-    
     private Dominio.Item currentItem;
-
+    private Dominio.Catalogo catalogoMock;
 
 
     protected override void OnInitialized()
     {
+        catalogoMock = new Dominio.Catalogo
+        {
+            Id = 1,
+            Titulo = "Catálogo Principal",
+            Descripcion = "Catálogo temporal"
+        };
 
-        currentItem = new Dominio.Item();
-        
+        currentItem = new Dominio.Item
+        {
+            Catalogo = catalogoMock
+        };
     }
 
     private void SaveChanges()
-
     {
-
-        ItemRepository.Add(currentItem);
-        NavigationManager.NavigateTo("/items");
+            ItemRepository.Add(currentItem);
+            NavigationManager.NavigateTo("/Item");
     }
-    
+       
 }
