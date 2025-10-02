@@ -35,16 +35,49 @@ public class ItemRepositorioTest
             Catalogo = catalogoTest
         };
 
-        
+        Assert.AreEqual(0, item.Id);
+
         repositorio.Add(item);
         var itemAgregado = repositorio.GetById(item.Id);
 
         
         Assert.IsNotNull(itemAgregado);
-        Assert.AreEqual(item.Id, itemAgregado.Id);
+        Assert.AreEqual(1, item.Id);
         Assert.AreEqual(item.Titulo, itemAgregado.Titulo);
     }
 
+    [TestMethod]
+    public void Add_DosItems_IdsConsecutivos()
+    {
+        var item1 = CrearItemValido();
+        var item2 = CrearItemValido();
+        item2.Titulo = "Producto 2";
+
+        repositorio.Add(item1);
+        repositorio.Add(item2);
+
+        Assert.AreEqual(1, item1.Id);
+        Assert.AreEqual(2, item2.Id);
+        Assert.AreEqual(2, repositorio.GetAll().Count());
+    }
+    
+    [TestMethod]
+    public void Add_ItemDespuesDeDelete_ReutilizaIdsCorrectamente()
+    {
+        var item1 = CrearItemValido();
+        var item2 = CrearItemValido();
+
+        repositorio.Add(item1); 
+        repositorio.Add(item2); 
+
+        repositorio.Delete(item1.Id);
+
+        var item3 = CrearItemValido();
+        repositorio.Add(item3); 
+
+        Assert.AreEqual(3, item3.Id);
+    }
+    
     [TestMethod]
     public void ItemNoExistenteNull()
     {
