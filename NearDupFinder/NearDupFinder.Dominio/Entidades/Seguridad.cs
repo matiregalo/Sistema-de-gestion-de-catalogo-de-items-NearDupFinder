@@ -14,7 +14,7 @@ public class Seguridad
         _servicioHash = servicioHash;
     }
     
-    public bool Autenticar(string email, string password)
+    public async Task<bool> Autenticar(string email, string password)
     {
         if (string.IsNullOrEmpty(email))
             return false;
@@ -25,7 +25,7 @@ public class Seguridad
         if (!Validador.IsEmailValido(email)) 
             return false;
         
-        var usuario = _repositorio.BuscarPorEmail(email);
+        var usuario = await _repositorio.ObtenerPorEmail(email);
         
         if (usuario == null)
         {

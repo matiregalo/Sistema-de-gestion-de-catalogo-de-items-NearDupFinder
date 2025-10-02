@@ -31,25 +31,25 @@ public class LoginTest
     
     
     [TestMethod]
-    public void Login_DebeFallar_CuandoEmailEsVacio()
+    public async Task Login_DebeFallar_CuandoEmailEsVacio()
     {
         // Arrange
    
         // Act
-        var resultado = _servicioLogin.Autenticar("", "1234");
+        var resultado = await _servicioLogin.Autenticar("", "1234");
 
         // Assert
         Assert.IsFalse(resultado); 
     }
     
     [TestMethod]
-    public void Login_DebeFallar_CuandoPasswordEsVacio()
+    public async Task Login_DebeFallar_CuandoPasswordEsVacio()
     {
         // Arrange
         
         
         // Act
-        var resultado = _servicioLogin.Autenticar("usuario@gmail.com", "");
+        var resultado = await _servicioLogin.Autenticar("usuario@gmail.com", "");
 
         // Assert
         Assert.IsFalse(resultado);
@@ -57,12 +57,12 @@ public class LoginTest
      
 
     [TestMethod]
-    public void Login_DebeFallar_CuandoEmailNoTieneFormatoValido()
+    public async Task  Login_DebeFallar_CuandoEmailNoTieneFormatoValido()
     {
         // Arrange
         
         // Act
-        var resultado = _servicioLogin.Autenticar("usuariogmail.com", "1234");
+        var resultado = await _servicioLogin.Autenticar("usuariogmail.com", "1234");
 
         // Assert
         Assert.IsFalse(resultado);
@@ -70,20 +70,20 @@ public class LoginTest
 
     
     [TestMethod]
-    public void Login_DebeFallar_SiUsuarioNoExiste()
+    public async Task  Login_DebeFallar_SiUsuarioNoExiste()
     {
         // Arrange  
-        _mockRepositorio.Setup(repo => repo.BuscarPorEmail(It.IsAny<string>())).Returns((Usuario)null);
+        _mockRepositorio.Setup(repo => repo.ObtenerPorEmail(It.IsAny<string>())).ReturnsAsync((Usuario)null);
 
         // Act
-        var resultado = _servicioLogin.Autenticar("noexiste@gmail.com", "1234");
+        var resultado = await _servicioLogin.Autenticar("noexiste@gmail.com", "1234");
         
         // Assert
         Assert.IsFalse(resultado);
     }
     
     [TestMethod]
-    public void Login_DebeFallar_SiPasswordEsIncorrecto()
+    public async Task Login_DebeFallar_SiPasswordEsIncorrecto()
     {
         // Arrange
         var usuarioFalso = new Usuario
@@ -93,11 +93,11 @@ public class LoginTest
             Apellido="", 
             FechaNacimiento=DateTime.Now
         };
-        _mockRepositorio.Setup(repo => repo.BuscarPorEmail("usuario@gmail.com")).Returns(usuarioFalso);
+        _mockRepositorio.Setup(repo => repo.ObtenerPorEmail("usuario@gmail.com")).ReturnsAsync(usuarioFalso);
         _mockServicioSeguridadHash.Setup(s => s.Verificar("password_incorrecto", "hash_correcto")).Returns(false);
 
         // Act
-        var resultado = _servicioLogin.Autenticar("usuario@gmail.com", "password_incorrecto");
+        var resultado =await _servicioLogin.Autenticar("usuario@gmail.com", "password_incorrecto");
 
         // Assert
         Assert.IsFalse(resultado);
