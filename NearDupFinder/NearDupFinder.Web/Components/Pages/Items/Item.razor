@@ -1,6 +1,7 @@
 ﻿@page "/Item"
 @using NearDupFinder.Dominio.Repositorios
 @using NearDupFinder.Infraestructura.Repositorios
+
 @inject IItemRepositorio ItemRepositorio
 
 <PageTitle>Item</PageTitle>
@@ -43,5 +44,11 @@
         items = ItemRepositorio.GetAll().ToList();
     }
 
+    private void DeleteItem(int id){
+
+        ItemRepositorio.Delete(id);
+        items = ItemRepositorio.GetAll().ToList();
+
+    }
 
 }
