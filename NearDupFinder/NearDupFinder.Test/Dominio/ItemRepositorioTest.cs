@@ -47,6 +47,21 @@ public class ItemRepositorioTest
     }
 
     [TestMethod]
+    public void Add_DosItems_IdsConsecutivos()
+    {
+        var item1 = CrearItemValido();
+        var item2 = CrearItemValido();
+        item2.Titulo = "Producto 2";
+
+        repositorio.Add(item1);
+        repositorio.Add(item2);
+
+        Assert.AreEqual(1, item1.Id);
+        Assert.AreEqual(2, item2.Id);
+        Assert.AreEqual(2, repositorio.GetAll().Count());
+    }
+    
+    [TestMethod]
     public void ItemNoExistenteNull()
     {
         
