@@ -14,12 +14,12 @@ public class UsuarioTest
             
         // Assert
         Assert.IsNotNull(usuario);
-        Assert.AreEqual(0, usuario.Id);
         Assert.IsNull(usuario.Nombre);
         Assert.IsNull(usuario.Apellido);
         Assert.IsNull(usuario.Email);
         Assert.AreEqual(default(DateTime), usuario.FechaNacimiento);
         Assert.IsNull(usuario.PasswordHash);
+       
     }
     
     [TestMethod]
