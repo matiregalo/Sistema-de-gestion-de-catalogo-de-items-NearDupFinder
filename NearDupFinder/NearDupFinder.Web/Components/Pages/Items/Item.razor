@@ -1,6 +1,7 @@
 ﻿@page "/Item"
 @using NearDupFinder.Dominio.Repositorios
 @using NearDupFinder.Infraestructura.Repositorios
+@rendermode InteractiveServer
 
 @inject IItemRepositorio ItemRepositorio
 
@@ -16,7 +17,11 @@
         <thead>
         <tr>
             <th>Producto (Título)</th>
-            <th>Estado de duplicado</th>
+            <th>Descripcion</th>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>Categoria</th>
+            <th>Catalogo</th>
         </tr>
         </thead>
         <tbody>
@@ -25,6 +30,11 @@
             <tr>
                 <td>@item.Titulo</td>
                 <td>@item.Descripcion</td>
+                <td>@item.Marca</td>
+                <td>@item.Modelo</td>
+                <td>@item.Categoria</td>
+                <td>@item.Catalogo.Titulo</td>
+
                 <td>
                     <a class="btn btn-success btn-sm" href="/items/@item.Id/edit">Editar</a>
                     <button class="btn btn-danger btn-sm" @onclick="(() => DeleteItem(item.Id))"> Eliminar</button>
@@ -48,7 +58,7 @@
 
         ItemRepositorio.Delete(id);
         items = ItemRepositorio.GetAll().ToList();
-
+        StateHasChanged();
     }
 
-}
+}   
