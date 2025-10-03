@@ -30,5 +30,16 @@ public class DeteccionTests
         Assert.AreEqual("Pendiente", deteccion.Estado);
         Assert.IsTrue((DateTime.UtcNow - deteccion.FechaDeteccion).TotalSeconds < 2);
     }
+
+    [TestMethod]
+    public void UnitTest()
+    {
+        var itemA = CrearItemValido();
+        var itemB = CrearItemValido();
+
+        var deteccion = new Deteccion(itemA, itemB);
+        var calcularMetricas = deteccion.CalcularMetricas(itemA, itemB);
+        Assert.AreEqual(1.0, calcularMetricas, 0.001);
+    }
 }
 

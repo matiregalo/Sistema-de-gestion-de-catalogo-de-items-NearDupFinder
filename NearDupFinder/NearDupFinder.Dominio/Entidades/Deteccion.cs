@@ -1,4 +1,5 @@
 ﻿using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 
 public class Deteccion
 {
@@ -7,7 +8,8 @@ public class Deteccion
     public int ItemBId { get; private set; }
     public DateTime FechaDeteccion { get; private set; }
     public string Estado { get; private set; }
-    
+    public double JaccardTitulo { get; private set; }
+
     public Deteccion(Item itemA, Item itemB)
     {
         ItemAId = itemA.Id;
@@ -15,4 +17,6 @@ public class Deteccion
         FechaDeteccion = DateTime.UtcNow;
         Estado = "Pendiente";
     }
+
+   
 }
