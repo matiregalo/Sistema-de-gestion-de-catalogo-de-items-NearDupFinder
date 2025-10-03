@@ -66,7 +66,7 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void ModeloEq_EsUnoCuandoLasMarcasCoinciden()
     {
         var itemA = CrearItemValido("", "Galaxy S24 Ultra");
         var itemB = CrearItemValido("", "Galaxy S24 Ultra");
