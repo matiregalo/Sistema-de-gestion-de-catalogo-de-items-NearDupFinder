@@ -2,6 +2,7 @@
 
 public class Cluster
 {
+    public int Id { get; set; }
     public Item Canonico { get; private set; }
     public List<Item> Miembros { get; private set; }
     public int CatalogoId { get; private set; }
