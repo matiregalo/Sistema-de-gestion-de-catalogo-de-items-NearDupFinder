@@ -1,7 +1,7 @@
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 
-namespace NearDupFinder.Test.dominio;
+namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
 public class ProductoTest

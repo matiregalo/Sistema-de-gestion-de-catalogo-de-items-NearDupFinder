@@ -4,7 +4,7 @@ using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Utiles;
 
-namespace NearDupFinder.Test.dominio;
+namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
 public class LoginTest
