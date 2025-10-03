@@ -11,7 +11,7 @@ public class UsuarioRolesTests
     {
         // Arr
         var rolesDelUsuario = new List<string> { RolesConstantes.ADMINISTRADOR, RolesConstantes.REVISOR_CATALOGO };
-        var usuario = new Usuario("Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
 
         // Act
         bool resultado = usuario.TieneRol(RolesConstantes.ADMINISTRADOR);
@@ -25,7 +25,7 @@ public class UsuarioRolesTests
     {
         // Arr
         var rolesDelUsuario = new List<string> { RolesConstantes.REVISOR_CATALOGO };
-        var usuario = new Usuario("Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
 
         // Act
         bool resultado = usuario.TieneRol(RolesConstantes.ADMINISTRADOR);
@@ -38,7 +38,7 @@ public class UsuarioRolesTests
     public void TieneRol_DebeDevolverFalse_SiListaDeRolesEstaVacia()
     {
         // Arrange
-        var usuario = new Usuario("Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: new List<string>());
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: new List<string>());
 
         // Act
         bool resultado = usuario.TieneRol(RolesConstantes.ADMINISTRADOR);
@@ -52,7 +52,7 @@ public class UsuarioRolesTests
     {
         // Arrange
         var rolesDelUsuario = new List<string> { RolesConstantes.ADMINISTRADOR, RolesConstantes.REVISOR_CATALOGO };
-        var usuario = new Usuario("Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
 
         // Act y Assert
         Assert.IsTrue(usuario.EsAdministrador);
@@ -63,7 +63,7 @@ public class UsuarioRolesTests
     {
         // Arrange
         var rolesDelUsuario = new List<string> { RolesConstantes.ADMINISTRADOR, RolesConstantes.REVISOR_CATALOGO };
-        var usuario = new Usuario("Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
 
         // Act y Assert
         Assert.IsTrue(usuario.EsRevisor);
@@ -74,7 +74,7 @@ public class UsuarioRolesTests
     {
         // Arr
         var rolesDelUsuario = new List<string> {RolesConstantes.REVISOR_CATALOGO  };
-        var usuario = new Usuario("Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
 
         // Act y As 
         Assert.IsFalse(usuario.EsAdministrador);

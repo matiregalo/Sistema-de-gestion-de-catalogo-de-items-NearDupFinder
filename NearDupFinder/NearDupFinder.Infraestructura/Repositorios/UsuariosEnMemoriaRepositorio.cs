@@ -4,12 +4,12 @@ using NearDupFinder.Dominio.Utiles;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 
-  public class RepositorioUsuariosEnMemoria : IRepositorioUsuarios
+  public class UsuariosEnMemoriaRepositorio : IRepositorioUsuarios
 {
-    private readonly List<Usuario> _usuarios = new();
+    private List<Usuario> _usuarios = new();
     private int _siguienteId;
 
-    public RepositorioUsuariosEnMemoria()
+    public UsuariosEnMemoriaRepositorio()
     {
         _usuarios = new List<Usuario>();
         _siguienteId = 1;
@@ -22,12 +22,13 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         {
             new Usuario
     {
-                Id=_siguienteId,
+                Id=_siguienteId++,
         Email = "admin@gmail.com",
         PasswordHash = PasswordHasher.Hash("1234"),
         Nombre = "Admin",
         Apellido="Mendez",
-        Roles = new List<string> { "Administrador" }
+        FechaNacimiento = new  DateTime(1970, 01, 01),
+        Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
     },
     new Usuario
     {
@@ -35,7 +36,8 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         Email = "user@gmail.com",
         PasswordHash = PasswordHasher.Hash("1234"),
         Nombre = "Usuario Normal",
-        Roles = new List<string> { "Usuario" }
+        FechaNacimiento = new  DateTime(1981, 01, 01),
+        Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO}
     }
         });
     }

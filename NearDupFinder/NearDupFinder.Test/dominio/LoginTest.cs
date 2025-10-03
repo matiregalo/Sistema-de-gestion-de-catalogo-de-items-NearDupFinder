@@ -20,7 +20,7 @@ public class LoginTest
     { 
         _mockRepositorio = new Mock<IRepositorioUsuarios>();
         _mockServicioSeguridadHash = new Mock<IServicioSeguridadHash>();
-        _servicioLogin = new Seguridad(_mockRepositorio.Object, _mockServicioSeguridadHash.Object);
+        _servicioLogin = new Seguridad(_mockRepositorio.Object);
     }
     
     [TestCleanup]

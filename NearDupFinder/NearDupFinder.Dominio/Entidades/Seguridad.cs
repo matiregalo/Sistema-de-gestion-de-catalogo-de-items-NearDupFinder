@@ -6,13 +6,11 @@ namespace NearDupFinder.Dominio.Entidades;
 public class Seguridad
 {
     
-    private readonly IRepositorioUsuarios _repositorio;
-    private readonly IServicioSeguridadHash _servicioHash;
+    private readonly IRepositorioUsuarios _repositorio; 
     
-    public Seguridad(IRepositorioUsuarios repositorio, IServicioSeguridadHash servicioHash)
+    public Seguridad(IRepositorioUsuarios repositorio)
     {
-        _repositorio = repositorio;
-        _servicioHash = servicioHash;
+        _repositorio = repositorio; 
     }
     
     public async Task<Usuario> Autenticar(string email, string password)

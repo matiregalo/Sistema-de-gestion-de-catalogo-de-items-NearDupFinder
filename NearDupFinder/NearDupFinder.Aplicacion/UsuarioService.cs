@@ -103,10 +103,7 @@ namespace NearDupFinder.Aplicacion;
        public async Task<IEnumerable<Usuario>> ObtenerRevisores()
        {
            return await _repositorio.ObtenerPorRol(RolesConstantes.REVISOR_CATALOGO);
-       }
-
-
-     
+       } 
        private async Task ValidarUsuarioParaCreacion(Usuario usuario)
        {
            ValidarDatosBasicos(usuario);
@@ -116,10 +113,7 @@ namespace NearDupFinder.Aplicacion;
                throw new ArgumentException("La contraseña es obligatoria.");
            }
 
-           //if (usuario.Password.Length < 6)
-           //{
-           //    throw new ArgumentException("La contraseña debe tener al menos 6 caracteres.");
-           //}
+           Validador.IsPasswordValido(usuario.Password);
            
            if (await _repositorio.ExisteEmail(usuario.Email))
            {
@@ -144,7 +138,12 @@ namespace NearDupFinder.Aplicacion;
            {
                throw new InvalidOperationException("Ya existe otro usuario con ese email.");
            }
-          
+
+           if (!String.IsNullOrEmpty(usuario.Password))
+           {
+               Validador.IsPasswordValido(usuario.Password);
+           }
+           
            ValidarRoles(usuario);
        }
 
