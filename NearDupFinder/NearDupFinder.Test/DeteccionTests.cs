@@ -32,14 +32,13 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void JaccardTitulo_EsUnoCuandoLosTitulosSonIguales()
     {
         var itemA = CrearItemValido();
         var itemB = CrearItemValido();
 
         var deteccion = new Deteccion(itemA, itemB);
-        var calcularMetricas = deteccion.CalcularMetricas(itemA, itemB);
-        Assert.AreEqual(1.0, calcularMetricas, 0.001);
+        Assert.AreEqual(1.0, deteccion.JaccardTitulo);
     }
 }
 

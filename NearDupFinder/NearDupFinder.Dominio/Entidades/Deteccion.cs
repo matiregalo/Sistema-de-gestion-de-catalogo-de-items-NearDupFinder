@@ -16,12 +16,12 @@ public class Deteccion
         ItemBId = itemB.Id;
         FechaDeteccion = DateTime.UtcNow;
         Estado = "Pendiente";
+        
+        CalcularMetricas(itemA, itemB);
     }
 
-    public double CalcularMetricas(Item itemA, Item itemB)
+    public void CalcularMetricas(Item itemA, Item itemB)
     {
         JaccardTitulo = ComparadorDeItems.CalcularJaccardTitulo(itemA.Titulo, itemB.Titulo);
-        return JaccardTitulo;
-
     }
 }
