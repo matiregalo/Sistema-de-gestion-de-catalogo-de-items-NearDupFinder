@@ -18,5 +18,10 @@ public class Deteccion
         Estado = "Pendiente";
     }
 
-   
+    public double CalcularMetricas(Item itemA, Item itemB)
+    {
+        JaccardTitulo = ComparadorDeItems.CalcularJaccardTitulo(itemA.Titulo, itemB.Titulo);
+        return JaccardTitulo;
+
+    }
 }
