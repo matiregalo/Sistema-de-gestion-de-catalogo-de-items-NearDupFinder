@@ -2,8 +2,7 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Repositorios;
 
-namespace ProyectoOb.Infraestructura;
-
+ 
 [TestClass]
 public class UsuariosEnMemoriaRepositorioTest
 {

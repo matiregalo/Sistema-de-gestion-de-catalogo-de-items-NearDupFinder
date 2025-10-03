@@ -356,7 +356,8 @@
             Email = usuarioEditando.Email.Trim().ToLower(),
             Apellido = usuarioEditando.Apellido.Trim(),
             FechaNacimiento = usuarioEditando.FechaNacimiento,
-            Roles = usuarioEditando.RolesSeleccionados
+            Roles = usuarioEditando.RolesSeleccionados,
+            Password = usuarioEditando.Password
         };
 
         if (usuario.Id == 0)
@@ -376,7 +377,7 @@
             if (!string.IsNullOrWhiteSpace(usuarioEditando.Password))
             {
                 usuario.PasswordHash = PasswordHasher.Hash(usuarioEditando.Password);
-                usuario.Password = usuarioEditando.Password;
+               
             }
             else
             {
