@@ -7,6 +7,12 @@ namespace NearDupFinder.Test.Dominio;
     [TestClass]
     public class SelectorCanonicoTests
     {
+        [TestInitialize]
+        public void Setup()
+        {
+            Item.ResetearContadorId();
+        }
+        
         [TestMethod]
         public void SeleccionarCanonicoItemConDescripcionMasLarga()
         {
@@ -63,6 +69,37 @@ namespace NearDupFinder.Test.Dominio;
     
             // Assert
             Assert.AreEqual(item2, canonico);
+        }
+        
+        [TestMethod]
+        public void SeleccionarCanonicoTituloYDescripcionIguales()
+        {
+            // Arrange
+            var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+    
+            var item1 = new Item
+            {
+                Titulo = "iPhone 13",
+                Descripcion = "Smartphone Apple",
+                Catalogo = catalogo
+            };
+    
+            var item2 = new Item
+            {
+                Titulo = "iPhone 13",
+                Descripcion = "Smartphone Apple",
+                Catalogo = catalogo
+            };
+    
+            var items = new List<Item> { item2, item1 }; 
+    
+            // Act
+            var canonico = SelectorCanonico.SeleccionarCanonico(items);
+    
+            // Assert
+            // Assert
+            Assert.IsTrue(canonico.Id < item2.Id); 
+            Assert.AreEqual(canonico, item1); 
         }
     }
     

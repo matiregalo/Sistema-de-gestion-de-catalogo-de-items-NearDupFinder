@@ -8,6 +8,7 @@ public class Item
 {
 
     public int Id { get; set; }
+    private static int proxId = 1;
     public string? Titulo { get; set; }
     public string? Descripcion { get; set; }
     public string? Marca { get; set; }      
@@ -17,7 +18,7 @@ public class Item
 
     public Item()
     {
-        
+        Id = proxId++; 
     }
     
     
@@ -67,6 +68,10 @@ public class Item
     {
         if (Catalogo == null)
             throw new InvalidItemException("El catalogo es obligatorio");
+    }
+    public static void ResetearContadorId()
+    {
+        proxId = 1;
     }
     
 
