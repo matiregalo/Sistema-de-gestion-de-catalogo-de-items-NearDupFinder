@@ -7,12 +7,7 @@ namespace NearDupFinder.Test.Dominio;
     [TestClass]
     public class SelectorCanonicoTests
     {
-        [TestInitialize]
-        public void Setup()
-        {
-            Item.ResetearContadorId();
-        }
-        
+       
         [TestMethod]
         public void SeleccionarCanonicoItemConDescripcionMasLarga()
         {
@@ -21,6 +16,7 @@ namespace NearDupFinder.Test.Dominio;
             
             var item1 = new Item
             {
+                Id = 1,
                 Titulo = "iPhone 13",
                 Descripcion = "Smartphone Apple",
                 Catalogo = catalogo
@@ -28,6 +24,7 @@ namespace NearDupFinder.Test.Dominio;
             
             var item2 = new Item
             {
+                Id = 2,
                 Titulo = "iPhone 13",
                 Descripcion = "Smartphone Apple con 128GB de almacenamiento y pantalla OLED",
                 Catalogo = catalogo
@@ -50,6 +47,7 @@ namespace NearDupFinder.Test.Dominio;
     
             var item1 = new Item
             {
+                Id = 1,
                 Titulo = "iPhone 13",
                 Descripcion = "Smartphone Apple",
                 Catalogo = catalogo
@@ -57,6 +55,7 @@ namespace NearDupFinder.Test.Dominio;
     
             var item2 = new Item
             {
+                Id = 2,
                 Titulo = "iPhone 13 Pro Max 256GB",
                 Descripcion = "Smartphone Apple",
                 Catalogo = catalogo
@@ -79,6 +78,7 @@ namespace NearDupFinder.Test.Dominio;
     
             var item1 = new Item
             {
+                Id = 1,
                 Titulo = "iPhone 13",
                 Descripcion = "Smartphone Apple",
                 Catalogo = catalogo
@@ -86,6 +86,7 @@ namespace NearDupFinder.Test.Dominio;
     
             var item2 = new Item
             {
+                Id = 2,
                 Titulo = "iPhone 13",
                 Descripcion = "Smartphone Apple",
                 Catalogo = catalogo

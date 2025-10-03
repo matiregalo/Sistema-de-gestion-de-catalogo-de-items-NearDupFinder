@@ -14,6 +14,7 @@ public class ClusterTest
             
         var item1 = new Item
         {
+            Id = 1,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone",
             Catalogo = catalogo
@@ -21,6 +22,7 @@ public class ClusterTest
             
         var item2 = new Item
         {
+            Id = 2,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple con muchas características",
             Catalogo = catalogo

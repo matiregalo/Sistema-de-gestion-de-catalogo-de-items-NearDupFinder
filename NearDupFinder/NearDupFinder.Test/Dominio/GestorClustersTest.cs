@@ -12,6 +12,7 @@ public class GestorClustersTest
             
         var item1 = new Item
         {
+            Id = 1,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone",
             Catalogo = catalogo
@@ -19,6 +20,7 @@ public class GestorClustersTest
             
         var item2 = new Item
         {
+            Id = 2,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple",
             Catalogo = catalogo
@@ -42,6 +44,7 @@ public class GestorClustersTest
     
         var itemA = new Item
         {
+            Id = 1,
             Titulo = "iPhone",
             Descripcion = "Smartphone",
             Catalogo = catalogo
@@ -49,6 +52,7 @@ public class GestorClustersTest
     
         var itemB = new Item
         {
+            Id = 2,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple",
             Catalogo = catalogo
@@ -56,6 +60,7 @@ public class GestorClustersTest
     
         var itemC = new Item
         {
+            Id = 3,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple 128GB",
             Catalogo = catalogo
@@ -87,6 +92,7 @@ public class GestorClustersTest
     
         var item1 = new Item
         {
+            Id = 1,
             Titulo = "iPhone",
             Descripcion = "Smartphone",
             Catalogo = catalogo
@@ -94,6 +100,7 @@ public class GestorClustersTest
     
         var item2 = new Item
         {
+            Id = 2,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple con características",
             Catalogo = catalogo
@@ -101,6 +108,7 @@ public class GestorClustersTest
     
         var item3 = new Item
         {
+            Id = 3,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple",
             Catalogo = catalogo
@@ -130,6 +138,7 @@ public class GestorClustersTest
     
         var item1 = new Item
         {
+            Id = 1,
             Titulo = "iPhone",
             Descripcion = "Smartphone corto",
             Catalogo = catalogo
@@ -137,6 +146,7 @@ public class GestorClustersTest
     
         var item2 = new Item
         {
+            Id = 2,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple con características extendidas y detalladas",
             Catalogo = catalogo
@@ -144,6 +154,7 @@ public class GestorClustersTest
     
         var item3 = new Item
         {
+            Id = 3,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple medio",
             Catalogo = catalogo
@@ -179,6 +190,7 @@ public class GestorClustersTest
     
         var item1 = new Item
         {
+            Id = 1,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone",
             Catalogo = catalogo1
@@ -186,6 +198,7 @@ public class GestorClustersTest
     
         var item2 = new Item
         {
+            Id = 2,
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple",
             Catalogo = catalogo2 // Catalogo diferente
@@ -203,6 +216,7 @@ public void ObtenerClusterItemSinCluster()
     var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
     var item = new Item
     {
+        Id = 1,
         Titulo = "iPhone 13",
         Descripcion = "Smartphone",
         Catalogo = catalogo
@@ -225,6 +239,7 @@ public void ExcluirItemClusterConDosItems()
     
     var item1 = new Item
     {
+        Id = 1,
         Titulo = "iPhone",
         Descripcion = "Smartphone",
         Catalogo = catalogo
@@ -232,6 +247,7 @@ public void ExcluirItemClusterConDosItems()
     
     var item2 = new Item
     {
+        Id = 2,
         Titulo = "iPhone 13",
         Descripcion = "Smartphone Apple",
         Catalogo = catalogo
@@ -257,6 +273,7 @@ public void FusionarTodosLosCamposDelCanonicoLlenos()
     
     var canonico = new Item
     {
+        Id = 1,
         Titulo = "iPhone 13",
         Descripcion = "Smartphone Apple completo",
         Marca = "Apple",
@@ -267,6 +284,7 @@ public void FusionarTodosLosCamposDelCanonicoLlenos()
     
     var miembro = new Item
     {
+        Id = 2,
         Titulo = "iPhone",
         Descripcion = "Smartphone",
         Marca = "Apple Inc",
@@ -293,6 +311,7 @@ public void ConfirmarDuplicadoCanonicoConCamposVacios()
     
     var item1 = new Item
     {
+        Id = 1,
         Titulo = "iPhone",
         Descripcion = "Smartphone Apple con todas las características",
         Marca = "", // vacio
@@ -303,6 +322,7 @@ public void ConfirmarDuplicadoCanonicoConCamposVacios()
     
     var item2 = new Item
     {
+        Id = 2,
         Titulo = "iPhone 13",
         Descripcion = "Smartphone",
         Marca = "Apple",
@@ -332,6 +352,7 @@ public void ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCor
     
     var item1Cat1 = new Item
     {
+        Id = 1,
         Titulo = "iPhone",
         Descripcion = "Smartphone",
         Catalogo = catalogo1
@@ -339,6 +360,7 @@ public void ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCor
     
     var item2Cat1 = new Item
     {
+        Id = 2,
         Titulo = "iPhone 13",
         Descripcion = "Smartphone Apple",
         Catalogo = catalogo1
@@ -346,6 +368,7 @@ public void ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCor
     
     var item1Cat2 = new Item
     {
+        Id = 3,
         Titulo = "Remera",
         Descripcion = "Prenda de vestir",
         Catalogo = catalogo2
@@ -353,6 +376,7 @@ public void ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCor
     
     var item2Cat2 = new Item
     {
+        Id = 4,
         Titulo = "Remera Nike",
         Descripcion = "Prenda de vestir deportiva",
         Catalogo = catalogo2
