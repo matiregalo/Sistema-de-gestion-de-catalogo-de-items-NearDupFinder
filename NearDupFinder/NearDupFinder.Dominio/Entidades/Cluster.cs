@@ -12,7 +12,7 @@ public class Cluster
         if (items == null || items.Count < 2)
             throw new ArgumentException("Un cluster debe tener al menos 2 items");
             
-        // Validar que todos los items sean del mismo catálogo
+        // Validar que todos los items sean del mismo catalogo
         var catalogoId = items[0].Catalogo.Id;
         if (items.Any(i => i.Catalogo.Id != catalogoId))
             throw new ArgumentException("Todos los items deben pertenecer al mismo catálogo");
