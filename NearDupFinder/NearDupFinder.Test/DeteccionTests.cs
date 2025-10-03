@@ -55,7 +55,7 @@ public class DeteccionTests
     
     
     [TestMethod]
-    public void UnitTEst()
+    public void JaccardDescripcion_EsUnoCuandoLasDescripcionesSonIguales()
     {
         var itemA = CrearItemValido();
         var itemB = CrearItemValido();
