@@ -101,5 +101,6 @@ namespace NearDupFinder.Test.Dominio;
             Assert.IsTrue(canonico.Id < item2.Id); 
             Assert.AreEqual(canonico, item1); 
         }
+        
     }
     
