@@ -105,5 +105,35 @@ public class GestorClusters
         int clusterId = _itemACluster[item.Id];
         return _clusters[clusterId];
     }
+    public void ExcluirItem(Item item)
+    {
+        if (item == null)
+            throw new ArgumentException("El item no puede ser nulo");
+    
+        if (!PerteneceACluster(item))
+            return; // No está en ningun cluster
+    
+        int clusterId = _itemACluster[item.Id];
+        var cluster = _clusters[clusterId];
+    
+        // Remover item del cluster
+        cluster.Miembros.Remove(item);
+        _itemACluster.Remove(item.Id);
+    
+        // Si el cluster queda con menos de 2 items, hay que eliminarlo
+        if (cluster.Miembros.Count < 2)
+        {
+            foreach (var miembro in cluster.Miembros)
+            {
+                _itemACluster.Remove(miembro.Id);
+            }
+            _clusters.Remove(clusterId);
+        }
+        else
+        {
+            // Recalcular canonico si el cluster sigue siendo valido
+            RecalcularCanonico(cluster);
+        }
+    }
     
 }

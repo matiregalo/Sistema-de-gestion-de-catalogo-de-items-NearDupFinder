@@ -79,5 +79,48 @@ public class GestorClustersTest
         Assert.AreEqual(cluster, gestor.ObtenerCluster(itemB));
         Assert.AreEqual(cluster, gestor.ObtenerCluster(itemC));
     }
+    [TestMethod]
+    public void ExcluirItemMiembroNoCanonicoDeCluster()
+    {
+        // Arrange
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+    
+        var item1 = new Item
+        {
+            Titulo = "iPhone",
+            Descripcion = "Smartphone",
+            Catalogo = catalogo
+        };
+    
+        var item2 = new Item
+        {
+            Titulo = "iPhone 13",
+            Descripcion = "Smartphone Apple con características",
+            Catalogo = catalogo
+        };
+    
+        var item3 = new Item
+        {
+            Titulo = "iPhone 13",
+            Descripcion = "Smartphone Apple",
+            Catalogo = catalogo
+        };
+    
+        var gestor = new GestorClusters();
+        gestor.ConfirmarDuplicado(item1, item2);
+        gestor.ConfirmarDuplicado(item2, item3);
+    
+        // Act
+        gestor.ExcluirItem(item1); // Excluir  no-canonico
+    
+        // Assert
+        Assert.IsFalse(gestor.PerteneceACluster(item1));
+        Assert.IsTrue(gestor.PerteneceACluster(item2));
+        Assert.IsTrue(gestor.PerteneceACluster(item3));
+    
+        var cluster = gestor.ObtenerCluster(item2);
+        Assert.AreEqual(2, cluster.Miembros.Count);
+        Assert.IsFalse(cluster.Miembros.Contains(item1));
+    }
 
 }
