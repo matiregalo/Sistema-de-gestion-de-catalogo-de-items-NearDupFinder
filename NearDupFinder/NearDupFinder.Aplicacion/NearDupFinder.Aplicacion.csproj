@@ -6,4 +6,8 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\NearDupFinder.Dominio\NearDupFinder.Dominio.csproj" />
+    </ItemGroup>
+
 </Project>

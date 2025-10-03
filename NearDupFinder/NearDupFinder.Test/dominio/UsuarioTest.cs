@@ -1,7 +1,7 @@
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 
-namespace NearDupFinder.Test.dominio;
+namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
 public class UsuarioTest
@@ -14,27 +14,29 @@ public class UsuarioTest
             
         // Assert
         Assert.IsNotNull(usuario);
-        Assert.AreEqual(0, usuario.Id);
         Assert.IsNull(usuario.Nombre);
         Assert.IsNull(usuario.Apellido);
         Assert.IsNull(usuario.Email);
         Assert.AreEqual(default(DateTime), usuario.FechaNacimiento);
         Assert.IsNull(usuario.PasswordHash);
+       
     }
     
     [TestMethod]
     public void CrearUsuario_ConDatosValidos_DebeAsignarPropiedadesCorrectamente()
     {
         // Arrange
-        var nombre = "Sebastian";
-        var apellido = "Mendez";
-        var email = "test@test.com";
-        var fechaNacimiento = new DateTime(1981, 5, 23);
+        int id = 0;
+        string nombre = "Sebastian";
+        string apellido = "Mendez";
+        string email = "test@test.com";
+        DateTime fechaNacimiento = new DateTime(1981, 5, 23);
 
         // Act
-        var usuario = new Usuario(nombre, apellido, email, fechaNacimiento);
+        var usuario = new Usuario(id,nombre, apellido, email, fechaNacimiento);
 
         // Assert
+        Assert.AreEqual(id, usuario.Id);
         Assert.AreEqual(nombre, usuario.Nombre);
         Assert.AreEqual(apellido, usuario.Apellido);
         Assert.AreEqual(email, usuario.Email);
@@ -45,6 +47,7 @@ public class UsuarioTest
     public void Constructor_DeberiaLanzarArgumentException_CuandoNombreEsVacio()
     {
         // Arrange
+        int id = 0;
         string nombre = "";
         string apellido = "Mendez";
         string email = "test@test.com";
@@ -53,7 +56,7 @@ public class UsuarioTest
         // Act & Assert
         Assert.ThrowsException<UsuarioException>(() => 
         {
-            new Usuario(nombre, apellido, email, fecha);
+            new Usuario(id,nombre, apellido, email, fecha);
         });
     }
     
@@ -62,6 +65,7 @@ public class UsuarioTest
     public void Constructor_DeberiaLanzarArgumentException_CuandoApellidoEsVacio()
     {
         // Arrange
+        int id = 0;
         string nombre = "Sebastian";
         string apellido = "";
         string email = "test@test.com";
@@ -70,7 +74,7 @@ public class UsuarioTest
         // Act & Assert
           Assert.ThrowsException<UsuarioException>(() => 
         {
-            new Usuario(nombre, apellido, email, fecha);
+            new Usuario(id,nombre, apellido, email, fecha);
         });
     }
     
@@ -79,6 +83,7 @@ public class UsuarioTest
     public void Constructor_DeberiaLanzarArgumentException_CuandoEmailNoEsValido()
     {
         // Arrange
+        int id = 0;
         string nombre = "Sebastian";
         string apellido = "Mendez";
         string email = "noesunemail@";
@@ -87,7 +92,7 @@ public class UsuarioTest
         // Act & Assert
          Assert.ThrowsException<UsuarioException>(() => 
         {
-            new Usuario(nombre, apellido, email, fecha);
+            new Usuario(id,nombre, apellido, email, fecha);
         });
     }
     
@@ -98,7 +103,7 @@ public class UsuarioTest
         DateTime fecha = new DateTime(1981, 5, 23);
 
         // Act
-        var usuario = new Usuario("Sebastian", "Mendez", "test@test.com", fecha);
+        var usuario = new Usuario(0,"Sebastian", "Mendez", "test@test.com", fecha);
 
         // Assert
         Assert.AreEqual(fecha, usuario.FechaNacimiento);
@@ -117,7 +122,7 @@ public class UsuarioTest
         // Act & Assert
          Assert.ThrowsException<UsuarioException>(() => 
         {
-            new Usuario(nombre, apellido, email, fecha);
+            new Usuario(0,nombre, apellido, email, fecha);
         });
     }
     

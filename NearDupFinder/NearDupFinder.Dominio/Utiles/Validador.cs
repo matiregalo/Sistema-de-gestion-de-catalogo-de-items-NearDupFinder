@@ -1,7 +1,7 @@
 using System.Net.Mail;
 using NearDupFinder.Dominio.Exceptions;
 
-namespace NearDupFinder.Dominio.Entidades;
+namespace NearDupFinder.Dominio.Utiles;
 
 public class Validador
 {

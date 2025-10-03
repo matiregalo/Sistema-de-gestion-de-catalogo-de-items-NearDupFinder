@@ -8,7 +8,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Infraestructu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Test", "NearDupFinder.Test\NearDupFinder.Test.csproj", "{CFD238E6-176D-48ED-9430-CFDA9CEA4147}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Web", "NearDupFinder.Web\NearDupFinder.Web.csproj", "{74281F2B-E835-41AD-86E4-03E1E868AFB7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Web", "NearDupFinder.Web\NearDupFinder.Web.csproj", "{A2C5A7BD-227C-40B1-8329-2A4EB071096F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -32,9 +32,9 @@ Global
 		{CFD238E6-176D-48ED-9430-CFDA9CEA4147}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CFD238E6-176D-48ED-9430-CFDA9CEA4147}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CFD238E6-176D-48ED-9430-CFDA9CEA4147}.Release|Any CPU.Build.0 = Release|Any CPU
-		{74281F2B-E835-41AD-86E4-03E1E868AFB7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{74281F2B-E835-41AD-86E4-03E1E868AFB7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{74281F2B-E835-41AD-86E4-03E1E868AFB7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{74281F2B-E835-41AD-86E4-03E1E868AFB7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

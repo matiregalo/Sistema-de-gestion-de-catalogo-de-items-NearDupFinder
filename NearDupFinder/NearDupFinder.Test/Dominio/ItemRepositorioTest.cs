@@ -35,14 +35,13 @@ public class ItemRepositorioTest
             Catalogo = catalogoTest
         };
 
-        Assert.AreEqual(0, item.Id);
+        Assert.AreEqual(0, item.Id); // 0 antes de agregar
 
         repositorio.Add(item);
         var itemAgregado = repositorio.GetById(item.Id);
 
-        
         Assert.IsNotNull(itemAgregado);
-        Assert.AreEqual(1, item.Id);
+        Assert.AreEqual(1, item.Id); //  1 despues de agregar
         Assert.AreEqual(item.Titulo, itemAgregado.Titulo);
     }
 
