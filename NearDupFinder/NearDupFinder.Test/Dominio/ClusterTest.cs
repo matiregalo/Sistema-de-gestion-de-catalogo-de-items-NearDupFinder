@@ -3,6 +3,7 @@ using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Test.Dominio;
 
+[TestClass]
 public class ClusterTest
 {
     [TestMethod]
