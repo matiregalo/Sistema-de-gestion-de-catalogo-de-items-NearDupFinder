@@ -43,13 +43,13 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void MarcaEq_EsUnoCuandoLasMarcasCoinciden()
     {
         var itemA = CrearItemValido("Apple");
         var itemB = CrearItemValido("Apple");
 
         var deteccion = new Deteccion(itemA, itemB);
-
+        
       Assert.AreEqual(1, deteccion.MarcaEq);
     }
 }
