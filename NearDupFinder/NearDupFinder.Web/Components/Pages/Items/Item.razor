@@ -41,7 +41,7 @@
         <th>Modelo</th>
         <th>Categoria</th>
         <th>Catalogo</th>
-        <th>Acciones</th>
+        <th>Estado de duplicación</th>
     </tr>
     </thead>
     <tbody>
@@ -103,14 +103,22 @@
             }
         }
     }
+
+    private bool CoincideConFiltroTexto(Dominio.Item item)
+    {
+        return string.IsNullOrEmpty(filtroTexto) || (item.Titulo != null && item.Titulo.Contains(filtroTexto, StringComparison.OrdinalIgnoreCase)) ||
+               (item.Descripcion != null && item.Descripcion.Contains(filtroTexto, StringComparison.OrdinalIgnoreCase));
+    }
+    
+    private bool CoincideConFiltroCategoria(Dominio.Item item)
+    {
+        return string.IsNullOrEmpty(filtroCategoria) || item.Categoria == filtroCategoria;
+    }
     
     private void AplicarFiltros()
     {
-        itemsFiltrados = items.Where(item => (string.IsNullOrEmpty(filtroTexto) || (item.Titulo != null && item.Titulo.Contains(filtroTexto, StringComparison.OrdinalIgnoreCase)) || 
-                                              (item.Descripcion != null && item.Descripcion.Contains(filtroTexto, StringComparison.OrdinalIgnoreCase))) && 
-                                             (string.IsNullOrEmpty(filtroCategoria) || item.Categoria == filtroCategoria)).ToList();
-        
-        StateHasChanged();
+        itemsFiltrados = items.Where(item => CoincideConFiltroTexto(item)  && CoincideConFiltroCategoria(item))
+            .ToList();
     }
 
    
