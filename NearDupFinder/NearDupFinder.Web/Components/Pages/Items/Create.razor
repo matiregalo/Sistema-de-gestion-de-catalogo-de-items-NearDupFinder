@@ -80,7 +80,6 @@
         }
         catch (InvalidItemException ex)
         {
-            // Captura específicamente las excepciones de validación de tu dominio
             notificationComponent.ShowError($"Error de validación: {ex.Message}");
         }
         catch (Exception ex)

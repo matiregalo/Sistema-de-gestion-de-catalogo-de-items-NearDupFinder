@@ -2,6 +2,7 @@
 
 <h1>Editar Item</h1>
 
+@using NearDupFinder.Dominio.Exceptions
 @using NearDupFinder.Dominio.Repositorios
 @inject IItemRepositorio ItemRepository
 @inject NavigationManager NavigationManager
@@ -10,6 +11,7 @@
 
 <PageTitle>Create Item</PageTitle>
 <h3>Create Item</h3>
+<NotificationComponent @ref="notificationComponent" />
 
 
 <form>
@@ -53,6 +55,7 @@
     
     private Dominio.Item currentItem;
     private Dominio.Catalogo catalogoMock;
+    private NotificationComponent notificationComponent;
 
 
     protected override void OnInitialized()
@@ -62,8 +65,23 @@
 
     private void SaveChanges()
     {
+        try
+        {
             ItemRepository.Update(currentItem);
             NavigationManager.NavigateTo("/Item");
+        }
+        catch (InvalidItemException ex)
+        {
+            notificationComponent.ShowError($"Error de validación: {ex.Message}");
+        }
+        catch (ItemNotFoundException ex)
+        {
+            notificationComponent.ShowError($"Error de validación: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            notificationComponent.ShowError($"Error al editar el item: {ex.Message}");
+        }
     }
-       
+
 }
