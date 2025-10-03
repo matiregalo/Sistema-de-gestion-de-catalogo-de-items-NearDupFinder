@@ -20,4 +20,11 @@ public class Cluster
         Miembros = new List<Item>(items);
         Canonico = SelectorCanonico.SeleccionarCanonico(Miembros);
     }
+    public void RecalcularCanonico()
+    {
+        if (Miembros.Count > 0)
+        {
+            Canonico = SelectorCanonico.SeleccionarCanonico(Miembros);
+        }
+    }
 }
