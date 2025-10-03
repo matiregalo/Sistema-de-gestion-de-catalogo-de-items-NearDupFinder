@@ -52,6 +52,8 @@ public class GestorClusters
         _clusters[clusterId] = nuevoCluster;
         _itemACluster[itemA.Id] = clusterId;
         _itemACluster[itemB.Id] = clusterId;
+        
+        RecalcularCanonico(nuevoCluster);
     }
     private void AgregarItemAClusterExistente(Item itemEnCluster, Item itemNuevo)
     {
@@ -134,6 +136,17 @@ public class GestorClusters
             // Recalcular canonico si el cluster sigue siendo valido
             RecalcularCanonico(cluster);
         }
+    }
+    public List<Cluster> ObtenerTodosClusters()
+    {
+        return _clusters.Values.ToList();
+    }
+
+    public List<Cluster> ObtenerClustersPorCatalogo(int catalogoId)
+    {
+        return _clusters.Values
+            .Where(c => c.CatalogoId == catalogoId)
+            .ToList();
     }
     
 }
