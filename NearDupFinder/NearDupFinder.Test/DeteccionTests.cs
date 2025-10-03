@@ -52,5 +52,16 @@ public class DeteccionTests
         
       Assert.AreEqual(1, deteccion.MarcaEq);
     }
+    
+    
+    [TestMethod]
+    public void UnitTEst()
+    {
+        var itemA = CrearItemValido();
+        var itemB = CrearItemValido();
+
+        var deteccion = new Deteccion(itemA, itemB);
+        Assert.AreEqual(1.0, deteccion.JaccardDescripcion);
+    }
 }
 
