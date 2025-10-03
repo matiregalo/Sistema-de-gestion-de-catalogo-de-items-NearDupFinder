@@ -23,26 +23,24 @@ public class SelectorCanonico
         return canonico;
     }
         
-    /// <summary>
-    /// Determina si itemA es mejor canónico que itemB según las reglas
-    /// </summary>
+    
     private static bool EsMejorCanonico(Item itemA, Item itemB)
     {
-        // Regla 1: Descripción más larga
+        // Regla 1: Descripcion más larga
         if (itemA.Descripcion.Length > itemB.Descripcion.Length)
             return true;
             
         if (itemA.Descripcion.Length < itemB.Descripcion.Length)
             return false;
             
-        // Regla 2: Título más largo (empate en descripción)
+        // Regla 2: Titulo mas largo (empate en descripción)
         if (itemA.Titulo.Length > itemB.Titulo.Length)
             return true;
             
         if (itemA.Titulo.Length < itemB.Titulo.Length)
             return false;
             
-        // Regla 3: Id menor (empate en descripción y título)
+        // Regla 3: Id menor (empate en descripcion y titulo)
         return itemA.Id < itemB.Id;
     }
     
