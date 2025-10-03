@@ -1,7 +1,11 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Web.Auth;
 using NearDupFinder.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,7 +19,25 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSingleton<IRepositorioUsuarios, UsuariosEnMemoriaRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<Seguridad>();
+builder.Services.AddScoped<LoginService>();
 
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "auth_token";
+        options.LoginPath = "/login";
+        options.LogoutPath = "/logout";  
+        options.AccessDeniedPath = "/access-denied";
+        options.Cookie.MaxAge = TimeSpan.FromMinutes(30);
+    });
+
+
+builder.Services.AddScoped<ProtectedLocalStorage>();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
+builder.Services.AddAuthorizationCore();
+ 
+builder.Services.AddHttpContextAccessor();
 
 
 var app = builder.Build();
@@ -32,6 +54,9 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 app.UseAntiforgery();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
