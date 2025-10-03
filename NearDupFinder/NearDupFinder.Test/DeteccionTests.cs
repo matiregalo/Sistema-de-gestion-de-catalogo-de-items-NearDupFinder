@@ -8,12 +8,13 @@ public class DeteccionTests
 {
     private Catalogo catalogoTest;
 
-    private Item CrearItemValido()
+    private Item CrearItemValido(string marca = "")
     {
         return new Item
         {
             Titulo = "Producto Test",
             Descripcion = "Descripción Test",
+            Marca = marca,
             Catalogo = catalogoTest
         };
     }
@@ -39,6 +40,17 @@ public class DeteccionTests
 
         var deteccion = new Deteccion(itemA, itemB);
         Assert.AreEqual(1.0, deteccion.JaccardTitulo);
+    }
+
+    [TestMethod]
+    public void UnitTest()
+    {
+        var itemA = CrearItemValido("Apple");
+        var itemB = CrearItemValido("Apple");
+
+        var deteccion = new Deteccion(itemA, itemB);
+
+      Assert.AreEqual(1, deteccion.MarcaEq);
     }
 }
 
