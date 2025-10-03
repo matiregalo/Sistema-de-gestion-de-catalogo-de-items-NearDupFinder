@@ -10,6 +10,7 @@ public class Deteccion
     public string Estado { get; private set; }
     public double JaccardTitulo { get; private set; }
 
+    public double JaccardDescripcion { get; private set; }
     public int MarcaEq { get; private set; }
     
     public Deteccion(Item itemA, Item itemB)
@@ -25,6 +26,7 @@ public class Deteccion
     public void CalcularMetricas(Item itemA, Item itemB)
     {
         JaccardTitulo = ComparadorDeItems.CalcularJaccardTitulo(itemA.Titulo, itemB.Titulo);
+        JaccardDescripcion = ComparadorDeItems.CalcularJaccardDescripcion(itemA.Descripcion, itemB.Descripcion);
         MarcaEq = ComparadorDeItems.CalcularMarcaEq(itemA.Marca, itemB.Marca);
 
     }
