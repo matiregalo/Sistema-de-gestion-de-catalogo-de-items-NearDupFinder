@@ -2,7 +2,7 @@
 
 namespace NearDupFinder.Web.Auth
 {
-   
+
     using Microsoft.AspNetCore.Components.Authorization;
     using System.Security.Claims;
 

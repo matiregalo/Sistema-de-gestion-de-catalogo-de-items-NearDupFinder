@@ -1,4 +1,4 @@
-namespace Template.Data
+namespace NearDupFinder.Web.Data
 {
     public class WeatherForecast
     {

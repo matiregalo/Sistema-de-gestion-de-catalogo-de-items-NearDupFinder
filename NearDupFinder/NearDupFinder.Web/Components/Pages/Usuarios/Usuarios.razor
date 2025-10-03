@@ -1,13 +1,14 @@
 ﻿@page "/usuarios"
-@using Dominio.Dtos
-@using NearDupFinder.Aplicacion
+@rendermode InteractiveServer
+ 
+ 
+@using global::Dominio.Dtos
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Utiles
 @inject IUsuarioService UsuarioService
 
 @inject NavigationManager Nav 
-@inject AuthenticationStateProvider AuthStateProvider
  
 @inject IJSRuntime JS
 
