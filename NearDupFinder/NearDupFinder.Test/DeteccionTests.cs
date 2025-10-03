@@ -8,13 +8,14 @@ public class DeteccionTests
 {
     private Catalogo catalogoTest;
 
-    private Item CrearItemValido(string marca = "")
+    private Item CrearItemValido(string marca = "", string modelo = "")
     {
         return new Item
         {
             Titulo = "Producto Test",
             Descripcion = "Descripción Test",
             Marca = marca,
+            Modelo = modelo,
             Catalogo = catalogoTest
         };
     }
