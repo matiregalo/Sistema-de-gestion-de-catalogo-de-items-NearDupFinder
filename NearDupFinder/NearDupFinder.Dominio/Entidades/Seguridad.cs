@@ -1,45 +1,44 @@
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Dominio.Utiles;
 
 namespace NearDupFinder.Dominio.Entidades;
 
 public class Seguridad
 {
     
-    private readonly IUsuarioRepositorio _repositorio;
-    private readonly IServicioSeguridadHash _servicioHash;
+    private readonly IRepositorioUsuarios _repositorio; 
     
-    public Seguridad(IUsuarioRepositorio repositorio, IServicioSeguridadHash servicioHash)
+    public Seguridad(IRepositorioUsuarios repositorio)
     {
-        _repositorio = repositorio;
-        _servicioHash = servicioHash;
+        _repositorio = repositorio; 
     }
     
-    public bool Autenticar(string email, string password)
+    public async Task<Usuario> Autenticar(string email, string password)
     {
-        if (string.IsNullOrEmpty(email))
-            return false;
-
-        if (string.IsNullOrEmpty(password))
-            return false;
-        
-        if (!Validador.IsEmailValido(email)) 
-            return false;
-        
-        var usuario = _repositorio.BuscarPorEmail(email);
-        
-        if (usuario == null)
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || !Validador.IsEmailValido(email))
         {
-            return false;
+            return null;
         }
-        
-        var passwordValido =  _servicioHash.Verificar(password, usuario.PasswordHash);
 
-        if (!passwordValido)
+        try
         {
-            return false;
-        } 
-
-        
-        return true;
+            var usuario = await _repositorio.ObtenerPorEmail(email);
+            
+            if (usuario == null)
+            {
+                return null;
+            }
+          
+            if (!PasswordHasher.Verificar(password, usuario.PasswordHash))
+            {
+                return null;
+            }
+          
+            return usuario;
+        }
+        catch (Exception ex)
+        {
+            return null; 
+        }
     }
 }
