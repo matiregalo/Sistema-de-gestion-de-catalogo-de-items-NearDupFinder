@@ -2,10 +2,11 @@
 @using NearDupFinder.Dominio.Repositorios
 @using NearDupFinder.Infraestructura.Repositorios
 @rendermode InteractiveServer
-
+@using System.ComponentModel.DataAnnotations
 @inject IItemRepositorio ItemRepositorio
 
 <PageTitle>Item</PageTitle>
+
 
 <h1>Lista de Items
     <a href="/items/create" class="btn btn-success btn-sm" style="float: right; margin-right: 40px;">Crear</a>
@@ -69,6 +70,8 @@
     private List<string> categoriasDisponibles = new();
     private string filtroTexto = "";
     private string filtroCategoria = "";
+
+
     
     protected override void OnInitialized()
     {
@@ -129,3 +132,11 @@
             AplicarFiltros();
     }
 }
+
+
+<!--  catch (ItemNotFoundException ex)
+        {
+            // Captura cualquier otra excepción genérica
+            notificationComponent.ShowError($"Error item no encontrado: {ex.Message}");
+        }
+        -->
