@@ -49,4 +49,9 @@ public class Deteccion
 
         return tokensA.Intersect(tokensB).ToList();
     }
+
+    public void Confirmar()
+    {
+        Estado = "Confirmado";
+    }
 }
