@@ -98,6 +98,20 @@ public class DeteccionTests
         CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosTitulo(itemA.Titulo, itemB.Titulo), "test");
     }
 
+    [TestMethod]
+    public void UnitTest()
+    {
+        var itemA = CrearItemValido("", "");
+        var itemB = CrearItemValido("", "");
+
+        var deteccion = new Deteccion(itemA, itemB);
+
+        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripciom(itemA.Descripcion, itemB.Descripcion), "descripcion");
+        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripciom(itemA.Descripcion, itemB.Descripcion), "test");
+    }
+    
+
+
    
 }
 
