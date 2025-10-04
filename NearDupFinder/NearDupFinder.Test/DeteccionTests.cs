@@ -109,7 +109,17 @@ public class DeteccionTests
         CollectionAssert.Contains(deteccion.TokensCompartidosDescripcion, "descripcion");
         CollectionAssert.Contains(deteccion.TokensCompartidosDescripcion, "test");
     }
-    
+
+    [TestMethod]
+    public void UnitTest()
+    {
+        var itemA = CrearItemValido("", "");
+        var itemB = CrearItemValido("", "");
+        
+        var deteccion = new Deteccion(itemA, itemB);
+        deteccion.Confirmar();
+        Assert.AreEqual("Confirmado", deteccion.Estado);
+    }
 
 
    
