@@ -39,5 +39,11 @@ public class Deteccion
         Score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
 
     }
-  
+    public List<string> ObtenerTokensCompartidosTitulo(string tituloA, string tituloB)
+    {
+        var tokensA = Tokenizer.Tokenize(Normalizador.Normalizar(tituloA));
+        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(tituloB));
+
+        return tokensA.Intersect(tokensB).ToList();
+    }
 }
