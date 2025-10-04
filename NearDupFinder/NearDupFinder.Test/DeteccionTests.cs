@@ -111,7 +111,7 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void Confirmar_CambiaEstadoAConfirmado()
     {
         var itemA = CrearItemValido("", "");
         var itemB = CrearItemValido("", "");
