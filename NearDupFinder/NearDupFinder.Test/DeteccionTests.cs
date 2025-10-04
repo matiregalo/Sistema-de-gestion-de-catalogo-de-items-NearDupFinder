@@ -76,7 +76,7 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void Score_EsAltoCuandoLosItemsSonIdenticos()
     {
         var itemA = CrearItemValido("", "Galaxy S24 Ultra");
         var itemB = CrearItemValido("", "Galaxy S24 Ultra");
