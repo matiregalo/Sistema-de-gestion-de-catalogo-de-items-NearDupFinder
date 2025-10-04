@@ -106,8 +106,8 @@ public class DeteccionTests
 
         var deteccion = new Deteccion(itemA, itemB);
 
-        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripciom(itemA.Descripcion, itemB.Descripcion), "descripcion");
-        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripciom(itemA.Descripcion, itemB.Descripcion), "test");
+        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripcion(itemA.Descripcion, itemB.Descripcion), "descripcion");
+        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripcion(itemA.Descripcion, itemB.Descripcion), "test");
     }
     
 

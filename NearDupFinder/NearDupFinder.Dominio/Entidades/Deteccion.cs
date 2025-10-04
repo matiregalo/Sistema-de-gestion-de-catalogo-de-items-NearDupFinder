@@ -46,4 +46,11 @@ public class Deteccion
 
         return tokensA.Intersect(tokensB).ToList();
     }
+    public List<string> ObtenerTokensCompartidosDescripcion(string DescripcionA, string DescripcionB)
+    {
+        var tokensA = Tokenizer.Tokenize(Normalizador.Normalizar(DescripcionA));
+        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(DescripcionB));
+
+        return tokensA.Intersect(tokensB).ToList();
+    }
 }
