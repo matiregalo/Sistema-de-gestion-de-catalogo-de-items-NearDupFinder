@@ -1,5 +1,5 @@
 ﻿@page "/usuarios"
-
+@attribute [Authorize]
 
 @using global::Dominio.Dtos
 @using Microsoft.AspNetCore.Authorization
@@ -22,7 +22,7 @@
 
 <AuthorizeView  Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
     <Authorized>
-        <p>Bienvenido, @authContext.User.Identity?.Name</p>
+         
         <div class="container-fluid">
     <div class="row mb-4">
         <div class="col">
@@ -282,10 +282,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        
-         
-        
-        
         await CargarUsuarios();
     }
 
@@ -396,7 +392,6 @@
             if (!string.IsNullOrWhiteSpace(usuarioEditando.Password))
             {
                 usuario.PasswordHash = PasswordHasher.Hash(usuarioEditando.Password);
-               
             }
             else
             {

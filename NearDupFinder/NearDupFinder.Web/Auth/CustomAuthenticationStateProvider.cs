@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
-
+﻿ 
 namespace NearDupFinder.Web.Auth
 {
-     // En una nueva clase, por ejemplo, CustomAuthenticationStateProvider.cs
+     
 
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -30,7 +29,11 @@ public class CustomAuthenticationStateProvider : AuthenticationStateProvider
             if (userSession == null)
                 return new AuthenticationState(_anonymous);
 
-            var claims = new List<Claim> { new Claim(ClaimTypes.Name, userSession.UserName) };
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, userSession.UserName),
+                new Claim(ClaimTypes.Email, userSession.Email) 
+            };
             claims.AddRange(userSession.Roles.Select(rol => new Claim(ClaimTypes.Role, rol)));
     
             var claimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(claims, "CustomAuth"));
@@ -50,7 +53,11 @@ public class CustomAuthenticationStateProvider : AuthenticationStateProvider
         if (userSession != null)
         {
             await _localStorage.SetAsync("UserSession", userSession);
-            var claims = new List<Claim> { new Claim(ClaimTypes.Name, userSession.UserName) };
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, userSession.UserName),
+                new Claim(ClaimTypes.Email, userSession.Email) 
+            };
             claims.AddRange(userSession.Roles.Select(rol => new Claim(ClaimTypes.Role, rol)));
 
             claimsPrincipal = new ClaimsPrincipal(new ClaimsIdentity(claims, "CustomAuth"));
@@ -64,10 +71,11 @@ public class CustomAuthenticationStateProvider : AuthenticationStateProvider
         NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(claimsPrincipal)));
     }
 }
-// Modelo simple para la sesión del usuario
+ 
 public class UserSession
 {
     public string UserName { get; set; }
+    public string Email { get; set; } 
     public List<string> Roles { get; set; } = new();
 }
 

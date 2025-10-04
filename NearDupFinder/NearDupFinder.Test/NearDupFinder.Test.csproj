@@ -22,8 +22,15 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\NearDupFinder.Aplicacion\NearDupFinder.Aplicacion.csproj" />
       <ProjectReference Include="..\NearDupFinder.Dominio\NearDupFinder.Dominio.csproj" />
       <ProjectReference Include="..\NearDupFinder.Infraestructura\NearDupFinder.Infraestructura.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="Microsoft.AspNetCore.Components.Authorization">
+        <HintPath>..\..\..\..\..\..\..\.dotnet\shared\Microsoft.AspNetCore.App\8.0.20\Microsoft.AspNetCore.Components.Authorization.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
 </Project>

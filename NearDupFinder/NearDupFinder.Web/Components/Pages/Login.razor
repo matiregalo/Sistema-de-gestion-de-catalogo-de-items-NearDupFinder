@@ -70,19 +70,16 @@
             await customAuthStateProvider.UpdateAuthenticationState(new UserSession
             {
                 UserName = usuario.Nombre,  
-                Roles = usuario.Roles 
+                Roles = usuario.Roles ,
+                Email = usuario.Email 
             });
             
+            //sacar despues , es para prueba
             var authState = await customAuthStateProvider.GetAuthenticationStateAsync();
             var user = authState.User;
-            Console.WriteLine($"IsAuthenticated después de actualizar: {user.Identity?.IsAuthenticated}");
-            Console.WriteLine($"Name: {user.Identity?.Name}");
             
-            
-            StateHasChanged(); // Forzar renderizado
-            await Task.Delay(100); // Pequeño delay para que se complete el guardado
-
-            
+            StateHasChanged(); 
+            await Task.Delay(100); 
             Nav.NavigateTo("/home");
         }
         else

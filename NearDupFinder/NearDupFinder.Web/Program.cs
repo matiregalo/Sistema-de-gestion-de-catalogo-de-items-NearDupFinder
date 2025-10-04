@@ -21,6 +21,10 @@ builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<Seguridad>();
 builder.Services.AddScoped<LoginService>();
 
+
+builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
+builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
