@@ -39,4 +39,5 @@ public class Deteccion
         Score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
 
     }
+  
 }

@@ -86,6 +86,18 @@ public class DeteccionTests
         Assert.IsTrue(deteccion.Score >= 0.75);
     }
     
-    
+    [TestMethod]
+    public void TokensCompartidosTitulo_ContieneTokensEnComun()
+    {
+        var itemA = CrearItemValido("", "");
+        var itemB = CrearItemValido("", "");
+
+        var deteccion = new Deteccion(itemA, itemB);
+
+        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosTitulo(itemA.Titulo, itemB.Titulo), "producto");
+        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosTitulo(itemA.Titulo, itemB.Titulo), "test");
+    }
+
+   
 }
 
