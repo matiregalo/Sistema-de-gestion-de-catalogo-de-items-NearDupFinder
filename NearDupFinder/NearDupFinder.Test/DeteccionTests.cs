@@ -74,6 +74,18 @@ public class DeteccionTests
         var deteccion = new Deteccion(itemA, itemB);
         Assert.AreEqual(1.0, deteccion.ModeloEq);
     }
+
+    [TestMethod]
+    public void UnitTest()
+    {
+        var itemA = CrearItemValido("", "Galaxy S24 Ultra");
+        var itemB = CrearItemValido("", "Galaxy S24 Ultra");
+
+        var deteccion = new Deteccion(itemA, itemB);
+
+        Assert.IsTrue(deteccion.Score >= 0.75);
+    }
+    
     
 }
 

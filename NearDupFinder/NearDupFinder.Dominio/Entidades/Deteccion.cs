@@ -15,6 +15,7 @@ public class Deteccion
     
     public int ModeloEq { get; private set; }
 
+
     
     public Deteccion(Item itemA, Item itemB)
     {
