@@ -99,15 +99,15 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void TokensCompartidosDescripcion_ContieneTokensEnComun()
     {
         var itemA = CrearItemValido("", "");
         var itemB = CrearItemValido("", "");
 
         var deteccion = new Deteccion(itemA, itemB);
 
-        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripcion(itemA.Descripcion, itemB.Descripcion), "descripcion");
-        CollectionAssert.Contains(deteccion.ObtenerTokensCompartidosDescripcion(itemA.Descripcion, itemB.Descripcion), "test");
+        CollectionAssert.Contains(deteccion.TokensCompartidosDescripcion, "descripcion");
+        CollectionAssert.Contains(deteccion.TokensCompartidosDescripcion, "test");
     }
     
 

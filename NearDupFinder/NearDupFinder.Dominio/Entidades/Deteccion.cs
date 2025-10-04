@@ -17,7 +17,8 @@ public class Deteccion
     
     public double Score { get; private set; }
 
-
+    public List<string> TokensCompartidosTitulo { get; private set; }
+    public List<string> TokensCompartidosDescripcion { get; private set; }
 
     
     public Deteccion(Item itemA, Item itemB)
@@ -37,19 +38,14 @@ public class Deteccion
         MarcaEq = ComparadorDeItems.CalcularMarcaEq(itemA.Marca, itemB.Marca);
         ModeloEq = ComparadorDeItems.CalcularModeloEq(itemA.Modelo, itemB.Modelo);
         Score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
+        TokensCompartidosTitulo = ObtenerTokensCompartidos(itemA.Titulo, itemB.Titulo);
+        TokensCompartidosDescripcion = ObtenerTokensCompartidos(itemA.Descripcion, itemB.Descripcion);
 
     }
-    public List<string> ObtenerTokensCompartidosTitulo(string tituloA, string tituloB)
+    public List<string> ObtenerTokensCompartidos(string textoA, string textoB)
     {
-        var tokensA = Tokenizer.Tokenize(Normalizador.Normalizar(tituloA));
-        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(tituloB));
-
-        return tokensA.Intersect(tokensB).ToList();
-    }
-    public List<string> ObtenerTokensCompartidosDescripcion(string DescripcionA, string DescripcionB)
-    {
-        var tokensA = Tokenizer.Tokenize(Normalizador.Normalizar(DescripcionA));
-        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(DescripcionB));
+        var tokensA = Tokenizer.Tokenize(Normalizador.Normalizar(textoA));
+        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(textoA));
 
         return tokensA.Intersect(tokensB).ToList();
     }
