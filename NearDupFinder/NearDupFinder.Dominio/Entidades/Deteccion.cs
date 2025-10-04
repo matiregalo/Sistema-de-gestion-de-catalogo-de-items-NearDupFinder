@@ -14,6 +14,9 @@ public class Deteccion
     public int MarcaEq { get; private set; }
     
     public int ModeloEq { get; private set; }
+    
+    public double Score { get; private set; }
+
 
 
     
@@ -33,6 +36,7 @@ public class Deteccion
         JaccardDescripcion = ComparadorDeItems.CalcularJaccardDescripcion(itemA.Descripcion, itemB.Descripcion);
         MarcaEq = ComparadorDeItems.CalcularMarcaEq(itemA.Marca, itemB.Marca);
         ModeloEq = ComparadorDeItems.CalcularModeloEq(itemA.Modelo, itemB.Modelo);
+        Score = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
 
     }
 }
