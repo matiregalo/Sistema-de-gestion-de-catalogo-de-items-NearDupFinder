@@ -3,6 +3,7 @@ using NearDupFinder.Dominio.Repositorios;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Dominio.Servicios;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Web.Components;
 
@@ -14,8 +15,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionRepositorio>();
 builder.Services.AddSingleton<IItemRepositorio, ItemRepositorio>();
- 
+builder.Services.AddScoped<GestorClusters>(); // Asegúrate de tener esta interfaz
+builder.Services.AddScoped<IServicioEstadosDuplicacion, ServicioEstadosDuplicacion>();
+
 builder.Services.AddSingleton<IRepositorioUsuarios, UsuariosEnMemoriaRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<Seguridad>();

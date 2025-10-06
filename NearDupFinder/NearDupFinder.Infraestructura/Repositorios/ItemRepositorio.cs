@@ -1,5 +1,6 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
+using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Servicios;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
@@ -9,11 +10,11 @@ using NearDupFinder.Dominio;
 public class ItemRepositorio : IItemRepositorio
 {
     private readonly List<Item> items;
-    private readonly DeteccionRepositorio _deteccion;
+    private readonly IDeteccionRepositorio _deteccion;
 
 
 
-    public ItemRepositorio(DeteccionRepositorio deteccion)
+    public ItemRepositorio(IDeteccionRepositorio deteccion)
     {
         items = new List<Item>();
         _deteccion = deteccion;

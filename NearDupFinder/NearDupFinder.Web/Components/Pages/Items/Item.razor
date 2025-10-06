@@ -3,7 +3,10 @@
 @using NearDupFinder.Infraestructura.Repositorios
 @rendermode InteractiveServer
 @using System.ComponentModel.DataAnnotations
+@using NearDupFinder.Dominio.Interfaces
+@using NearDupFinder.Dominio.Servicios
 @inject IItemRepositorio ItemRepositorio
+@inject IServicioEstadosDuplicacion ServicioEstadosDuplicacion
 
 <PageTitle>Item</PageTitle>
 
@@ -56,6 +59,9 @@
             <td>@item.Modelo</td>
             <td>@item.Categoria</td>
             <td>@item.Catalogo?.Titulo</td>
+            <td>  <span class="badge @GetBadgeClass(ObtenerEstadoItem(item))">
+                @ObtenerEstadoItem(item)
+            </span></td>
             
             <td>
                 <a class="btn btn-success btn-sm" href="/items/@item.Id/edit">Editar</a>
@@ -132,6 +138,20 @@
             ItemRepositorio.Delete(id);
             items = ItemRepositorio.GetAll().ToList();
             AplicarFiltros();
+    }
+    private string GetBadgeClass(string estado)
+    {
+        return estado switch
+        {
+            "En clúster" => "bg-warning",
+            "Con candidatos" => "bg-info", 
+            "Sin candidatos" => "bg-success",
+            _ => "bg-secondary"
+        };
+    }
+    private string ObtenerEstadoItem(Dominio.Item item)
+    {
+        return ServicioEstadosDuplicacion.ObtenerEstadoItem(item);
     }
 }
 
