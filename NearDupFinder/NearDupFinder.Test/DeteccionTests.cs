@@ -120,7 +120,16 @@ public class DeteccionTests
         deteccion.Confirmar();
         Assert.AreEqual("Confirmado", deteccion.Estado);
     }
-
+    [TestMethod]
+    public void UnitTest()
+    {
+        var itemA = CrearItemValido("", "");
+        var itemB = CrearItemValido("", "");
+        
+        var deteccion = new Deteccion(itemA, itemB);
+        deteccion.Descartar();
+        Assert.AreEqual("Descartar", deteccion.Estado);
+    }
 
    
 }
