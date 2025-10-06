@@ -128,7 +128,7 @@ public class DeteccionTests
         
         var deteccion = new Deteccion(itemA, itemB);
         deteccion.Descartar();
-        Assert.AreEqual("Descartar", deteccion.Estado);
+        Assert.AreEqual("Descartado", deteccion.Estado);
     }
 
    
