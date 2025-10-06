@@ -3,7 +3,7 @@ using NearDupFinder.Dominio.Entidades;
 
 public class Deteccion
 {
-    public int Id { get; private set; }
+    public int Id { get; set; }
     public int ItemAId { get; private set; }
     public int ItemBId { get; private set; }
     public DateTime FechaDeteccion { get; private set; }

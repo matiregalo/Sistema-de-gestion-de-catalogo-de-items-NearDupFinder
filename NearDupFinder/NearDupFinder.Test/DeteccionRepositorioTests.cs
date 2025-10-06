@@ -35,9 +35,44 @@ public class DeteccionRepositorioTests
     {
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        DeteccionRepositorio.ObtenerDeteccionesPendientes();
-        Assert.AreEqual(1, DeteccionRepositorio.ObtenerDeteccionesPendientes().Count);
-        Assert.AreEqual(deteccion, DeteccionRepositorio.ObtenerDeteccionesPendientes[0]);
+        deteccionRepositorio.AgregarDeteccion(deteccion);
+        var lista = deteccionRepositorio.ObtenerDeteccionesPendientes();
+
+        Assert.AreEqual(1, deteccionRepositorio.ObtenerDeteccionesPendientes().Count);
+        Assert.AreEqual(deteccion, lista[0]);
     }
+}
+
+public class DeteccionRepositorio : IDeteccionRepositorio
+{
+    private readonly List<Deteccion> listaDetecciones;
+    public DeteccionRepositorio()
+    {
+        listaDetecciones = new List<Deteccion>();
+    }
+
+    public void AgregarDeteccion(Deteccion deteccion)
+    {
+        deteccion.Id = listaDetecciones.Any() 
+            ? listaDetecciones.Max(x => x.Id) + 1 
+            : 1;
+        listaDetecciones.Add(deteccion);
+    }
+    public List<Deteccion> ObtenerDeteccionesPendientes()
+    {
+        return listaDetecciones
+            .Where(d => d.Estado == "Pendiente")
+            .OrderByDescending(d => d.Score)
+            .ThenBy(d => d.IdMenor)
+            .ThenBy(d => d.IdMayor)
+            .ToList();
+    }
+
+}
+
+public interface IDeteccionRepositorio
+{ 
+    void AgregarDeteccion(Deteccion deteccion);
+    List<Deteccion> ObtenerDeteccionesPendientes();
 }
 
