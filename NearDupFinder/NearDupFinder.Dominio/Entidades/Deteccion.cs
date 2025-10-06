@@ -17,14 +17,20 @@ public class Deteccion
     
     public double Score { get; private set; }
 
+    public Catalogo Catalogo { get; private set; }
+
     public List<string> TokensCompartidosTitulo { get; private set; }
     public List<string> TokensCompartidosDescripcion { get; private set; }
 
     
     public Deteccion(Item itemA, Item itemB)
     {
+        if (itemA.Catalogo?.Id != itemB.Catalogo?.Id)
+            throw new InvalidOperationException("Los items deben ser del mismo catálogo");
+        
         ItemAId = itemA.Id;
         ItemBId = itemB.Id;
+        Catalogo = itemA.Catalogo;
         FechaDeteccion = DateTime.UtcNow;
         Estado = "Pendiente";
         
