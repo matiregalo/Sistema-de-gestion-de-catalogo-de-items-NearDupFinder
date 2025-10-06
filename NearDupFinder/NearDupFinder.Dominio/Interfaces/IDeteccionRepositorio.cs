@@ -7,5 +7,7 @@ public interface IDeteccionRepositorio
         Deteccion ObtenerDeteccionPorId(int deteccionId);
         void ConfirmarDeteccion(int deteccionId);
         void DescartarDeteccion(int deteccionId);
+        bool TieneDeteccionesPendientes(int itemId);
+
 }
 

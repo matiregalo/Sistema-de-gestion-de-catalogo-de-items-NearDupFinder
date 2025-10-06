@@ -44,6 +44,12 @@ public class DeteccionRepositorio : IDeteccionRepositorio
         deteccion.Descartar();
     }
 
-    
+    public bool TieneDeteccionesPendientes(int itemId)
+    {
+        return listaDetecciones.Any(d => 
+            d.Estado == "Pendiente" && 
+            (d.ItemAId == itemId || d.ItemBId == itemId)
+        );
+    }
 
 }
