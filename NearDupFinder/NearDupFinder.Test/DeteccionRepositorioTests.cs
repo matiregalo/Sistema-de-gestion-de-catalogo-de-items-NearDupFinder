@@ -43,7 +43,7 @@ public class DeteccionRepositorioTests
         Assert.AreEqual(deteccion, lista[0]);
     }
     [TestMethod]
-    public void UnitTest()
+    public void obtenerDeteccionPorId_devuelveLaDeteccion()
     {
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
