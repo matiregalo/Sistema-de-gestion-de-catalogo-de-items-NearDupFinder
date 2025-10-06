@@ -76,7 +76,7 @@ public class DeteccionRepositorioTests
     }
     [TestMethod]
     
-    public void UnitTest()
+    public void TieneDeteccionesPendientesTest()
     {
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
