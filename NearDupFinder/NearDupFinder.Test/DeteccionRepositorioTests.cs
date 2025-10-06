@@ -55,7 +55,7 @@ public class DeteccionRepositorioTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void confirmarDeteccion_llamaADeteccionConfirmar()
     {
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
