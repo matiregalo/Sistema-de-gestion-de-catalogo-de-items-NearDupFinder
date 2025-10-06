@@ -1,5 +1,6 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Infraestructura.Repositorios;
 
 namespace ProyectoOb;
 
@@ -37,6 +38,7 @@ public class DeteccionTests
     public void JaccardTitulo_EsUnoCuandoLosTitulosSonIguales()
     {
         var itemA = CrearItemValido();
+        
         var itemB = CrearItemValido();
 
         var deteccion = new Deteccion(itemA, itemB);
@@ -131,6 +133,31 @@ public class DeteccionTests
         Assert.AreEqual("Descartado", deteccion.Estado);
     }
 
-   
+    [TestMethod]
+    public void UnitTest()
+    {
+
+        var repo = new ItemRepositorio();
+        
+        catalogoTest = new Catalogo
+        {
+            Id = 1,
+            Titulo = "Catálogo Test",
+            Descripcion = "Catálogo para pruebas"
+        };
+
+        var itemA = CrearItemValido("", "");
+        repo.Add(itemA); 
+
+        var itemB = CrearItemValido("", "");
+        repo.Add(itemB);
+
+        var deteccion = new Deteccion(itemA, itemB);
+        var idsOrdenados = deteccion.ObtenerIdsOrdenados(itemA.Id, itemB.Id);
+        var esperado = new List<int> { 1, 2 };
+
+        CollectionAssert.AreEqual(esperado, idsOrdenados);
+
+    }
 }
 

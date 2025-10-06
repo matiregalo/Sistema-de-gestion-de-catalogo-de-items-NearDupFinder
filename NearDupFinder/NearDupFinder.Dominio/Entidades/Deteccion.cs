@@ -29,6 +29,7 @@ public class Deteccion
         Estado = "Pendiente";
         
         CalcularMetricas(itemA, itemB);
+
     }
 
     public void CalcularMetricas(Item itemA, Item itemB)
@@ -50,8 +51,9 @@ public class Deteccion
         return tokensA.Intersect(tokensB).ToList();
     }
 
-    public void Confirmar() => Estado = "Confirmado";
-
+    public void Confirmar() => Estado = "Confirmado"; 
     public void Descartar() => Estado = "Descartado";
+
+   
 
 }
