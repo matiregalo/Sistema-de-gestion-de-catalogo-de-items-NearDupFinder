@@ -152,11 +152,10 @@ public class DeteccionTests
         repo.Add(itemB);
 
         var deteccion = new Deteccion(itemA, itemB);
-        var (idMenor, idMayor) = deteccion.ObtenerIdsOrdenados;
       
 
-        Assert.AreEqual(itemA.Id, idMenor);
-        Assert.AreEqual(itemB.Id, idMayor);
+        Assert.AreEqual(itemA.Id, deteccion.IdMenor);
+        Assert.AreEqual(itemB.Id, deteccion.IdMayor);
 
     }
 }

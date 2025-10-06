@@ -52,6 +52,6 @@ public class Deteccion
 
     public void Confirmar() => Estado = "Confirmado"; 
     public void Descartar() => Estado = "Descartado";
-    public (int IdMenor, int IdMayor) ObtenerIdsOrdenados => (Math.Min(ItemAId, ItemBId), Math.Max(ItemAId, ItemBId));
-
+    public int IdMenor => Math.Min(ItemAId, ItemBId);
+    public int IdMayor => Math.Max(ItemAId, ItemBId);
 }
