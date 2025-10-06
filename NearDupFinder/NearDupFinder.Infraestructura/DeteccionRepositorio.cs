@@ -36,4 +36,12 @@ public class DeteccionRepositorio : IDeteccionRepositorio
           
         deteccion.Confirmar();
     }
+    public void DescartarDeteccion(int deteccionId)
+    {
+        var deteccion = ObtenerDeteccionPorId(deteccionId);
+       
+
+        deteccion.Descartar();
+    }
+
 }

@@ -6,6 +6,6 @@ public interface IDeteccionRepositorio
         List<Deteccion> ObtenerDeteccionesPendientes();
         Deteccion ObtenerDeteccionPorId(int deteccionId);
         void ConfirmarDeteccion(int deteccionId);
-
+        void DescartarDeteccion(int deteccionId);
 }
 
