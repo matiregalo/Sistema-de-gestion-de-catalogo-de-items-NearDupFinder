@@ -44,4 +44,6 @@ public class DeteccionRepositorio : IDeteccionRepositorio
         deteccion.Descartar();
     }
 
+    
+
 }
