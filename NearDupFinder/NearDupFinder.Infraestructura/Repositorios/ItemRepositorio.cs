@@ -1,4 +1,6 @@
-﻿using NearDupFinder.Dominio.Exceptions;
+﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
+using NearDupFinder.Dominio.Servicios;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Dominio.Repositorios;
@@ -7,10 +9,14 @@ using NearDupFinder.Dominio;
 public class ItemRepositorio : IItemRepositorio
 {
     private readonly List<Item> items;
+    private readonly DeteccionRepositorio _deteccion;
 
-    public ItemRepositorio()
+
+
+    public ItemRepositorio(DeteccionRepositorio deteccion)
     {
         items = new List<Item>();
+        _deteccion = deteccion;
     }
 
     public void Add(Item item)
@@ -23,6 +29,8 @@ public class ItemRepositorio : IItemRepositorio
             : 1;
             
         items.Add(item);
+        EjecutarDeteccionAutomatica(item);
+
     }
 
 
@@ -51,6 +59,7 @@ public class ItemRepositorio : IItemRepositorio
         
         var index = items.IndexOf(existingItem);
         items[index] = item;
+        EjecutarDeteccionAutomatica(item);
     }
 
     
@@ -63,6 +72,23 @@ public class ItemRepositorio : IItemRepositorio
         }
             
         items.Remove(item);
+    }
+    private void EjecutarDeteccionAutomatica(Item itemNuevo)
+    {
+        var itemsMismoCatalogo = items.Where(i => i.Id != itemNuevo.Id &&  i.Catalogo?.Id == itemNuevo.Catalogo?.Id
+        );
+
+        foreach (var itemExistente in itemsMismoCatalogo)
+        {
+            var score = CalculadoraScore.CalcularScoreEntreItems(itemNuevo, itemExistente);
+            var estadoUmbral = Umbrales.Evaluar(score);
+
+            if (estadoUmbral != "NO DUPLICADO")
+            {
+                var deteccion = new Deteccion(itemNuevo, itemExistente);
+                _deteccion.AgregarDeteccion(deteccion);
+            }
+        }
     }
 }
     

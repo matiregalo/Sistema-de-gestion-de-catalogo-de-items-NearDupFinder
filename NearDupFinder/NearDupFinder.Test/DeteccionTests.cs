@@ -136,27 +136,27 @@ public class DeteccionTests
     [TestMethod]
     public void  ObtenerIdsOrdenados_RetornaIdsEnOrdenAscendente()
     {
-        var repo = new ItemRepositorio();
-        
-        catalogoTest = new Catalogo
+        var itemA = new Item
         {
-            Id = 1,
-            Titulo = "Catálogo Test",
-            Descripcion = "Catálogo para pruebas"
+            Id = 1, 
+            Titulo = "Item A",
+            Descripcion = "Descripción A", 
+            Catalogo = catalogoTest
         };
 
-        var itemA = CrearItemValido("", "");
-        repo.Add(itemA); 
-
-        var itemB = CrearItemValido("", "");
-        repo.Add(itemB);
+        var itemB = new Item
+        {
+            Id = 2,   
+            Titulo = "Item B",
+            Descripcion = "Descripción B",
+            Catalogo = catalogoTest
+        };
 
         var deteccion = new Deteccion(itemA, itemB);
-      
 
-        Assert.AreEqual(itemA.Id, deteccion.IdMenor);
-        Assert.AreEqual(itemB.Id, deteccion.IdMayor);
-
+        
+        Assert.AreEqual(1, deteccion.IdMenor); 
+        Assert.AreEqual(2, deteccion.IdMayor); 
     }
 }
 
