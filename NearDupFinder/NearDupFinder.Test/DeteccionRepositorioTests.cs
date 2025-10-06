@@ -42,6 +42,15 @@ public class DeteccionRepositorioTests
         Assert.AreEqual(1, deteccionRepositorio.ObtenerDeteccionesPendientes().Count);
         Assert.AreEqual(deteccion, lista[0]);
     }
+    [TestMethod]
+    public void UnitTest()
+    {
+        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        Deteccion deteccion = new Deteccion(ItemA(), ItemB());
+        deteccionRepositorio.AgregarDeteccion(deteccion);
+        Assert.AreEqual(1, deteccionRepositorio.ObtenerDeteccionPorId());
+
+    }
 }
 
 
