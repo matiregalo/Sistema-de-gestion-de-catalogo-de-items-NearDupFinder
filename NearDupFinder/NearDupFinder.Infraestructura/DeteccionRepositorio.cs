@@ -1,0 +1,30 @@
+﻿using NearDupFinder.Dominio.Interfaces;
+
+namespace NearDupFinder.Dominio.Entidades;
+
+public class DeteccionRepositorio : IDeteccionRepositorio
+{
+    private readonly List<Deteccion> listaDetecciones;
+    public DeteccionRepositorio()
+    {
+        listaDetecciones = new List<Deteccion>();
+    }
+
+    public void AgregarDeteccion(Deteccion deteccion)
+    {
+        deteccion.Id = listaDetecciones.Any() 
+            ? listaDetecciones.Max(x => x.Id) + 1 
+            : 1;
+        listaDetecciones.Add(deteccion);
+    }
+    public List<Deteccion> ObtenerDeteccionesPendientes()
+    {
+        return listaDetecciones
+            .Where(d => d.Estado == "Pendiente")
+            .OrderByDescending(d => d.Score)
+            .ThenBy(d => d.IdMenor)
+            .ThenBy(d => d.IdMayor)
+            .ToList();
+    }
+
+}

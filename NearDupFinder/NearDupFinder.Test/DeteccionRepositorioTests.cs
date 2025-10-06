@@ -1,4 +1,5 @@
 ﻿using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 
 namespace ProyectoOb;
 
@@ -31,7 +32,7 @@ public class DeteccionRepositorioTests
     }
     
     [TestMethod]
-    public void UnitTest()
+    public void crearDeteccion()
     {
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
@@ -43,36 +44,6 @@ public class DeteccionRepositorioTests
     }
 }
 
-public class DeteccionRepositorio : IDeteccionRepositorio
-{
-    private readonly List<Deteccion> listaDetecciones;
-    public DeteccionRepositorio()
-    {
-        listaDetecciones = new List<Deteccion>();
-    }
 
-    public void AgregarDeteccion(Deteccion deteccion)
-    {
-        deteccion.Id = listaDetecciones.Any() 
-            ? listaDetecciones.Max(x => x.Id) + 1 
-            : 1;
-        listaDetecciones.Add(deteccion);
-    }
-    public List<Deteccion> ObtenerDeteccionesPendientes()
-    {
-        return listaDetecciones
-            .Where(d => d.Estado == "Pendiente")
-            .OrderByDescending(d => d.Score)
-            .ThenBy(d => d.IdMenor)
-            .ThenBy(d => d.IdMayor)
-            .ToList();
-    }
 
-}
-
-public interface IDeteccionRepositorio
-{ 
-    void AgregarDeteccion(Deteccion deteccion);
-    List<Deteccion> ObtenerDeteccionesPendientes();
-}
 
