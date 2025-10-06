@@ -48,7 +48,7 @@ public class DeteccionRepositorioTests
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
         deteccionRepositorio.AgregarDeteccion(deteccion);
-        Assert.AreEqual(1, deteccionRepositorio.ObtenerDeteccionPorId());
+        Assert.AreEqual(deteccion, deteccionRepositorio.ObtenerDeteccionPorId(deteccion.Id));
 
     }
 }

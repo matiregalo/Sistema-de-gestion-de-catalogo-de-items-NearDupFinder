@@ -26,5 +26,8 @@ public class DeteccionRepositorio : IDeteccionRepositorio
             .ThenBy(d => d.IdMayor)
             .ToList();
     }
-
+    public Deteccion ObtenerDeteccionPorId(int deteccionId)
+    {
+        return listaDetecciones.FirstOrDefault(d => d.Id == deteccionId);
+    }
 }
