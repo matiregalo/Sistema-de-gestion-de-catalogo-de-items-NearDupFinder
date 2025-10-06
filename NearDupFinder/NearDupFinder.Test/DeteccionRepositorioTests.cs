@@ -65,7 +65,7 @@ public class DeteccionRepositorioTests
 
     }
     [TestMethod]
-    public void unitTest()
+    public void DescartarDeteccion_llamaADeteccionDescartar()
     {
         DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
