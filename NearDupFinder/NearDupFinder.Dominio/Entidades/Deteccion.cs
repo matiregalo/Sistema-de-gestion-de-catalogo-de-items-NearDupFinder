@@ -29,7 +29,6 @@ public class Deteccion
         Estado = "Pendiente";
         
         CalcularMetricas(itemA, itemB);
-
     }
 
     public void CalcularMetricas(Item itemA, Item itemB)
@@ -53,12 +52,6 @@ public class Deteccion
 
     public void Confirmar() => Estado = "Confirmado"; 
     public void Descartar() => Estado = "Descartado";
-
-    public List<int> ObtenerIdsOrdenados(int ItemAId, int ItemBId)
-    {
-        int IdMenor = Math.Min(ItemAId, ItemBId);
-        int IdMayor = Math.Max(ItemAId, ItemBId);
-        return new List<int> { IdMenor, IdMayor };
-    }
+    public (int IdMenor, int IdMayor) ObtenerIdsOrdenados => (Math.Min(ItemAId, ItemBId), Math.Max(ItemAId, ItemBId));
 
 }

@@ -134,9 +134,8 @@ public class DeteccionTests
     }
 
     [TestMethod]
-    public void UnitTest()
+    public void  ObtenerIdsOrdenados_RetornaIdsEnOrdenAscendente()
     {
-
         var repo = new ItemRepositorio();
         
         catalogoTest = new Catalogo
@@ -153,10 +152,11 @@ public class DeteccionTests
         repo.Add(itemB);
 
         var deteccion = new Deteccion(itemA, itemB);
-        var idsOrdenados = deteccion.ObtenerIdsOrdenados(itemA.Id, itemB.Id);
-        var esperado = new List<int> { 1, 2 };
+        var (idMenor, idMayor) = deteccion.ObtenerIdsOrdenados;
+      
 
-        CollectionAssert.AreEqual(esperado, idsOrdenados);
+        Assert.AreEqual(itemA.Id, idMenor);
+        Assert.AreEqual(itemB.Id, idMayor);
 
     }
 }
