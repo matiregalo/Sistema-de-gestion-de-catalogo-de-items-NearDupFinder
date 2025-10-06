@@ -121,7 +121,7 @@ public class DeteccionTests
         Assert.AreEqual("Confirmado", deteccion.Estado);
     }
     [TestMethod]
-    public void UnitTest()
+    public void Descartar_CambiaEstadoADescartado()
     {
         var itemA = CrearItemValido("", "");
         var itemB = CrearItemValido("", "");

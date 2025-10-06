@@ -52,9 +52,6 @@ public class Deteccion
 
     public void Confirmar() => Estado = "Confirmado";
 
-    public void Descartar()
-    {
-        Estado = "Descartado";
-    }
+    public void Descartar() => Estado = "Descartado";
 
 }
