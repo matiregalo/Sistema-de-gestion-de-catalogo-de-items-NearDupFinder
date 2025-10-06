@@ -64,6 +64,16 @@ public class DeteccionRepositorioTests
         Assert.AreEqual("Confirmado", deteccion.Estado);
 
     }
+    [TestMethod]
+    public void unitTest()
+    {
+        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        Deteccion deteccion = new Deteccion(ItemA(), ItemB());
+        deteccionRepositorio.AgregarDeteccion(deteccion);
+        deteccionRepositorio.DescartarDeteccion(deteccion.Id);
+        Assert.AreEqual("Descartado", deteccion.Estado);
+
+    }
 }
 
 
