@@ -30,4 +30,5 @@ public class DeteccionRepositorio : IDeteccionRepositorio
     {
         return listaDetecciones.FirstOrDefault(d => d.Id == deteccionId);
     }
+  
 }

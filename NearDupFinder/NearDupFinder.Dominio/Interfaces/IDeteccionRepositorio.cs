@@ -3,6 +3,7 @@
 public interface IDeteccionRepositorio
 {
         void AgregarDeteccion(Deteccion deteccion);
-        List<Deteccion> ObtenerDeteccionesPendientes(); 
+        List<Deteccion> ObtenerDeteccionesPendientes();
+        Deteccion ObtenerDeteccionPorId(int deteccionId);
 }
 

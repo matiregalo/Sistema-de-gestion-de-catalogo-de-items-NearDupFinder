@@ -19,6 +19,7 @@ public class DeteccionRepositorioTests
             Catalogo = catalogoTest
         };
     }
+
     private Item ItemB()
     {
         return new Item
@@ -30,7 +31,7 @@ public class DeteccionRepositorioTests
             Catalogo = catalogoTest
         };
     }
-    
+
     [TestMethod]
     public void crearDeteccion()
     {
@@ -42,6 +43,7 @@ public class DeteccionRepositorioTests
         Assert.AreEqual(1, deteccionRepositorio.ObtenerDeteccionesPendientes().Count);
         Assert.AreEqual(deteccion, lista[0]);
     }
+
     [TestMethod]
     public void obtenerDeteccionPorId_devuelveLaDeteccion()
     {
@@ -49,6 +51,17 @@ public class DeteccionRepositorioTests
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
         deteccionRepositorio.AgregarDeteccion(deteccion);
         Assert.AreEqual(deteccion, deteccionRepositorio.ObtenerDeteccionPorId(deteccion.Id));
+
+    }
+
+    [TestMethod]
+    public void UnitTest()
+    {
+        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        Deteccion deteccion = new Deteccion(ItemA(), ItemB());
+        deteccionRepositorio.AgregarDeteccion(deteccion);
+        deteccionRepositorio.ConfirmarDeteccion(deteccion.Id);
+        Assert.AreEqual("Confirmado", deteccion.Estado);
 
     }
 }
