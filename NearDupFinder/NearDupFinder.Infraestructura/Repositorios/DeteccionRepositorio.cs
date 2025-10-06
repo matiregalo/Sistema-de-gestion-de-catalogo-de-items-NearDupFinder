@@ -51,5 +51,16 @@ public class DeteccionRepositorio : IDeteccionRepositorio
             (d.ItemAId == itemId || d.ItemBId == itemId)
         );
     }
+    public void EliminarDeteccionesPorItemId(int itemId)
+    {
+        var deteccionesAEliminar = listaDetecciones
+            .Where(d => d.ItemAId == itemId || d.ItemBId == itemId)
+            .ToList();
 
+        foreach (var deteccion in deteccionesAEliminar)
+        {
+            listaDetecciones.Remove(deteccion);
+        }
+    }
+    
 }

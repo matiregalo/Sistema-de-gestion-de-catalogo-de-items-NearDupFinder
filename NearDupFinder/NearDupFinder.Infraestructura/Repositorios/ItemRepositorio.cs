@@ -71,7 +71,7 @@ public class ItemRepositorio : IItemRepositorio
         {
             throw new ItemNotFoundException($"Item con ID {id} no encontrado");
         }
-            
+        _deteccion.EliminarDeteccionesPorItemId(item.Id);
         items.Remove(item);
     }
     private void EjecutarDeteccionAutomatica(Item itemNuevo)
