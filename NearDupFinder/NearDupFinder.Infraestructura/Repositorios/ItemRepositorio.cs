@@ -57,7 +57,7 @@ public class ItemRepositorio : IItemRepositorio
             throw new ItemNotFoundException($"Item con ID {item.Id} no encontrado");
         }
             
-        
+        _deteccion.EliminarDeteccionesPorItemId(item.Id);
         var index = items.IndexOf(existingItem);
         items[index] = item;
         EjecutarDeteccionAutomatica(item);
