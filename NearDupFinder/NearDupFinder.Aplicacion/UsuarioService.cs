@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Utiles;
@@ -7,10 +9,11 @@ namespace NearDupFinder.Aplicacion;
      public class UsuarioService : IUsuarioService
    {
        private readonly IRepositorioUsuarios _repositorio;
-
-       public UsuarioService(IRepositorioUsuarios repositorio)
+       private readonly IAuditoriaService _auditoriaService; 
+       public UsuarioService(IRepositorioUsuarios repositorio, IAuditoriaService auditoriaService)
        {
            _repositorio = repositorio;
+           _auditoriaService = auditoriaService; 
        }
  
        public async Task<IEnumerable<Usuario>> ObtenerTodos()
@@ -37,20 +40,77 @@ namespace NearDupFinder.Aplicacion;
        public async Task<Usuario> CrearUsuario(Usuario usuario)
        {
            await ValidarUsuarioParaCreacion(usuario);
-           usuario.Email = usuario.Email.Trim().ToLower();
-           usuario.Nombre = usuario.Nombre.Trim();    
-           return await _repositorio.Agregar(usuario);
+         
+           var usuarioCreado = await _repositorio.Agregar(usuario);
+          
+           var rolesAsignados = string.Join(", ", usuario.Roles);
+           var detalles = $@"
+            Se registraron los siguientes datos para el nuevo usuario:
+              - ID: {usuario.Id}
+              - Nombre: {usuario.Nombre} {usuario.Apellido}
+              - Email: {usuario.Email}
+              - Fec.Nacimiento: {usuario.FechaNacimiento}
+              - Roles Asignados: [{rolesAsignados}] 
+            "; 
+
+           await _auditoriaService.LogAccion(
+               accion: $"Alta de usuario: {usuario.Email}",
+               detalles: detalles.Trim()  
+           );
+           
+           return usuarioCreado;
        }
 
        public async Task<Usuario> ActualizarUsuario(Usuario usuario)
        {
            await ValidarUsuarioParaActualizacion(usuario);
-           usuario.Email = usuario.Email.Trim().ToLower();
-           usuario.Nombre = usuario.Nombre.Trim(); 
-           return await _repositorio.Actualizar(usuario);
-       }
- 
+           var usuarioOriginal = await _repositorio.ObtenerPorId(usuario.Id);
+           var usuarioEditado = await _repositorio.Actualizar(usuario);
+           
+           var detallesLog = new System.Text.StringBuilder();
 
+           // si cambio el nombre
+           if (usuarioOriginal.Nombre != usuarioEditado.Nombre)
+           {
+               detallesLog.AppendLine($"  - Nombre cambiado de '{usuarioOriginal.Nombre}' a '{usuarioEditado.Nombre}'.");
+           }
+           
+           // si cambio el ape
+           if (usuarioOriginal.Apellido != usuarioEditado.Apellido)
+           {
+               detallesLog.AppendLine($"  - Apellido cambiado de '{usuarioOriginal.Apellido}' a '{usuarioEditado.Apellido}'.");
+           }
+           
+           // si cambio la fec nac
+           if (usuarioOriginal.FechaNacimiento != usuarioEditado.FechaNacimiento)
+           {
+               detallesLog.AppendLine($"  - FechaNacimiento cambiada de '{usuarioOriginal.FechaNacimiento}' a '{usuarioEditado.FechaNacimiento}'.");
+           }
+           
+           // si hubo cambio en el mail
+           if (usuarioOriginal.Email != usuarioEditado.Email)
+           {
+               detallesLog.AppendLine($"  - Email cambiado de '{usuarioOriginal.Email}' a '{usuarioEditado.Email}'.");
+           }
+
+           // Compara los Roles 
+           var rolesOriginales = string.Join(", ", usuarioOriginal.Roles.OrderBy(r => r));
+           var rolesEditados = string.Join(", ", usuarioEditado.Roles.OrderBy(r => r));
+           if (rolesOriginales != rolesEditados)
+           {
+               detallesLog.AppendLine($"  - Roles cambiados de [{rolesOriginales}] a [{rolesEditados}].");
+           } 
+
+           // si se detectaron cambios  se registra en la auditoría.
+           if (detallesLog.Length > 0)
+           {
+               await _auditoriaService.LogAccion(
+                   accion: $"Edición de usuario: {usuarioEditado.Email}",
+                   detalles: "Se detectaron los siguientes cambios:\n" + detallesLog.ToString()
+               );
+           }
+           return usuarioEditado;
+       }
        public async Task<bool> EliminarUsuario(int id)
        {
            if (id <= 0) 
@@ -61,7 +121,30 @@ namespace NearDupFinder.Aplicacion;
            if (usuario == null)
                return false;
             
-           return await _repositorio.Eliminar(id);
+           if (usuario.Email.Equals("admin@gmail.com", StringComparison.OrdinalIgnoreCase))
+           {
+                  throw new Exception("No se puede eliminar al usuario administrador principal del sistema.");
+           }
+           
+           var eliminado = await _repositorio.Eliminar(id);
+           
+           if (eliminado)
+           {
+               
+               var rolesDelUsuario = string.Join(", ", usuario.Roles);
+
+               await _auditoriaService.LogAccion(
+                   accion: $"Baja de usuario: {usuario.Email}",
+                   detalles: $@"Se eliminó permanentemente al usuario:
+              - ID: {usuario.Id}
+              - Nombre: {usuario.Nombre}
+              - Email: {usuario.Email}
+              - Roles que tenía: [{rolesDelUsuario}]"
+               );
+           }
+
+           
+           return eliminado;
        }
 
        public async Task<bool> ValidarEmail(string email)
