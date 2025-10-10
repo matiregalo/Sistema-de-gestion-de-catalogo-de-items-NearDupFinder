@@ -15,11 +15,7 @@ public class Item
     public string? Modelo { get; set; }     
     public string? Categoria { get; set; }
     public Catalogo? Catalogo { get; set; }
-
-    public Item()
-    {
-        
-    }
+    
     
     
     public void Validar()

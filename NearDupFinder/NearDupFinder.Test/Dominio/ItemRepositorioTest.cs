@@ -1,4 +1,6 @@
-﻿using NearDupFinder.Dominio.Exceptions;
+﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
+using ProyectoOb;
 
 namespace NearDupFinder.Test;
 using NearDupFinder.Dominio;
@@ -10,11 +12,14 @@ public class ItemRepositorioTest
 {
     private IItemRepositorio repositorio;
     private Catalogo catalogoTest;
+    private DeteccionRepositorio detecciones;
+
     
     [TestInitialize]
     public void Setup()
     {
-        repositorio = new ItemRepositorio();
+        detecciones = new DeteccionRepositorio();
+        repositorio = new ItemRepositorio(detecciones);
         catalogoTest = new Catalogo 
         { 
             Id = 1, 
@@ -237,6 +242,39 @@ public class ItemRepositorioTest
             Descripcion = "Descripción Test",
             Catalogo = catalogoTest
         };
+    }
+     
+    [TestMethod]
+    public void Add_ItemConSimilitudAlta_DebeCrearDeteccion()
+    {
+       
+        var item1 = new Item
+        {
+            Titulo = "iPhone 13 128GB Negro",
+            Descripcion = "Smartphone Apple 128GB color negro",
+            Marca = "Apple",
+            Modelo = "13 128GB",
+            Catalogo = catalogoTest
+        };
+
+        var item2 = new Item
+        {
+            Titulo = "iPhone 13 128GB Negro",
+            Descripcion = "Teléfono Apple 128GB color negro", 
+            Marca = "Apple",
+            Modelo = "13 128GB",
+            Catalogo = catalogoTest
+        };
+
+        repositorio.Add(item1);
+        repositorio.Add(item2);
+
+        
+        var lista = detecciones.ObtenerDeteccionesPendientes();
+        Assert.AreEqual(1,lista.Count());
+        var deteccion = lista.First();
+        Assert.AreEqual("Pendiente", deteccion.Estado);
+        Assert.IsTrue(deteccion.Score >= 0.60);
     }
 }
     
