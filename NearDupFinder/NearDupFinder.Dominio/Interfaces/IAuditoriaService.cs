@@ -4,6 +4,6 @@ namespace NearDupFinder.Dominio.Interfaces;
 
 public interface  IAuditoriaService
 {
-    void LogAccion(string usuario, string accion, string detalles = "");
-    List<AuditoriaEntry> GetLogs();
+    Task LogAccion(string accion, string detalles = "");
+    Task<List<AuditoriaEntry>> GetLogs();
 }
