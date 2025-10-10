@@ -1,6 +1,4 @@
-﻿using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Entidades;
-
+﻿namespace NearDupFinder.Dominio.Entidades;
 public class Deteccion
 {
     public int Id { get; set; }
@@ -51,7 +49,7 @@ public class Deteccion
     public List<string> ObtenerTokensCompartidos(string textoA, string textoB)
     {
         var tokensA = Tokenizer.Tokenize(Normalizador.Normalizar(textoA));
-        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(textoA));
+        var tokensB = Tokenizer.Tokenize(Normalizador.Normalizar(textoB));
 
         return tokensA.Intersect(tokensB).ToList();
     }

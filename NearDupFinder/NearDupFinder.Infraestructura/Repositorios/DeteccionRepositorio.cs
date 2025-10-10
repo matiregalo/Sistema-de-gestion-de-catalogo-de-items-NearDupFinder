@@ -1,6 +1,7 @@
-﻿using NearDupFinder.Dominio.Interfaces;
+﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Interfaces;
 
-namespace NearDupFinder.Dominio.Entidades;
+namespace NearDupFinder.Infraestructura.Repositorios;
 
 public class DeteccionRepositorio : IDeteccionRepositorio
 {

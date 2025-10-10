@@ -1,5 +1,6 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Infraestructura.Repositorios;
 
 namespace ProyectoOb;
 
