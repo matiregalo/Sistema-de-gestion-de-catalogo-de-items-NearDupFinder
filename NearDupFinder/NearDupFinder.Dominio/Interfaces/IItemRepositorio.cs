@@ -1,11 +1,10 @@
-﻿namespace NearDupFinder.Dominio.Repositorios;
+namespace NearDupFinder.Dominio.Interfaces;
 
-public interface IItemRepositorio
+public interface  IItemRepositorio
 {
-    void Add(Item item);
-    Item? GetById(int id);
-    IEnumerable<Item> GetAll();
-    void Update(Item item);  
-    void Delete(int id);
+    Task Agregar(Item item);
+    Task<Item?> ObtenerPorId(int id);
+    Task<IEnumerable<Item>> ObtenerTodos();
+    Task Actualizar(Item item);
+    Task Eliminar(int id);
 }
-

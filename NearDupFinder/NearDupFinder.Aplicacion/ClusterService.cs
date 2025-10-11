@@ -21,10 +21,10 @@ public class ClusterService : IClusterService
             _auditoriaService = auditoriaService;
         }
         
-        public void ConfirmarDuplicados(int itemAId, int itemBId)
+        public async Task ConfirmarDuplicados(int itemAId, int itemBId)
         {
-            var itemA = _itemRepositorio.GetById(itemAId); 
-            var itemB = _itemRepositorio.GetById(itemBId); 
+            var itemA = await _itemRepositorio.ObtenerPorId(itemAId); 
+            var itemB = await _itemRepositorio.ObtenerPorId(itemBId); 
             
             if (itemA == null || itemB == null)
                 throw new ItemNotFoundException("Uno o ambos items no existen");
@@ -39,9 +39,9 @@ public class ClusterService : IClusterService
             //);
         }
         
-        public void ExcluirItemDeCluster(int itemId)
+        public async Task  ExcluirItemDeCluster(int itemId)
         {
-            var item = _itemRepositorio.GetById(itemId); // <-- CAMBIO
+            var item = await _itemRepositorio.ObtenerPorId(itemId); // <-- CAMBIO
             if (item == null)
                 throw new ItemNotFoundException($"Item {itemId} no existe");
             
@@ -54,20 +54,20 @@ public class ClusterService : IClusterService
             //);
         }
         
-        public Cluster? ObtenerClusterPorItem(int itemId)
+        public async Task<Cluster?> ObtenerClusterPorItem(int itemId)
         {
-            var item = _itemRepositorio.GetById(itemId); // <-- CAMBIO
+            var item = await _itemRepositorio.ObtenerPorId(itemId); // <-- CAMBIO
             if (item == null) return null;
             
             return _gestorClusters.ObtenerCluster(item);
         }
         
-        public List<Cluster> ObtenerClustersPorCatalogo(int catalogoId)
+        public async Task<List<Cluster>> ObtenerClustersPorCatalogo(int catalogoId)
         {
             return _gestorClusters.ObtenerClustersPorCatalogo(catalogoId);
         }
         
-        public List<Cluster> ObtenerTodosClusters()
+        public async Task<List<Cluster>> ObtenerTodosClusters()
         {
             return _gestorClusters.ObtenerTodosClusters();
         }

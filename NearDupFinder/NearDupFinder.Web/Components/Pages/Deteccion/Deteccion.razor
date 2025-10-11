@@ -1,11 +1,12 @@
 ﻿@page "/Deteccion"
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Repositorios
 @using NearDupFinder.Dominio.Servicios
 @inject IDeteccionRepositorio DeteccionRepositorio
-@inject IItemRepositorio ItemRepositorio
-@rendermode InteractiveServer
+@inject IItemService ItemService
+@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Detección de Duplicados</PageTitle>
 
@@ -368,11 +369,11 @@
         CargarDetecciones();
     }
 
-    private string GetItemTitulo(int itemId)
+    private async Task<string> GetItemTitulo(int itemId)
     {
         if (!titulosItems.ContainsKey(itemId))
         {
-            var item = ItemRepositorio.GetById(itemId);
+            var item = await ItemService.ObtenerPorId(itemId);
             titulosItems[itemId] = item?.Titulo ?? "Item no encontrado";
         }
         return titulosItems[itemId];
@@ -423,11 +424,11 @@
         return textoCodificado;
     }
 
-    private void CompararItemsUI(NearDupFinder.Dominio.Entidades.Deteccion deteccion)
+    private async Task CompararItemsUI(NearDupFinder.Dominio.Entidades.Deteccion deteccion)
     {
         deteccionComparar = deteccion;
-        itemAComparar = ItemRepositorio.GetById(deteccion.ItemAId);
-        itemBComparar = ItemRepositorio.GetById(deteccion.ItemBId);
+        itemAComparar = await ItemService.ObtenerPorId(deteccion.ItemAId);
+        itemBComparar = await ItemService.ObtenerPorId(deteccion.ItemBId);
         mostrarModalComparar = true;
     }
 

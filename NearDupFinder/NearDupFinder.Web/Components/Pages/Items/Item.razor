@@ -1,11 +1,14 @@
 ﻿@page "/Item"
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Dominio.Repositorios
 
 @rendermode InteractiveServer
 
 @using NearDupFinder.Dominio.Interfaces
 
-@inject IItemRepositorio ItemRepositorio
+@inject IItemService ItemService
+@inject AuthenticationStateProvider AuthStateProvider
+
 @inject IServicioEstadosDuplicacion ServicioEstadosDuplicacion
 
 
@@ -123,9 +126,9 @@
 
 
     
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()  
     {
-        items = ItemRepositorio.GetAll().ToList();
+        items = (await ItemService.ObtenerTodos()).ToList();
         itemsFiltrados = items;
         
         categoriasDisponibles = items.Where(i => !string.IsNullOrEmpty(i.Categoria)).Select(i => i.Categoria!).Distinct().OrderBy(c => c).ToList();
@@ -175,10 +178,10 @@
     }
 
    
-    private void DeleteItem(int id)
+    private async Task DeleteItem(int id)
     {
-            ItemRepositorio.Delete(id);
-            items = ItemRepositorio.GetAll().ToList();
+        await ItemService.Eliminar(id);
+        items = (await ItemService.ObtenerTodos()).ToList();
             AplicarFiltros();
     }
     private string GetBadgeClass(string estado)

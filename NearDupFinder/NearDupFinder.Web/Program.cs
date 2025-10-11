@@ -19,19 +19,27 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionRepositorio>();
-builder.Services.AddSingleton<IItemRepositorio, ItemRepositorio>();
-builder.Services.AddScoped<GestorClusters>(); // Asegúrate de tener esta interfaz
-builder.Services.AddScoped<IServicioEstadosDuplicacion, ServicioEstadosDuplicacion>();
+builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
 
-builder.Services.AddSingleton<IRepositorioUsuarios, UsuariosEnMemoriaRepositorio>();
+builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
+builder.Services.AddScoped<IItemService, ItemService>();
+
+builder.Services.AddScoped<GestorClusters>(); 
+builder.Services.AddScoped<IServicioEstadosDuplicacion, ServicioEstadosDuplicacion>();
+builder.Services.AddScoped<IClusterService, ClusterService>();
+
+builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+
+builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
+builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+
 builder.Services.AddScoped<Seguridad>();
 builder.Services.AddScoped<LoginService>();
 
 
-builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
-builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+
+
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

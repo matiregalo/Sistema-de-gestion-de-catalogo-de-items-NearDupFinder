@@ -1,26 +1,26 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Dominio.Servicios;
+ 
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Dominio.Repositorios;
 using NearDupFinder.Dominio;
 
-public class ItemRepositorio : IItemRepositorio
+public class ItemEnMemoriaRepository : IItemRepositorio
 {
     private readonly List<Item> items;
     private readonly IDeteccionRepositorio _deteccion;
 
 
 
-    public ItemRepositorio(IDeteccionRepositorio deteccion)
+    public ItemEnMemoriaRepository(IDeteccionRepositorio deteccion)
     {
         items = new List<Item>();
         _deteccion = deteccion;
     }
 
-    public void Add(Item item)
+    public Task Agregar(Item item)
     {
         item.Validar();
             
@@ -31,40 +31,39 @@ public class ItemRepositorio : IItemRepositorio
             
         items.Add(item);
         EjecutarDeteccionAutomatica(item);
-
+        return Task.CompletedTask;
+    } 
+    public Task<Item?> ObtenerPorId(int id)
+    {
+        var item = items.FirstOrDefault(i => i.Id == id);
+        return Task.FromResult(item); 
     }
 
-
-    
-
-    public Item? GetById(int id)
+    public Task<IEnumerable<Item>> ObtenerTodos()
     {
-        return items.FirstOrDefault(i => i.Id == id);
-    }
-
-    public IEnumerable<Item> GetAll()
-    {
-        return items;
+        return Task.FromResult(items as IEnumerable<Item>); 
     }
     
-    public void Update(Item item)
+    public Task Actualizar(Item item)
     {
         item.Validar();
-            
+        
         var existingItem = items.FirstOrDefault(i => i.Id == item.Id);
         if (existingItem == null)
         {
             throw new ItemNotFoundException($"Item con ID {item.Id} no encontrado");
         }
-            
+        
         _deteccion.EliminarDeteccionesPorItemId(item.Id);
         var index = items.IndexOf(existingItem);
         items[index] = item;
-        EjecutarDeteccionAutomatica(item);
+        EjecutarDeteccionAutomatica(item); 
+        
+        return Task.CompletedTask; 
     }
 
     
-    public void Delete(int id)
+    public Task Eliminar(int id)
     {
         var item = items.FirstOrDefault(i => i.Id == id);
         if (item == null)
@@ -73,7 +72,10 @@ public class ItemRepositorio : IItemRepositorio
         }
         _deteccion.EliminarDeteccionesPorItemId(item.Id);
         items.Remove(item);
-    }
+        return Task.CompletedTask; 
+    } 
+    
+    
     private void EjecutarDeteccionAutomatica(Item itemNuevo)
     {
         var itemsMismoCatalogo = items.Where(i => i.Id != itemNuevo.Id &&  i.Catalogo?.Id == itemNuevo.Catalogo?.Id

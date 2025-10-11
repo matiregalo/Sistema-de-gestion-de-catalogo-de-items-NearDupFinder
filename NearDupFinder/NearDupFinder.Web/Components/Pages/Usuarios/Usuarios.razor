@@ -4,8 +4,9 @@
 @using global::Dominio.Dtos
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion
 @using NearDupFinder.Dominio.Entidades
-@using NearDupFinder.Dominio.Interfaces
+ 
 @using NearDupFinder.Dominio.Utiles
 @inject IUsuarioService UsuarioService
 @inject AuthenticationStateProvider AuthStateProvider
@@ -380,7 +381,7 @@
             // Usuario nuevo simpre se ´pide  contraseña
             usuario.PasswordHash = PasswordHasher.Hash(usuarioEditando.Password);
 
-            await UsuarioService.CrearUsuario(usuario);
+            await UsuarioService.Agregar(usuario);
             mensajeExito = "Usuario creado correctamente.";
         }
         else
@@ -399,7 +400,7 @@
                 usuario.PasswordHash = usuarioExistente.PasswordHash;
             }
 
-            await UsuarioService.ActualizarUsuario(usuario);
+            await UsuarioService.Actualizar(usuario);
             mensajeExito = "Usuario actualizado correctamente.";
         }
 
@@ -467,7 +468,7 @@
         {
             try
             {
-                var eliminado = await UsuarioService.EliminarUsuario(usuario.Id);
+                var eliminado = await UsuarioService.Eliminar(usuario.Id);
                 if (eliminado)
                 {
                     mensajeExito = $"Usuario {usuario.Nombre} {usuario.Apellido} eliminado correctamente.";

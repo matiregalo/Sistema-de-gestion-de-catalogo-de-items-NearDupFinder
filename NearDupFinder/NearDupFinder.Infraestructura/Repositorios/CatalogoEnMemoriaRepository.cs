@@ -4,11 +4,11 @@ using NearDupFinder.Dominio.Exceptions;
 
 namespace ProyectoOb;
 
-public class CatalogoRepositorio : ICatalogoRepositorio
+public class CatalogoEnMemoriaRepository : ICatalogoRepositorio
 {
     private readonly List<CatalogoProductos> listaCatalogosProductos;
 
-    public CatalogoRepositorio()
+    public CatalogoEnMemoriaRepository()
     {
         listaCatalogosProductos = new List<CatalogoProductos>();
     }

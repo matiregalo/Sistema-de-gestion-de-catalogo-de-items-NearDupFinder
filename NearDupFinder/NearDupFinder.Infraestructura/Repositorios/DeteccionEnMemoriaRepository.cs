@@ -3,10 +3,10 @@ using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 
-public class DeteccionRepositorio : IDeteccionRepositorio
+public class DeteccionEnMemoriaRepository : IDeteccionRepositorio
 {
     private readonly List<Deteccion> listaDetecciones;
-    public DeteccionRepositorio()
+    public DeteccionEnMemoriaRepository()
     {
         listaDetecciones = new List<Deteccion>();
     }

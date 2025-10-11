@@ -1,5 +1,6 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
+using NearDupFinder.Dominio.Interfaces;
 using ProyectoOb;
 
 namespace NearDupFinder.Test;
@@ -8,18 +9,18 @@ using NearDupFinder.Dominio.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios;
 
 [TestClass]
-public class ItemRepositorioTest
+public class ItemEnMemoriaRepositoryTest
 {
     private IItemRepositorio repositorio;
     private Catalogo catalogoTest;
-    private DeteccionRepositorio detecciones;
+    private DeteccionEnMemoriaRepository detecciones;
 
     
     [TestInitialize]
     public void Setup()
     {
-        detecciones = new DeteccionRepositorio();
-        repositorio = new ItemRepositorio(detecciones);
+        detecciones = new DeteccionEnMemoriaRepository();
+        repositorio = new ItemEnMemoriaRepository(detecciones);
         catalogoTest = new Catalogo 
         { 
             Id = 1, 
@@ -30,7 +31,7 @@ public class ItemRepositorioTest
     #region add
     
     [TestMethod]
-    public void AddItemValido()
+    public async Task AddItemValido()
     {
         
         var item = new Item
@@ -42,8 +43,8 @@ public class ItemRepositorioTest
 
         Assert.AreEqual(0, item.Id); // 0 antes de agregar
 
-        repositorio.Add(item);
-        var itemAgregado = repositorio.GetById(item.Id);
+        await repositorio.Agregar(item);
+        var itemAgregado = await repositorio.ObtenerPorId(item.Id);
 
         Assert.IsNotNull(itemAgregado);
         Assert.AreEqual(1, item.Id); //  1 despues de agregar
@@ -51,54 +52,50 @@ public class ItemRepositorioTest
     }
 
     [TestMethod]
-    public void Add_DosItems_IdsConsecutivos()
+    public async Task Add_DosItems_IdsConsecutivos()
     {
         var item1 = CrearItemValido();
         var item2 = CrearItemValido();
         item2.Titulo = "Producto 2";
 
-        repositorio.Add(item1);
-        repositorio.Add(item2);
+        await repositorio.Agregar(item1);
+        await repositorio.Agregar(item2);
+        
+        var todos = await repositorio.ObtenerTodos();
 
         Assert.AreEqual(1, item1.Id);
         Assert.AreEqual(2, item2.Id);
-        Assert.AreEqual(2, repositorio.GetAll().Count());
+        Assert.AreEqual(2, todos.Count());
     }
     
     [TestMethod]
-    public void Add_ItemDespuesDeDelete_ReutilizaIdsCorrectamente()
+    public async Task Add_ItemDespuesDeDelete_ReutilizaIdsCorrectamente()
     {
         var item1 = CrearItemValido();
         var item2 = CrearItemValido();
 
-        repositorio.Add(item1); 
-        repositorio.Add(item2); 
+        await repositorio.Agregar(item1); 
+        await repositorio.Agregar(item2); 
 
-        repositorio.Delete(item1.Id);
+        await repositorio.Eliminar(item1.Id);
 
         var item3 = CrearItemValido();
-        repositorio.Add(item3); 
+        await repositorio.Agregar(item3); 
 
         Assert.AreEqual(3, item3.Id);
     }
     
     [TestMethod]
-    public void ItemNoExistenteNull()
+    public async Task ItemNoExistenteNull()
     {
-        
-        var item = repositorio.GetById(999);
-
-       
+        var item = await repositorio.ObtenerPorId(999);
         Assert.IsNull(item);
     }
 
     [TestMethod]
-    public void ItemsListaVacia()
+    public async Task ItemsListaVacia()
     {
-       
-        var items = repositorio.GetAll();
-
-        
+        var items = await repositorio.ObtenerTodos();
         Assert.IsNotNull(items);
         Assert.AreEqual(0, ((List<Item>)items).Count);
     }
@@ -115,7 +112,7 @@ public class ItemRepositorioTest
         };
 
        
-        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Add(item));
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Agregar(item));
 
         Assert.AreEqual("El titulo es obligatorio",excepcion.Message);
     }
@@ -131,7 +128,7 @@ public class ItemRepositorioTest
             Catalogo = catalogoTest
         };
 
-        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Add(item));
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Agregar(item));
 
         Assert.AreEqual("La descripcion es obligatorio",excepcion.Message);
     }
@@ -148,26 +145,26 @@ public class ItemRepositorioTest
         };
 
        
-        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Add(item));
+        var excepcion = Assert.ThrowsException<InvalidItemException>(() => repositorio.Agregar(item));
 
         Assert.AreEqual("El catalogo es obligatorio",excepcion.Message);
     }
     #endregion
     #region update
     [TestMethod]
-    public void Update_ItemExistente_DebeActualizarse()
+    public async Task Update_ItemExistente_DebeActualizarse()
     {
         
         var item = CrearItemValido();
-        repositorio.Add(item);
+        await repositorio.Agregar(item);
             
         
         item.Titulo = "Título Actualizado";
         item.Descripcion = "Descripción Actualizada";
-        repositorio.Update(item);
+        await  repositorio.Actualizar(item);
             
         
-        var itemActualizado = repositorio.GetById(item.Id);
+        var itemActualizado = await  repositorio.ObtenerPorId(item.Id);
         Assert.AreEqual("Título Actualizado", itemActualizado.Titulo);
         Assert.AreEqual("Descripción Actualizada", itemActualizado.Descripcion);
     }
@@ -176,29 +173,22 @@ public class ItemRepositorioTest
     [ExpectedException(typeof(ItemNotFoundException))]
     public void Update_ItemNoExiste_DebeLanzarExcepcion()
     {
-        
         var item = CrearItemValido();
-        
-            
-       
-        repositorio.Update(item);
+        repositorio.Actualizar(item);
     }
     #endregion 
     
     
     #region delete
     [TestMethod]
-    public void Delete_ItemExistente_DebeEliminarse()
+    public async Task Delete_ItemExistente_DebeEliminarse()
     {
         
         var item = CrearItemValido();
-        repositorio.Add(item);
-            
+        await repositorio.Agregar(item);
+        await repositorio.Eliminar(item.Id);
         
-        repositorio.Delete(item.Id);
-            
-        
-        var itemEliminado = repositorio.GetById(item.Id);
+        var itemEliminado = await repositorio.ObtenerPorId(item.Id);
         Assert.IsNull(itemEliminado);
     }
 
@@ -206,25 +196,20 @@ public class ItemRepositorioTest
     [ExpectedException(typeof(ItemNotFoundException))]
     public void Delete_ItemNoExiste_DebeLanzarExcepcion()
     {
-        
-        repositorio.Delete(999);
+        repositorio.Eliminar(999);
     }
 
     [TestMethod]
-    public void Delete_DebeReducirCantidad()
+    public async Task Delete_DebeReducirCantidad()
     {
         
         var item1 = CrearItemValido();
         var item2 = CrearItemValido();
         item2.Titulo = "Producto 2";
-        repositorio.Add(item1);
-        repositorio.Add(item2);
-            
-        
-        repositorio.Delete(item1.Id);
-            
-        
-        var items = repositorio.GetAll();
+        await repositorio.Agregar(item1);
+        await repositorio.Agregar(item2);
+        await repositorio.Eliminar(item1.Id);
+        var items = await repositorio.ObtenerTodos();
         Assert.AreEqual(1, items.Count());
         Assert.AreEqual(item2.Id, items.First().Id);
     }
@@ -266,8 +251,8 @@ public class ItemRepositorioTest
             Catalogo = catalogoTest
         };
 
-        repositorio.Add(item1);
-        repositorio.Add(item2);
+        repositorio.Agregar(item1);
+        repositorio.Agregar(item2);
 
         
         var lista = detecciones.ObtenerDeteccionesPendientes();

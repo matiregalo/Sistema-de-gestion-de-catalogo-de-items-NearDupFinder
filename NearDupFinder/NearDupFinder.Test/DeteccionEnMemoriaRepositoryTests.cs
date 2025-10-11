@@ -5,7 +5,7 @@ using NearDupFinder.Infraestructura.Repositorios;
 namespace ProyectoOb;
 
 [TestClass]
-public class DeteccionRepositorioTests
+public class DeteccionEnMemoriaRepositoryTests
 {
     private Catalogo catalogoTest;
 
@@ -36,42 +36,42 @@ public class DeteccionRepositorioTests
     [TestMethod]
     public void crearDeteccion()
     {
-        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionRepositorio.AgregarDeteccion(deteccion);
-        var lista = deteccionRepositorio.ObtenerDeteccionesPendientes();
+        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        var lista = deteccionEnMemoriaRepository.ObtenerDeteccionesPendientes();
 
-        Assert.AreEqual(1, deteccionRepositorio.ObtenerDeteccionesPendientes().Count);
+        Assert.AreEqual(1, deteccionEnMemoriaRepository.ObtenerDeteccionesPendientes().Count);
         Assert.AreEqual(deteccion, lista[0]);
     }
 
     [TestMethod]
     public void obtenerDeteccionPorId_devuelveLaDeteccion()
     {
-        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionRepositorio.AgregarDeteccion(deteccion);
-        Assert.AreEqual(deteccion, deteccionRepositorio.ObtenerDeteccionPorId(deteccion.Id));
+        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        Assert.AreEqual(deteccion, deteccionEnMemoriaRepository.ObtenerDeteccionPorId(deteccion.Id));
 
     }
 
     [TestMethod]
     public void confirmarDeteccion_llamaADeteccionConfirmar()
     {
-        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionRepositorio.AgregarDeteccion(deteccion);
-        deteccionRepositorio.ConfirmarDeteccion(deteccion.Id);
+        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        deteccionEnMemoriaRepository.ConfirmarDeteccion(deteccion.Id);
         Assert.AreEqual("Confirmado", deteccion.Estado);
 
     }
     [TestMethod]
     public void DescartarDeteccion_llamaADeteccionDescartar()
     {
-        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionRepositorio.AgregarDeteccion(deteccion);
-        deteccionRepositorio.DescartarDeteccion(deteccion.Id);
+        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        deteccionEnMemoriaRepository.DescartarDeteccion(deteccion.Id);
         Assert.AreEqual("Descartado", deteccion.Estado);
 
     }
@@ -79,10 +79,10 @@ public class DeteccionRepositorioTests
     
     public void TieneDeteccionesPendientesTest()
     {
-        DeteccionRepositorio deteccionRepositorio = new DeteccionRepositorio();
+        DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionRepositorio.AgregarDeteccion(deteccion);
-        Assert.AreEqual(true,  deteccionRepositorio.TieneDeteccionesPendientes(ItemA().Id));
+        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        Assert.AreEqual(true,  deteccionEnMemoriaRepository.TieneDeteccionesPendientes(ItemA().Id));
     }
 }
 

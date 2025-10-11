@@ -6,9 +6,9 @@ namespace NearDupFinder.Dominio.Entidades;
 public class Seguridad
 {
     
-    private readonly IRepositorioUsuarios _repositorio; 
+    private readonly IUsuarioRepositorio _repositorio; 
     
-    public Seguridad(IRepositorioUsuarios repositorio)
+    public Seguridad(IUsuarioRepositorio repositorio)
     {
         _repositorio = repositorio; 
     }
