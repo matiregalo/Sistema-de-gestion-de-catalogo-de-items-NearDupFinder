@@ -15,7 +15,3 @@ public class CatalogoFormDto
     public string? Descripcion { get; set; }
 }
 
-//public class CatalogoDto
-//{
-//    
-//}
