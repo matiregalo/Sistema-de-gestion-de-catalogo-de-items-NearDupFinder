@@ -2,9 +2,13 @@
 
 <h1>Editar Item</h1>
 
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Dominio.Exceptions
+@using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Repositorios
-@inject IItemRepositorio ItemRepository
+@inject IItemService ItemService
+@inject AuthenticationStateProvider AuthStateProvider
+
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
@@ -83,16 +87,16 @@
     private NotificationComponent notificationComponent;
 
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()  
     {
-        currentItem = ItemRepository.GetById(Id);
+        currentItem = await ItemService.ObtenerPorId(Id); 
     }
 
     private void SaveChanges()
     {
         try
         {
-            ItemRepository.Update(currentItem);
+            ItemService.Actualizar(currentItem);
             NavigationManager.NavigateTo("/Item");
         }
         catch (InvalidItemException ex)

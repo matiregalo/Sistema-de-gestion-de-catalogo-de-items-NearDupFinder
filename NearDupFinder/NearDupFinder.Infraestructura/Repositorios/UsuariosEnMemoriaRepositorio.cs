@@ -1,10 +1,11 @@
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Utiles;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 
-  public class UsuariosEnMemoriaRepositorio : IRepositorioUsuarios
+  public class UsuariosEnMemoriaRepositorio : IUsuarioRepositorio
 {
     private List<Usuario> _usuarios = new();
     private int _siguienteId;
@@ -53,6 +54,14 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         return Task.FromResult(usuario);
     }
 
+   
+    public Task<Usuario> Agregar(Usuario entidad)
+    {
+        entidad.Id = _siguienteId++;
+        _usuarios.Add(entidad);
+        return Task.FromResult(entidad);
+    }
+    
     public Task<Usuario?> ObtenerPorEmail(string email)
     {
         var usuario = _usuarios.FirstOrDefault(u =>
@@ -60,11 +69,19 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         return Task.FromResult(usuario);
     }
 
+
+    public Task<bool> ValidarEmailEdicion(string email, int idUsuario)
+    {
+        throw new NotImplementedException();
+    }
+
     public Task<IEnumerable<Usuario>> ObtenerPorRol(string rol)
     {
         var usuarios = _usuarios.Where(u => u.Roles.Contains(rol)).ToList();
         return Task.FromResult<IEnumerable<Usuario>>(usuarios);
     }
+
+  
 
     public Task<bool> ExisteEmail(string email)
     {
@@ -81,12 +98,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         return Task.FromResult(existe);
     }
 
-    public Task<Usuario> Agregar(Usuario entidad)
-    {
-        entidad.Id = _siguienteId++;
-        _usuarios.Add(entidad);
-        return Task.FromResult(entidad);
-    }
+  
 
     public Task<Usuario> Actualizar(Usuario entidad)
     {
@@ -96,7 +108,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
             _usuarios[index] = entidad;
             return Task.FromResult(entidad);
         }
-        throw new InvalidOperationException($"Usuario con ID {entidad.Id} no encontrado");
+        throw new UsuarioException($"Usuario con ID {entidad.Id} no encontrado");
     }
 
  
@@ -109,6 +121,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
             return Task.FromResult(true);
         }
         return Task.FromResult(false);
-    } 
-  
+    }
+
+     
 } 

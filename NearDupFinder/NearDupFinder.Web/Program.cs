@@ -4,9 +4,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Dominio.Servicios;
+using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Web.Auth;
 using NearDupFinder.Web.Components;
@@ -19,19 +20,27 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionRepositorio>();
-builder.Services.AddSingleton<IItemRepositorio, ItemRepositorio>();
-builder.Services.AddScoped<GestorClusters>(); // Asegúrate de tener esta interfaz
+builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
+
+builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
+builder.Services.AddScoped<IItemService, ItemService>();
+
+builder.Services.AddScoped<GestorClusters>(); 
 builder.Services.AddScoped<IServicioEstadosDuplicacion, ServicioEstadosDuplicacion>();
+builder.Services.AddScoped<IClusterService, ClusterService>();
 
-builder.Services.AddSingleton<IRepositorioUsuarios, UsuariosEnMemoriaRepositorio>();
+builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
-builder.Services.AddScoped<Seguridad>();
-builder.Services.AddScoped<LoginService>();
-
 
 builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+
+builder.Services.AddScoped<Seguridad>();
+builder.Services.AddScoped<LoginService>();
+
+builder.Services.AddScoped<ICsvParserService, CsvParserService>();
+
+
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

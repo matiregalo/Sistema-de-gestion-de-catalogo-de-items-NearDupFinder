@@ -2,10 +2,15 @@ using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Dominio.Interfaces;
 
-public interface IRepositorioUsuarios: IRepositorio<Usuario>
+public interface IUsuarioRepositorio: IRepositorio<Usuario>
 {
-    Task<Usuario?> ObtenerPorEmail(string email);          
-    Task<IEnumerable<Usuario>> ObtenerPorRol(string rol);       
+    Task<IEnumerable<Usuario>> ObtenerTodos(); 
+    Task<Usuario?> ObtenerPorEmail(string email);
+    Task<Usuario?> ObtenerPorId(int id);
+    Task<Usuario> Agregar(Usuario usuario);
+    Task<Usuario> Actualizar(Usuario usuario);
+    Task<bool> Eliminar(int id);
+    Task<IEnumerable<Usuario>> ObtenerPorRol(string rol); 
     Task<bool> ExisteEmail(string email);
-    Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir);       
+    public Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir);
 }
