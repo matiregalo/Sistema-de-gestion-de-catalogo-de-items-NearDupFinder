@@ -1,0 +1,365 @@
+﻿
+@rendermode InteractiveServer
+
+@page "/catalogos"
+@attribute [Authorize]
+@using NearDupFinder.Aplicacion.Dtos
+@using NearDupFinder.Dominio.Entidades
+@using NearDupFinder.Dominio.Exceptions
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using NearDupFinder.Aplicacion
+@using NearDupFinder.Dominio
+@inject ICatalogoService CatalogoService
+@inject IJSRuntime JS
+
+<PageTitle>Gestión de Catálogos</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>
+                <span class="oi oi-book me-2"></span>
+                Gestión de Catálogos
+            </h2>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" @onclick="NuevoCatalogo">
+                <span class="oi oi-plus me-1"></span>
+                Nuevo Catálogo
+            </button>
+        </div>
+    </div>
+
+    @if (mostrarFormulario)
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    @(catalogoEditandoId == null ? "Nuevo Catálogo" : "Editar Catálogo")
+                </h5>
+            </div>
+            <div class="card-body">
+                <EditForm Model="catalogoForm" OnValidSubmit="GuardarCatalogo">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Título <span class="text-danger">*</span>
+                        </label>
+                        <InputText @bind-Value="catalogoForm.Titulo" 
+                                   class="form-control" 
+                                   maxlength="120" />
+                        <small class="form-text text-muted">
+                            @(catalogoForm.Titulo?.Length ?? 0)/120 caracteres
+                        </small>
+                        <ValidationMessage For="() => catalogoForm.Titulo" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <InputTextArea @bind-Value="catalogoForm.Descripcion" 
+                                       class="form-control" 
+                                       rows="3"
+                                       maxlength="400" />
+                        <small class="form-text text-muted">
+                            @(catalogoForm.Descripcion?.Length ?? 0)/400 caracteres
+                        </small>
+                        <ValidationMessage For="() => catalogoForm.Descripcion" />
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success" disabled="@guardando">
+                            @if (guardando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-1"></span>
+                            }
+                            <span class="oi oi-check me-1"></span>
+                            Guardar
+                        </button>
+                        <button type="button" class="btn btn-secondary" @onclick="CancelarEdicion">
+                            <span class="oi oi-x me-1"></span>
+                            Cancelar
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <span class="oi oi-warning me-2"></span>
+            @mensajeError
+            <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(mensajeExito))
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <span class="oi oi-check me-2"></span>
+            @mensajeExito
+            <button type="button" class="btn-close" @onclick="() => mensajeExito = null"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0">
+                        Lista de Catálogos
+                        @if (catalogosFiltrados != null)
+                        {
+                            <span class="badge bg-secondary ms-2">@catalogosFiltrados.Count</span>
+                        }
+                    </h5>
+                </div>
+                <div class="col-auto">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <span class="oi oi-magnifying-glass"></span>
+                        </span>
+                        <input type="text" 
+                               class="form-control" 
+                               placeholder="Buscar..." 
+                               @bind="filtro" 
+                               @bind:event="oninput"
+                               @onkeyup="BuscarCatalogos" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @if (cargando)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-3 text-muted">Cargando catálogos...</p>
+                </div>
+            }
+            else if (catalogosFiltrados == null || !catalogosFiltrados.Any())
+            {
+                <div class="text-center py-5">
+                    <span class="oi oi-folder text-muted" style="font-size: 3rem;"></span>
+                    <p class="mt-3 text-muted">
+                        @(string.IsNullOrEmpty(filtro) 
+                            ? "No hay catálogos. ¡Crea el primero!" 
+                            : $"No se encontraron catálogos con '{filtro}'")
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Título</th>
+                                <th>Descripción</th>
+                                <th class="text-center" width="120">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var catalogo in catalogosFiltrados)
+                            {
+                                <tr>
+                                    <td>@catalogo.Id</td>
+                                    <td>
+                                        <span class="oi oi-book me-2 text-primary"></span>
+                                        <strong>@catalogo.Titulo</strong>
+                                    </td>
+                                    <td>
+                                        @if (string.IsNullOrEmpty(catalogo.Descripcion))
+                                        {
+                                            <span class="text-muted fst-italic">Sin descripción</span>
+                                        }
+                                        else if (catalogo.Descripcion.Length > 60)
+                                        {
+                                            <span title="@catalogo.Descripcion">
+                                                @(catalogo.Descripcion.Substring(0, 60))...
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            @catalogo.Descripcion
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-primary" 
+                                                    @onclick="() => EditarCatalogo(catalogo)"
+                                                    title="Editar">
+                                                <span class="oi oi-pencil"></span>
+                                            </button>
+                                            <button class="btn btn-outline-danger" 
+                                                    @onclick="() => EliminarCatalogo(catalogo)"
+                                                    title="Eliminar">
+                                                <span class="oi oi-trash"></span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Catalogo>? catalogos;
+    private List<Catalogo>? catalogosFiltrados;
+    private CatalogoFormDto catalogoForm = new();
+    private int? catalogoEditandoId;
+    private bool mostrarFormulario;
+    private bool cargando = true;
+    private bool guardando;
+    private string? mensajeError;
+    private string? mensajeExito;
+    private string filtro = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Run(() => CargarCatalogos());
+    }
+
+    private void CargarCatalogos()
+    {
+        try
+        {
+            cargando = true;
+            catalogos = CatalogoService.ObtenerTodos();
+            catalogosFiltrados = catalogos;
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al cargar catálogos: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void NuevoCatalogo()
+    {
+        catalogoForm = new CatalogoFormDto();
+        catalogoEditandoId = null;
+        mostrarFormulario = true;
+        LimpiarMensajes();
+    }
+
+    private void EditarCatalogo(Catalogo catalogo)
+    {
+        catalogoEditandoId = catalogo.Id;
+        catalogoForm = new CatalogoFormDto
+        {
+            Titulo = catalogo.Titulo,
+            Descripcion = catalogo.Descripcion
+        };
+        mostrarFormulario = true;
+        LimpiarMensajes();
+    }
+
+    private async Task GuardarCatalogo()
+    {
+        try
+        {
+            guardando = true;
+            LimpiarMensajes();
+
+            if (catalogoEditandoId == null)
+            {
+                // Crear nuevo
+                var dto = new CrearCatalogoDto(
+                    catalogoForm.Titulo, 
+                    catalogoForm.Descripcion
+                );
+                var nuevoCatalogo = CatalogoService.Crear(dto);
+                mensajeExito = $"Catálogo '{nuevoCatalogo.Titulo}' creado exitosamente";
+            }
+            else
+            {
+                // Actualizar existente
+                var dto = new ActualizarCatalogoDto(
+                    catalogoForm.Titulo, 
+                    catalogoForm.Descripcion
+                );
+                CatalogoService.Actualizar(catalogoEditandoId.Value, dto);
+                mensajeExito = $"Catálogo actualizado exitosamente";
+            }
+
+            CargarCatalogos();
+            CancelarEdicion();
+        }
+        catch (CatalogoException ex)
+        {
+            mensajeError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error inesperado: {ex.Message}";
+        }
+        finally
+        {
+            guardando = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task EliminarCatalogo(Catalogo catalogo)
+    {
+        var confirmado = await JS.InvokeAsync<bool>("confirm", 
+            $"¿Está seguro de eliminar el catálogo '{catalogo.Titulo}'?\n\nEsta acción no se puede deshacer.");
+        
+        if (confirmado)
+        {
+            try
+            {
+                CatalogoService.Eliminar(catalogo.Id);
+                mensajeExito = $"Catálogo '{catalogo.Titulo}' eliminado correctamente";
+                CargarCatalogos();
+            }
+            catch (CatalogoException ex)
+            {
+                mensajeError = ex.Message;
+            }
+            catch (Exception ex)
+            {
+                mensajeError = $"Error al eliminar: {ex.Message}";
+            }
+        }
+    }
+
+    private void BuscarCatalogos()
+    {
+        if (string.IsNullOrWhiteSpace(filtro))
+        {
+            catalogosFiltrados = catalogos;
+        }
+        else
+        {
+            catalogosFiltrados = CatalogoService.Buscar(filtro);
+        }
+    }
+
+    private void CancelarEdicion()
+    {
+        mostrarFormulario = false;
+        catalogoForm = new CatalogoFormDto();
+        catalogoEditandoId = null;
+    }
+
+    private void LimpiarMensajes()
+    {
+        mensajeError = null;
+        mensajeExito = null;
+    }
+}
