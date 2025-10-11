@@ -1,9 +1,13 @@
 ﻿@page "/items/create"
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Dominio.Exceptions
+@using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Repositorios
-@inject IItemRepositorio ItemRepository
+ 
 @inject NavigationManager NavigationManager
-@rendermode InteractiveServer
+@inject IItemService ItemService
+@inject AuthenticationStateProvider AuthStateProvider
+
 
 
 <PageTitle>Create Item</PageTitle>
@@ -96,11 +100,11 @@
     
 
     
-    private void SaveChanges()
+    private async void SaveChanges()
     {
         try
         {
-            ItemRepository.Add(currentItem);
+            await ItemService.Agregar(currentItem);
             NavigationManager.NavigateTo("/Item");
         }
         catch (InvalidItemException ex)

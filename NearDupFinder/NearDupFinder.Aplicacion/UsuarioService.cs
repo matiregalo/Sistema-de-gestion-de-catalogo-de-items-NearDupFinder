@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+ 
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Utiles;
 
@@ -8,9 +10,9 @@ namespace NearDupFinder.Aplicacion;
 
      public class UsuarioService : IUsuarioService
    {
-       private readonly IRepositorioUsuarios _repositorio;
+       private readonly IUsuarioRepositorio _repositorio;
        private readonly IAuditoriaService _auditoriaService; 
-       public UsuarioService(IRepositorioUsuarios repositorio, IAuditoriaService auditoriaService)
+       public UsuarioService(IUsuarioRepositorio repositorio, IAuditoriaService auditoriaService)
        {
            _repositorio = repositorio;
            _auditoriaService = auditoriaService; 
@@ -37,7 +39,7 @@ namespace NearDupFinder.Aplicacion;
            return await _repositorio.ObtenerPorEmail(email.Trim());
        }
 
-       public async Task<Usuario> CrearUsuario(Usuario usuario)
+       public async Task<Usuario> Agregar(Usuario usuario)
        {
            await ValidarUsuarioParaCreacion(usuario);
          
@@ -61,7 +63,7 @@ namespace NearDupFinder.Aplicacion;
            return usuarioCreado;
        }
 
-       public async Task<Usuario> ActualizarUsuario(Usuario usuario)
+       public async Task<Usuario> Actualizar(Usuario usuario)
        {
            await ValidarUsuarioParaActualizacion(usuario);
            var usuarioOriginal = await _repositorio.ObtenerPorId(usuario.Id);
@@ -111,7 +113,7 @@ namespace NearDupFinder.Aplicacion;
            }
            return usuarioEditado;
        }
-       public async Task<bool> EliminarUsuario(int id)
+       public async Task<bool> Eliminar(int id)
        {
            if (id <= 0) 
                return false;
@@ -183,6 +185,19 @@ namespace NearDupFinder.Aplicacion;
            return await _repositorio.ObtenerPorRol(RolesConstantes.ADMINISTRADOR);
        }
 
+       public async Task<bool> ExisteEmail(string email)
+       {
+           if (string.IsNullOrWhiteSpace(email))
+               return false;
+           
+           return await _repositorio.ExisteEmail(email.Trim());   
+       }
+
+       public async Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir)
+       {
+           return await _repositorio.ExisteEmailExcluyendoId(email, idExcluir);
+       }
+
        public async Task<IEnumerable<Usuario>> ObtenerRevisores()
        {
            return await _repositorio.ObtenerPorRol(RolesConstantes.REVISOR_CATALOGO);
@@ -193,14 +208,14 @@ namespace NearDupFinder.Aplicacion;
          
            if (string.IsNullOrWhiteSpace(usuario.PasswordHash))
            {
-               throw new ArgumentException("La contraseña es obligatoria.");
+               throw new LoginException("La contraseña es obligatoria.");
            }
 
            Validador.IsPasswordValido(usuario.Password);
            
            if (await _repositorio.ExisteEmail(usuario.Email))
            {
-               throw new InvalidOperationException("Ya existe un usuario con ese email.");
+               throw new LoginException("Ya existe un usuario con ese email.");
            }
           
            ValidarRoles(usuario);

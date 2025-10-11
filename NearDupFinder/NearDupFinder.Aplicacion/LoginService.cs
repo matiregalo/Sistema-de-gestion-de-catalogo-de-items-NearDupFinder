@@ -10,10 +10,7 @@ namespace NearDupFinder.Aplicacion;
 
 public class LoginService
 {
-    private readonly Seguridad _seguridad;
-    private readonly IHttpContextAccessor _httpContextAccessor;
-
-
+    private readonly Seguridad _seguridad; 
     public LoginService(Seguridad seguridad)
     {
         _seguridad = seguridad;

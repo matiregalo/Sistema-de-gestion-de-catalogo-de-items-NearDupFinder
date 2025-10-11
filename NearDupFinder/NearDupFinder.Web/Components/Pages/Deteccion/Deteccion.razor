@@ -1,11 +1,12 @@
 ﻿@page "/Deteccion"
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Repositorios
-@using NearDupFinder.Dominio.Servicios
+ 
 @inject IDeteccionRepositorio DeteccionRepositorio
-@inject IItemRepositorio ItemRepositorio
-@rendermode InteractiveServer
+@inject IItemService ItemService
+@inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Detección de Duplicados</PageTitle>
 
@@ -330,16 +331,24 @@
     private Dominio.Item? itemBComparar = null;
 
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         CargarDetecciones();
+        var items = await ItemService.ObtenerTodos();
+        detecciones = DeteccionRepositorio.ObtenerDeteccionesPendientes();
+
+        foreach (var item in items)
+        {
+            titulosItems[item.Id] = item.Titulo;
+        }
     }
+    
+        
 
     private void CargarDetecciones()
     {
         detecciones = DeteccionRepositorio.ObtenerDeteccionesPendientes();
         deteccionesFiltradas = detecciones;
-
     }
     
 
@@ -370,12 +379,9 @@
 
     private string GetItemTitulo(int itemId)
     {
-        if (!titulosItems.ContainsKey(itemId))
-        {
-            var item = ItemRepositorio.GetById(itemId);
-            titulosItems[itemId] = item?.Titulo ?? "Item no encontrado";
-        }
-        return titulosItems[itemId];
+        return titulosItems.TryGetValue(itemId, out var titulo)
+            ? titulo
+            : "Cargando...";
     }
 
     private string GetScoreBadgeClass(double score)
@@ -423,11 +429,11 @@
         return textoCodificado;
     }
 
-    private void CompararItemsUI(NearDupFinder.Dominio.Entidades.Deteccion deteccion)
+    private async Task CompararItemsUI(NearDupFinder.Dominio.Entidades.Deteccion deteccion)
     {
         deteccionComparar = deteccion;
-        itemAComparar = ItemRepositorio.GetById(deteccion.ItemAId);
-        itemBComparar = ItemRepositorio.GetById(deteccion.ItemBId);
+        itemAComparar = await ItemService.ObtenerPorId(deteccion.ItemAId);
+        itemBComparar = await ItemService.ObtenerPorId(deteccion.ItemBId);
         mostrarModalComparar = true;
     }
 

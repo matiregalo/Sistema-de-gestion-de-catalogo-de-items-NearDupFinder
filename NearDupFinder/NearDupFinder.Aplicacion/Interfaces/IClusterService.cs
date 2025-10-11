@@ -1,0 +1,13 @@
+﻿using NearDupFinder.Dominio.Entidades;
+
+namespace NearDupFinder.Dominio.Interfaces;
+
+public interface IClusterService
+{
+    Task ConfirmarDuplicados(int itemAId, int itemBId);
+    Task ExcluirItemDeCluster(int itemId);
+    Task<Cluster?> ObtenerClusterPorItem(int itemId);
+    Task<List<Cluster>> ObtenerClustersPorCatalogo(int catalogoId);
+    Task<List<Cluster>> ObtenerTodosClusters();
+
+}
