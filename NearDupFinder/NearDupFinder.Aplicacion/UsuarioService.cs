@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
  
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Utiles;
 
@@ -207,14 +208,14 @@ namespace NearDupFinder.Aplicacion;
          
            if (string.IsNullOrWhiteSpace(usuario.PasswordHash))
            {
-               throw new ArgumentException("La contraseña es obligatoria.");
+               throw new LoginException("La contraseña es obligatoria.");
            }
 
            Validador.IsPasswordValido(usuario.Password);
            
            if (await _repositorio.ExisteEmail(usuario.Email))
            {
-               throw new InvalidOperationException("Ya existe un usuario con ese email.");
+               throw new LoginException("Ya existe un usuario con ese email.");
            }
           
            ValidarRoles(usuario);

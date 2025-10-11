@@ -1,3 +1,4 @@
+using NearDupFinder.Aplicacion;
 using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Dominio.Interfaces;
@@ -9,4 +10,8 @@ public interface IItemService
     Task<IEnumerable<Item>> ObtenerTodos();
     Task Actualizar(Item item);  
     Task Eliminar(int id);  
+    
+    Task<ResultadoImportacion> ImportarItemsDesdeCsv(Stream streamArchivo);
+
+    
 }

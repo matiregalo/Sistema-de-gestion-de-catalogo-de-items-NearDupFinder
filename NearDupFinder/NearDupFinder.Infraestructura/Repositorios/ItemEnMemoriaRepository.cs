@@ -93,6 +93,24 @@ public class ItemEnMemoriaRepository : IItemRepositorio
             }
         }
     }
+    
+    public Task<bool> ExisteId(int id)
+    {
+        bool existe = items.Any(item => item.Id == id);
+        return Task.FromResult(existe);
+    }
+    
+    public Task<int> ObtenerSiguienteId()
+    {
+        if (!items.Any())
+        {
+            return Task.FromResult(1);
+        }
+
+        int maxId = items.Max(item => item.Id);
+        return Task.FromResult(maxId + 1);
+    }
+    
 }
     
     

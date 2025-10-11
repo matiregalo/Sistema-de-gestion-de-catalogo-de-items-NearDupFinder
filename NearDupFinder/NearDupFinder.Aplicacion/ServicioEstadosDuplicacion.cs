@@ -1,7 +1,8 @@
-﻿using NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 
-namespace NearDupFinder.Dominio.Servicios;
+namespace NearDupFinder.Aplicacion;
 
 public class ServicioEstadosDuplicacion : IServicioEstadosDuplicacion
 {
@@ -23,4 +24,6 @@ public class ServicioEstadosDuplicacion : IServicioEstadosDuplicacion
         
         return "Sin candidatos";
     }
+
+    
 }

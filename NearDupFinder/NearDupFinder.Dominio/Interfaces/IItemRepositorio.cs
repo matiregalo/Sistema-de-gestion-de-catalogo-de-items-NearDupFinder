@@ -7,4 +7,6 @@ public interface  IItemRepositorio
     Task<IEnumerable<Item>> ObtenerTodos();
     Task Actualizar(Item item);
     Task Eliminar(int id);
+    Task<bool> ExisteId(int id);
+    Task<int> ObtenerSiguienteId();
 }

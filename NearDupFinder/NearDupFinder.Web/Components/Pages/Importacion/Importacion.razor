@@ -1,0 +1,77 @@
+@page "/importacion"
+@using NearDupFinder.Aplicacion
+@using NearDupFinder.Dominio.Interfaces
+@inject IItemService ItemService
+
+<h3>Importar Ítems desde CSV</h3>
+
+<p>Seleccione un archivo CSV con un máximo de 15 ítems. Las columnas deben ser: id, titulo, marca, modelo, descripción, categoría, catalogo.</p>
+
+<InputFile OnChange="CargarArchivo" accept=".csv" />
+
+@if (estaCargando)
+{
+    <p><em>Procesando archivo...</em></p>
+}
+
+@if (resultado != null)
+{
+    @if (resultado.Exitoso)
+    {
+        <div class="alert alert-success mt-3">
+            <strong>¡Importación exitosa!</strong> Se importaron @resultado.ItemsImportados ítems.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger mt-3">
+            <strong>Error en la importación:</strong>
+            <ul>
+                @foreach (var error in resultado.Errores)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+}
+
+@code {
+    private bool estaCargando = false;
+    private ResultadoImportacion? resultado;
+
+    private async Task CargarArchivo(InputFileChangeEventArgs e)
+    {
+        estaCargando = true;
+        resultado = null;  
+
+        var archivo = e.File;
+        if (archivo != null)
+        {
+            
+            if (!archivo.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+            {
+                // Mostrar un mensaje de error al usuario
+                throw new Exception("Por favor, seleccione un archivo con formato .csv");
+                return;
+            }
+            
+            try
+            {
+                // Abrimos el stream del archivo para pasarlo al servicio
+                await using var stream = archivo.OpenReadStream(maxAllowedSize: 1024 * 1024); // Límite de 1MB
+                resultado = await ItemService.ImportarItemsDesdeCsv(stream);
+            }
+            catch (Exception ex)
+            {
+                resultado = new ResultadoImportacion
+                {
+                    Exitoso = false,
+                    Errores = new List<string> { $"Ocurrió un error inesperado: {ex.Message}" }
+                };
+            }
+        }
+        
+        estaCargando = false;
+    }
+}

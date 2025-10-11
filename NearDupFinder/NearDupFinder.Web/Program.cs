@@ -4,9 +4,10 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Dominio.Servicios;
+using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Web.Auth;
 using NearDupFinder.Web.Components;
@@ -37,7 +38,7 @@ builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
 builder.Services.AddScoped<Seguridad>();
 builder.Services.AddScoped<LoginService>();
 
-
+builder.Services.AddScoped<ICsvParserService, CsvParserService>();
 
 
 
