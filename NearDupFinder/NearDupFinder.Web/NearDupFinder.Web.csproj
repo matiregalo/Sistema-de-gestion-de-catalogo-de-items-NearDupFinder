@@ -15,4 +15,11 @@
       <ProjectReference Include="..\NearDupFinder.Infraestructura\NearDupFinder.Infraestructura.csproj" />
     </ItemGroup>
 
+
+   
+    
+    <ItemGroup>
+      <Folder Include="Components\Pages\Catalogos\" />
+    </ItemGroup>
+
 </Project>

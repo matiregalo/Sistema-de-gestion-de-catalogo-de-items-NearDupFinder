@@ -1,11 +1,11 @@
-﻿using NearDupFinder.Dominio;
-
-namespace ProyectoOb;
+﻿using NearDupFinder.Dominio.Entidades;
+namespace NearDupFinder.Dominio.Interfaces;
 
 public interface ICatalogoRepositorio
 {
-    void addCatalogoProducto(CatalogoProductos catalogoProductos);
-    List<CatalogoProductos> GetAll();
-    void Update(CatalogoProductos catalogo, string nuevoTitulo, string? nuevaDescripcion);
-    void removeCatalogoProducto(CatalogoProductos catalogoProductos);
+    void AddCatalogo(Catalogo catalogo);
+    List<Catalogo> GetAll();
+    Catalogo? GetById(int id);
+    void Update(Catalogo catalogo);
+    void Remove(Catalogo catalogo);
 }
