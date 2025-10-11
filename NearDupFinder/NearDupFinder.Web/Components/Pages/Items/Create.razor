@@ -100,11 +100,11 @@
     
 
     
-    private void SaveChanges()
+    private async void SaveChanges()
     {
         try
         {
-            ItemService.Agregar(currentItem);
+            await ItemService.Agregar(currentItem);
             NavigationManager.NavigateTo("/Item");
         }
         catch (InvalidItemException ex)

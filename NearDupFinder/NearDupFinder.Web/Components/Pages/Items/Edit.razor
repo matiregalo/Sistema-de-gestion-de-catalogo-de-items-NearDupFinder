@@ -92,11 +92,11 @@
         currentItem = await ItemService.ObtenerPorId(Id); 
     }
 
-    private void SaveChanges()
+    private async void SaveChanges()
     {
         try
         {
-            ItemService.Actualizar(currentItem);
+            await ItemService.Actualizar(currentItem);
             NavigationManager.NavigateTo("/Item");
         }
         catch (InvalidItemException ex)

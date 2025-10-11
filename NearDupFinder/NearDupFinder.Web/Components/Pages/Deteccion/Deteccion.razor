@@ -331,16 +331,24 @@
     private Dominio.Item? itemBComparar = null;
 
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         CargarDetecciones();
+        var items = await ItemService.ObtenerTodos();
+        detecciones = DeteccionRepositorio.ObtenerDeteccionesPendientes();
+
+        foreach (var item in items)
+        {
+            titulosItems[item.Id] = item.Titulo;
+        }
     }
+    
+        
 
     private void CargarDetecciones()
     {
         detecciones = DeteccionRepositorio.ObtenerDeteccionesPendientes();
         deteccionesFiltradas = detecciones;
-
     }
     
 
@@ -369,14 +377,11 @@
         CargarDetecciones();
     }
 
-    private async Task<string> GetItemTitulo(int itemId)
+    private string GetItemTitulo(int itemId)
     {
-        if (!titulosItems.ContainsKey(itemId))
-        {
-            var item = await ItemService.ObtenerPorId(itemId);
-            titulosItems[itemId] = item?.Titulo ?? "Item no encontrado";
-        }
-        return titulosItems[itemId];
+        return titulosItems.TryGetValue(itemId, out var titulo)
+            ? titulo
+            : "Cargando...";
     }
 
     private string GetScoreBadgeClass(double score)
