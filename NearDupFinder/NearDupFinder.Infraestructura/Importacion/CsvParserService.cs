@@ -12,9 +12,9 @@ namespace NearDupFinder.Infraestructura
         public async Task<IEnumerable<ItemCsvDto>> ParseItems(Stream streamArchivo)
         {
             var items = new List<ItemCsvDto>();
+           
             using (var reader = new StreamReader(streamArchivo))
             {
-                // 2. Lee la cabecera de forma asíncrona
                 string? headerLine = await reader.ReadLineAsync();
                 if (headerLine == null)
                 {
@@ -22,14 +22,13 @@ namespace NearDupFinder.Infraestructura
                 }
 
                 string? line;
-                // 3. Usa 'await' para leer cada línea de forma asíncrona
+               
                 while ((line = await reader.ReadLineAsync()) != null)
                 {
                     var values = line.Split(',');
 
                     if (values.Length >= 7)
                     {
-                        // ... la lógica de creación del DTO no cambia ...
                         var itemDto = new ItemCsvDto
                         {
                             Id = int.TryParse(values[0], out var id) ? id : (int?)null,

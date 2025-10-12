@@ -65,4 +65,38 @@ public class CatalogoRepositorioTest
         Assert.AreEqual("titulo nuevo", lista[0].Titulo);
         Assert.AreEqual("descripcion nueva", lista[0].Descripcion);
     }
+    
+    
+    [TestMethod]
+    public async Task ObtenerPorTitulo_CuandoElTituloExiste_DebeRetornarElCatalogo()
+    {
+        // Arrange
+        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        var catalogoExistente = new Catalogo { Titulo = "Catálogo de Electrónica", Descripcion = "Test" };
+        await catalogoRepositorio.AddCatalogo(catalogoExistente);
+
+        var tituloABuscar = "Catálogo de Electrónica";
+
+        // Act
+        var resultado = await catalogoRepositorio.ObtenerPorTitulo(tituloABuscar);
+
+        // Assert
+        Assert.IsNotNull(resultado, "El catálogo no debería ser nulo porque el título existe.");
+        Assert.AreEqual(tituloABuscar, resultado.Titulo, "El título del catálogo encontrado no coincide con el buscado.");
+    }
+
+    [TestMethod]
+    public async Task ObtenerPorTitulo_CuandoElTituloNoExiste_DebeRetornarNull()
+    {
+        // Arrange
+        var tituloInexistente = "Título que no existe";
+        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+
+        // Act
+        var resultado = await catalogoRepositorio.ObtenerPorTitulo(tituloInexistente);
+
+        // Assert
+        Assert.IsNull(resultado, "El resultado debería ser nulo porque el título no existe en el repositorio.");
+    }
+    
 }
