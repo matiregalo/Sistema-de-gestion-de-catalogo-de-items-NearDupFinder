@@ -1,0 +1,17 @@
+id,titulo,marca,modelo,descripcion,categoria,catalogo
+1,Item 1,Marca A,Mod A,Desc A,Cat A,Catalogo 1
+2,Item 2,Marca A,Mod B,Desc B,Cat A,Catalogo 1
+3,Item 3,Marca B,Mod C,Desc C,Cat B,Catalogo 1
+4,Item 4,Marca B,Mod D,Desc D,Cat B,Catalogo 1
+5,Item 5,Marca C,Mod E,Desc E,Cat C,Catalogo 1
+6,Item 6,Marca C,Mod F,Desc F,Cat C,Catalogo 1
+7,Item 7,Marca D,Mod G,Desc G,Cat D,Catalogo 1
+8,Item 8,Marca D,Mod H,Desc H,Cat D,Catalogo 1
+9,Item 9,Marca E,Mod I,Desc I,Cat E,Catalogo 1
+10,Item 10,Marca E,Mod J,Desc J,Cat E,Catalogo 1
+11,Item 11,Marca F,Mod K,Desc K,Cat F,Catalogo 1
+12,Item 12,Marca F,Mod L,Desc L,Cat F,Catalogo 1
+13,Item 13,Marca G,Mod M,Desc M,Cat G,Catalogo 1
+14,Item 14,Marca G,Mod N,Desc N,Cat G,Catalogo 1
+15,Item 15,Marca H,Mod O,Desc O,Cat H,Catalogo 1
+16,Item 16,Marca H,Mod P,Desc P,Cat H,Catalogo 1

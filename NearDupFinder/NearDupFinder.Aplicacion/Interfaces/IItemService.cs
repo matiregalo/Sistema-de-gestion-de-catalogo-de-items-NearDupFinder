@@ -12,6 +12,8 @@ public interface IItemService
     Task Eliminar(int id);  
     
     Task<ResultadoImportacion> ImportarItemsDesdeCsv(Stream streamArchivo);
-
+    Task EjecutarDeteccionAutomatica(Item itemNuevo);
     
+    Task<bool> ExisteItemConCatalogo(int catalogoId);
+
 }

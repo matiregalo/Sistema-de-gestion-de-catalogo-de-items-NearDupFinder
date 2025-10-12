@@ -2,6 +2,6 @@
 
 public interface IServicioEstadosDuplicacion
 {
-     string ObtenerEstadoItem(Item item);
+     Task<string> ObtenerEstadoItem(Item item);
 
 }

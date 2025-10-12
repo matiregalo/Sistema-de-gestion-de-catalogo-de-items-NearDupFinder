@@ -1,4 +1,9 @@
-﻿using NearDupFinder.Dominio.Entidades;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Authorization;
+using Moq;
+using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 using ProyectoOb;
@@ -16,11 +21,21 @@ public class ItemEnMemoriaRepositoryTest
     private DeteccionEnMemoriaRepository detecciones;
 
     
+    private IItemService _itemService;
+    private IAuditoriaService auditoriaService; 
+    private ICatalogoService catalogoService; 
+    private ICsvParserService csvParserService;
+ 
+    
+    
     [TestInitialize]
     public void Setup()
     {
         detecciones = new DeteccionEnMemoriaRepository();
         repositorio = new ItemEnMemoriaRepository(detecciones);
+       
+       
+    
         catalogoTest = new Catalogo 
         { 
             Id = 1, 
@@ -230,9 +245,26 @@ public class ItemEnMemoriaRepositoryTest
     }
      
     [TestMethod]
-    public void Add_ItemConSimilitudAlta_DebeCrearDeteccion()
+    public async Task Add_ItemConSimilitudAlta_DebeCrearDeteccion()
     {
        
+        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
+        
+        var userEmail = "usuario.logueado@test.com";
+        var claims = new[] { new Claim(ClaimTypes.Email, userEmail) };
+        var identity = new ClaimsIdentity(claims, "TestAuthentication");
+        var claimsPrincipal = new ClaimsPrincipal(identity);
+        var authState = new AuthenticationState(claimsPrincipal);
+        
+        mockAuthStateProvider
+            .Setup(x => x.GetAuthenticationStateAsync())
+            .ReturnsAsync(authState);
+
+        auditoriaService = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        _itemService = new ItemService(repositorio, auditoriaService, csvParserService, catalogoService, detecciones);
+
+        
         var item1 = new Item
         {
             Titulo = "iPhone 13 128GB Negro",
@@ -251,11 +283,12 @@ public class ItemEnMemoriaRepositoryTest
             Catalogo = catalogoTest
         };
 
-        repositorio.Agregar(item1);
-        repositorio.Agregar(item2);
-
+        await repositorio.Agregar(item1);
+        await _itemService.EjecutarDeteccionAutomatica(item1);
+        await repositorio.Agregar(item2);
+        await _itemService.EjecutarDeteccionAutomatica(item2);
         
-        var lista = detecciones.ObtenerDeteccionesPendientes();
+        var lista = await detecciones.ObtenerDeteccionesPendientes();
         Assert.AreEqual(1,lista.Count());
         var deteccion = lista.First();
         Assert.AreEqual("Pendiente", deteccion.Estado);

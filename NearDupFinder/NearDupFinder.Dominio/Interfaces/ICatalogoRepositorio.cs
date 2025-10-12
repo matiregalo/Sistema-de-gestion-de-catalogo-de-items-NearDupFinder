@@ -3,9 +3,10 @@ namespace NearDupFinder.Dominio.Interfaces;
 
 public interface ICatalogoRepositorio
 {
-    void AddCatalogo(Catalogo catalogo);
-    List<Catalogo> GetAll();
-    Catalogo? GetById(int id);
-    void Update(Catalogo catalogo);
-    void Remove(Catalogo catalogo);
+    Task AddCatalogo(Catalogo catalogo);
+    Task<List<Catalogo>> GetAll();
+    Task<Catalogo?> GetById(int id);
+    Task Update(Catalogo catalogo);
+    Task Remove(Catalogo catalogo);
+    Task<Catalogo?>  ObtenerPorTitulo(string titulo);
 }

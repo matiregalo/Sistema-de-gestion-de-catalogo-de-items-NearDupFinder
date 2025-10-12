@@ -26,6 +26,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
+builder.Services.AddScoped<IDeteccionService, DeteccionService>();
 
 builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
 builder.Services.AddScoped<IItemService, ItemService>();

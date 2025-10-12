@@ -14,12 +14,12 @@ public class ServicioEstadosDuplicacion : IServicioEstadosDuplicacion
         _servicioDetecciones = servicioDetecciones;
         _clusters = clusters;
     }
-    public string ObtenerEstadoItem(Item item)
+    public async Task<string> ObtenerEstadoItem(Item item)
     {
         if (_clusters.PerteneceACluster(item))
             return "En clúster";
         
-        if (_servicioDetecciones.TieneDeteccionesPendientes(item.Id))
+        if (await _servicioDetecciones.TieneDeteccionesPendientes(item.Id))
             return "Con candidatos";
         
         return "Sin candidatos";

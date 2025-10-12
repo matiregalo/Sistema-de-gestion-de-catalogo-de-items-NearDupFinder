@@ -2,10 +2,13 @@
 @attribute [Authorize(Roles = "Administrador")]  
 
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Dominio.Entidades 
 @using NearDupFinder.Dominio.Interfaces
 @inject IAuditoriaService AuditoriaService
 
+<PageTitle>Auditoria</PageTitle>
+ 
 <div class="container mt-4">
     <div class="card shadow-sm">
         <div class="card-header bg-light">
@@ -58,7 +61,7 @@
         </div>
     </div>
 </div>
-
+  
 @code {
     private List<AuditoriaEntry> logs;
 

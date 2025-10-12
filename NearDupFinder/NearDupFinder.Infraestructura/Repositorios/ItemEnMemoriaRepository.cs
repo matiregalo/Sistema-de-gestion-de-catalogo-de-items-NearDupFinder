@@ -11,8 +11,7 @@ public class ItemEnMemoriaRepository : IItemRepositorio
 {
     private readonly List<Item> items;
     private readonly IDeteccionRepositorio _deteccion;
-
-
+   
 
     public ItemEnMemoriaRepository(IDeteccionRepositorio deteccion)
     {
@@ -30,7 +29,6 @@ public class ItemEnMemoriaRepository : IItemRepositorio
             : 1;
             
         items.Add(item);
-        EjecutarDeteccionAutomatica(item);
         return Task.CompletedTask;
     } 
     public Task<Item?> ObtenerPorId(int id)
@@ -57,8 +55,6 @@ public class ItemEnMemoriaRepository : IItemRepositorio
         _deteccion.EliminarDeteccionesPorItemId(item.Id);
         var index = items.IndexOf(existingItem);
         items[index] = item;
-        EjecutarDeteccionAutomatica(item); 
-        
         return Task.CompletedTask; 
     }
 
@@ -75,25 +71,6 @@ public class ItemEnMemoriaRepository : IItemRepositorio
         return Task.CompletedTask; 
     } 
     
-    
-    private void EjecutarDeteccionAutomatica(Item itemNuevo)
-    {
-        var itemsMismoCatalogo = items.Where(i => i.Id != itemNuevo.Id &&  i.Catalogo?.Id == itemNuevo.Catalogo?.Id
-        );
-
-        foreach (var itemExistente in itemsMismoCatalogo)
-        {
-            var score = CalculadoraScore.CalcularScoreEntreItems(itemNuevo, itemExistente);
-            var estadoUmbral = Umbrales.Evaluar(score);
-
-            if (estadoUmbral != "NO DUPLICADO")
-            {
-                var deteccion = new Deteccion(itemNuevo, itemExistente);
-                _deteccion.AgregarDeteccion(deteccion);
-            }
-        }
-    }
-    
     public Task<bool> ExisteId(int id)
     {
         bool existe = items.Any(item => item.Id == id);
@@ -109,6 +86,11 @@ public class ItemEnMemoriaRepository : IItemRepositorio
 
         int maxId = items.Max(item => item.Id);
         return Task.FromResult(maxId + 1);
+    }
+    public Task<bool> ExisteItemConCatalogo(int catalogoId)
+    {
+        bool existe = items.Any(i => i.Catalogo?.Id == catalogoId);
+        return Task.FromResult(existe);
     }
     
 }

@@ -8,13 +8,14 @@ namespace ProyectoOb;
 public class CatalogoRepositorioTest
 {
     [TestMethod]
-    public void crearCatalogo()
+    public async Task crearCatalogo()
     {
         CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
         Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
-        catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
-        var lista = catalogoRepositorio.GetAll();
-        Assert.AreEqual(1, catalogoRepositorio.GetAll().Count);
+        await catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
+        var lista = await catalogoRepositorio.GetAll();
+        
+        Assert.AreEqual(1, lista.Count);
         Assert.AreEqual(nuevoCatalogoProducto, lista[0]);
     }
 
@@ -40,26 +41,28 @@ public class CatalogoRepositorioTest
         Assert.AreEqual("El catálogo no existe.", exception.Message);
     }
     [TestMethod]
-    public void RemoveCatalogoExiste()
+    public async Task RemoveCatalogoExiste()
     {
         CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
         Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
-        catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
-        catalogoRepositorio.Remove(nuevoCatalogoProducto);
-        var lista = catalogoRepositorio.GetAll();
+        await catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
+        await catalogoRepositorio.Remove(nuevoCatalogoProducto);
+        var lista = await catalogoRepositorio.GetAll();
         Assert.AreEqual(0, lista.Count);
     }
     [TestMethod]
-    public void UpdateCatalogo_ValoresValidos_DeberiaActualizar()
+    public async Task UpdateCatalogo_ValoresValidos_DeberiaActualizar()
     {
         CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
         Catalogo catalogo = new Catalogo("titulo", "descripcion");
         
-        catalogoRepositorio.AddCatalogo(catalogo);
+        await catalogoRepositorio.AddCatalogo(catalogo);
         catalogo.Actualizar("titulo nuevo","descripcion nueva");
-        catalogoRepositorio.Update(catalogo);
+        await catalogoRepositorio.Update(catalogo);
+
+        var lista = await catalogoRepositorio.GetAll();
         
-        Assert.AreEqual("titulo nuevo", catalogoRepositorio.GetAll()[0].Titulo);
-        Assert.AreEqual("descripcion nueva", catalogoRepositorio.GetAll()[0].Descripcion);
+        Assert.AreEqual("titulo nuevo", lista[0].Titulo);
+        Assert.AreEqual("descripcion nueva", lista[0].Descripcion);
     }
 }

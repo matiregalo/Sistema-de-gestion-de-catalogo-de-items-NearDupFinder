@@ -3,12 +3,14 @@
 <h1>Editar Item</h1>
 
 @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion
+@using NearDupFinder.Dominio
 @using NearDupFinder.Dominio.Exceptions
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Repositorios
 @inject IItemService ItemService
 @inject AuthenticationStateProvider AuthStateProvider
-
+@inject ICatalogoService CatalogoService
 @inject NavigationManager NavigationManager
 @rendermode InteractiveServer
 
@@ -59,8 +61,15 @@
                 </div>
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label>Catálogo</label>
-                        <p class="form-control-plaintext">@currentItem.Catalogo?.Titulo</p>
+                        <label for="catalogo" class="form-label">Catálogo</label>
+    
+                        <select id="catalogo" class="form-control" @bind="selectedCatalogoId">
+                            <option value="0" disabled>Seleccione un catálogo...</option>
+                            @foreach (var catalogo in catalogosDisponibles)
+                            {
+                                <option value="@catalogo.Id">@catalogo.Titulo</option>
+                            }
+                        </select>
                     </div>
                 </div>
             </div>
@@ -85,17 +94,27 @@
     private Dominio.Item currentItem;
     private Dominio.Catalogo catalogoMock;
     private NotificationComponent notificationComponent;
-
+    private List<Catalogo> catalogosDisponibles = new();
+    private int selectedCatalogoId;
 
     protected override async Task OnInitializedAsync()  
     {
         currentItem = await ItemService.ObtenerPorId(Id); 
+        catalogosDisponibles = (await CatalogoService.ObtenerTodos()).ToList();
+
+        if (currentItem?.Catalogo != null)
+        {
+            selectedCatalogoId = currentItem.Catalogo.Id;
+        }
+        
     }
 
     private async void SaveChanges()
     {
         try
         {
+            currentItem.Catalogo = catalogosDisponibles.FirstOrDefault(c => c.Id == selectedCatalogoId);
+
             await ItemService.Actualizar(currentItem);
             NavigationManager.NavigateTo("/Item");
         }

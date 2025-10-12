@@ -9,4 +9,6 @@ public interface  IItemRepositorio
     Task Eliminar(int id);
     Task<bool> ExisteId(int id);
     Task<int> ObtenerSiguienteId();
+    
+    Task<bool> ExisteItemConCatalogo(int catalogoId);
 }

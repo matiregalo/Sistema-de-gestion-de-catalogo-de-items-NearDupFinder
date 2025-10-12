@@ -34,24 +34,25 @@ public class DeteccionEnMemoriaRepositoryTests
     }
 
     [TestMethod]
-    public void crearDeteccion()
+    public async Task crearDeteccion()
     {
         DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
-        var lista = deteccionEnMemoriaRepository.ObtenerDeteccionesPendientes();
+        await deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        var lista = await deteccionEnMemoriaRepository.ObtenerDeteccionesPendientes();
 
-        Assert.AreEqual(1, deteccionEnMemoriaRepository.ObtenerDeteccionesPendientes().Count);
+        Assert.AreEqual(1, lista.Count);
         Assert.AreEqual(deteccion, lista[0]);
     }
 
     [TestMethod]
-    public void obtenerDeteccionPorId_devuelveLaDeteccion()
+    public async Task obtenerDeteccionPorId_devuelveLaDeteccion()
     {
         DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
-        Assert.AreEqual(deteccion, deteccionEnMemoriaRepository.ObtenerDeteccionPorId(deteccion.Id));
+        await deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        var obt = await deteccionEnMemoriaRepository.ObtenerDeteccionPorId(deteccion.Id);
+        Assert.AreEqual(deteccion, obt);
 
     }
 
@@ -77,12 +78,13 @@ public class DeteccionEnMemoriaRepositoryTests
     }
     [TestMethod]
     
-    public void TieneDeteccionesPendientesTest()
+    public async Task TieneDeteccionesPendientesTest()
     {
         DeteccionEnMemoriaRepository deteccionEnMemoriaRepository = new DeteccionEnMemoriaRepository();
         Deteccion deteccion = new Deteccion(ItemA(), ItemB());
-        deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
-        Assert.AreEqual(true,  deteccionEnMemoriaRepository.TieneDeteccionesPendientes(ItemA().Id));
+        await  deteccionEnMemoriaRepository.AgregarDeteccion(deteccion);
+        var tieneDetecciones = await deteccionEnMemoriaRepository.TieneDeteccionesPendientes(ItemA().Id);
+        Assert.AreEqual(true,  tieneDetecciones);
     }
 }
 
