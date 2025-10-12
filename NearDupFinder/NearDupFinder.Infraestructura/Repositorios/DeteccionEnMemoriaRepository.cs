@@ -1,4 +1,5 @@
 ﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
@@ -11,48 +12,60 @@ public class DeteccionEnMemoriaRepository : IDeteccionRepositorio
         listaDetecciones = new List<Deteccion>();
     }
 
-    public void AgregarDeteccion(Deteccion deteccion)
+    public Task AgregarDeteccion(Deteccion deteccion)
     {
         deteccion.Id = listaDetecciones.Any() 
             ? listaDetecciones.Max(x => x.Id) + 1 
             : 1;
         listaDetecciones.Add(deteccion);
+        return Task.CompletedTask;
     }
-    public List<Deteccion> ObtenerDeteccionesPendientes()
+    public Task<List<Deteccion>> ObtenerDeteccionesPendientes()
     {
-        return listaDetecciones
+        var detecciones = listaDetecciones
             .Where(d => d.Estado == "Pendiente")
             .OrderByDescending(d => d.Score)
             .ThenBy(d => d.IdMenor)
             .ThenBy(d => d.IdMayor)
             .ToList();
-    }
-    public Deteccion ObtenerDeteccionPorId(int deteccionId)
-    {
-        return listaDetecciones.FirstOrDefault(d => d.Id == deteccionId);
-    }
-    public void ConfirmarDeteccion(int deteccionId)
-    {
-        var deteccion = ObtenerDeteccionPorId(deteccionId);
-          
-        deteccion.Confirmar();
-    }
-    public void DescartarDeteccion(int deteccionId)
-    {
-        var deteccion = ObtenerDeteccionPorId(deteccionId);
-       
 
+        return Task.FromResult(detecciones);
+    }
+    public Task<Deteccion> ObtenerDeteccionPorId(int deteccionId)
+    {
+        var deteccion = listaDetecciones.FirstOrDefault(d => d.Id == deteccionId);
+        return Task.FromResult(deteccion);
+    }
+    public async Task ConfirmarDeteccion(int deteccionId)
+    {
+        var deteccion = await ObtenerDeteccionPorId(deteccionId);
+        
+        if (deteccion != null)
+        {
+            deteccion.Confirmar();
+        }
+        else
+        {
+            throw new ItemNotFoundException($"No se encontró una detección con el ID {deteccionId}.");
+        }
+    }
+    public async Task DescartarDeteccion(int deteccionId)
+    {
+        var deteccion = await ObtenerDeteccionPorId(deteccionId);
         deteccion.Descartar();
+       
     }
 
-    public bool TieneDeteccionesPendientes(int itemId)
+    public Task<bool> TieneDeteccionesPendientes(int itemId)
     {
-        return listaDetecciones.Any(d => 
+        bool tienePendientes = listaDetecciones.Any(d => 
             d.Estado == "Pendiente" && 
             (d.ItemAId == itemId || d.ItemBId == itemId)
         );
+    
+        return Task.FromResult(tienePendientes);
     }
-    public void EliminarDeteccionesPorItemId(int itemId)
+    public Task EliminarDeteccionesPorItemId(int itemId)
     {
         var deteccionesAEliminar = listaDetecciones
             .Where(d => d.ItemAId == itemId || d.ItemBId == itemId)
@@ -62,6 +75,8 @@ public class DeteccionEnMemoriaRepository : IDeteccionRepositorio
         {
             listaDetecciones.Remove(deteccion);
         }
+        
+        return Task.CompletedTask;
     }
     
 }

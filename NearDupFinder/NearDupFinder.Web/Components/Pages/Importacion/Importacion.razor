@@ -1,77 +1,132 @@
 @page "/importacion"
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Aplicacion
+@using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Interfaces
 @inject IItemService ItemService
 
-<h3>Importar Ítems desde CSV</h3>
 
-<p>Seleccione un archivo CSV con un máximo de 15 ítems. Las columnas deben ser: id, titulo, marca, modelo, descripción, categoría, catalogo.</p>
+<PageTitle>Importar Ítems desde CSV</PageTitle>
 
-<InputFile OnChange="CargarArchivo" accept=".csv" />
+<div class="card-header bg-light">
+    <h3 class="mb-0">
+        <span class="oi oi-data-transfer-upload" aria-hidden="true"></span>Importar Ítems desde CSV
+    </h3>
+</div>
 
-@if (estaCargando)
-{
-    <p><em>Procesando archivo...</em></p>
-}
+<AuthorizeView  Roles="@RolesConstantes.REVISOR_CATALOGO" Context="authContext">
+    <Authorized>
 
-@if (resultado != null)
-{
-    @if (resultado.Exitoso)
+    <p class="mt-5">Seleccione un archivo CSV con un máximo de 15 ítems. Las columnas deben ser: id, titulo, marca, modelo, descripción, categoría, catalogo.</p>
+
+    <InputFile OnChange="CargarArchivo" accept=".csv" />
+
+    @if (estaCargando)
     {
-        <div class="alert alert-success mt-3">
-            <strong>¡Importación exitosa!</strong> Se importaron @resultado.ItemsImportados ítems.
+        <p><em>Procesando archivo...</em></p>
+    }
+
+    @if (resultado != null)
+    {
+        @if (resultado.Exitoso)
+        {
+            <div class="alert alert-success mt-3">
+                <strong>¡Importación exitosa!</strong> Se importaron @resultado.ItemsImportados ítems.
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger mt-3">
+                <strong>Error en la importación:</strong>
+                <ul>
+                    @foreach (var error in resultado.Errores)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        }
+    }
+    
+    
+    @if (mostrarDialogoConfirmacion && archivoSeleccionado != null)
+    {
+        <div class="alert alert-info mt-3">
+            <p>¿Está seguro de que desea importar el archivo <strong>@archivoSeleccionado.Name</strong>?</p>
+            <button class="btn btn-success" @onclick="ConfirmarImportacion">Sí, importar</button>
+            <button class="btn btn-secondary" @onclick="CancelarImportacion">No, cancelar</button>
         </div>
     }
-    else
-    {
-        <div class="alert alert-danger mt-3">
-            <strong>Error en la importación:</strong>
-            <ul>
-                @foreach (var error in resultado.Errores)
-                {
-                    <li>@error</li>
-                }
-            </ul>
-        </div>
-    }
-}
+    
+    </Authorized>
+    <NotAuthorized>
+        <p>No estás autorizado</p>
+    </NotAuthorized>
+    <Authorizing>
+        <p>Cargando...</p>
+    </Authorizing>
+</AuthorizeView>
 
 @code {
     private bool estaCargando = false;
     private ResultadoImportacion? resultado;
-
+    private IBrowserFile? archivoSeleccionado;
+    private bool mostrarDialogoConfirmacion = false;
+    private string errorMensaje = string.Empty;
+    
     private async Task CargarArchivo(InputFileChangeEventArgs e)
     {
-        estaCargando = true;
-        resultado = null;  
-
+        resultado = null;
+        errorMensaje = string.Empty;
         var archivo = e.File;
-        if (archivo != null)
+
+        if (archivo == null) 
+            return;
+
+        if (!archivo.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
         {
-            
-            if (!archivo.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
-            {
-                // Mostrar un mensaje de error al usuario
-                throw new Exception("Por favor, seleccione un archivo con formato .csv");
-                return;
-            }
-            
-            try
-            {
-                // Abrimos el stream del archivo para pasarlo al servicio
-                await using var stream = archivo.OpenReadStream(maxAllowedSize: 1024 * 1024); // Límite de 1MB
-                resultado = await ItemService.ImportarItemsDesdeCsv(stream);
-            }
-            catch (Exception ex)
-            {
-                resultado = new ResultadoImportacion
-                {
-                    Exitoso = false,
-                    Errores = new List<string> { $"Ocurrió un error inesperado: {ex.Message}" }
-                };
-            }
+            errorMensaje = "Por favor, seleccione un archivo con formato .csv";
+            return;
         }
+       
+        archivoSeleccionado = archivo;
+        mostrarDialogoConfirmacion = true;
+    }
+    
+    
+    private async Task ConfirmarImportacion()
+    {
+        mostrarDialogoConfirmacion = false; 
         
-        estaCargando = false;
+        if (archivoSeleccionado == null) 
+            return;
+
+        estaCargando = true;
+        StateHasChanged(); 
+
+        try
+        {
+            await using var stream = archivoSeleccionado.OpenReadStream(maxAllowedSize: 1024 * 1024);
+            resultado = await ItemService.ImportarItemsDesdeCsv(stream);
+        }
+        catch (Exception ex)
+        {
+            resultado = new ResultadoImportacion
+            {
+                Exitoso = false,
+                Errores = new List<string> { $"Ocurrió un error inesperado: {ex.Message}" }
+            };
+        }
+        finally
+        {
+            estaCargando = false;
+            archivoSeleccionado = null; 
+        }
+    }
+    
+    private void CancelarImportacion()
+    {
+        mostrarDialogoConfirmacion = false;
+        archivoSeleccionado = null;
     }
 }

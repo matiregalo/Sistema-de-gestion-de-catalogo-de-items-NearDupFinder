@@ -19,31 +19,26 @@
         </div>
  
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="usuarios">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Usuarios
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Item">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Items
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Catalogos">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Catalogos
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Deteccion">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Deteccion
-            </NavLink>
-        </div>
-        <AuthorizeView  Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
+        <AuthorizeView  Roles="@RolesConstantes.REVISOR_CATALOGO" Context="authContext">
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="usuarios">
-                        <span class="oi oi-people me-2" aria-hidden="true"></span> Usuarios
+                    <NavLink class="nav-link" href="Item">
+                        <span class="oi oi-box" aria-hidden="true" style="margin-right:10px;"></span> Items
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Catalogos">
+                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true" style="margin-right:10px;"></span> Catalogos
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Deteccion">
+                        <span class="oi oi-magnifying-glass" aria-hidden="true" style="margin-right:10px;"></span> Detección
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Importacion">
+                        <span class="oi oi-data-transfer-upload" aria-hidden="true" style="margin-right:10px;"></span> Importación
                     </NavLink>
                 </div>
             </Authorized>
@@ -52,13 +47,19 @@
         <AuthorizeView  Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="auditoria">
-                          
-                        <span class="oi oi-list-rich me-2" aria-hidden="true"></span>Auditoría</NavLink>
+                    <NavLink class="nav-link" href="usuarios">
+                        <span class="oi oi-people me-2" aria-hidden="true"></span> Usuarios
+                    </NavLink>
                 </div>
+               
             </Authorized>
         </AuthorizeView>
         
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="auditoria">
+                          
+                <span class="oi oi-list-rich me-2" aria-hidden="true"></span>Auditoría</NavLink>
+        </div>
  
        
     </nav>

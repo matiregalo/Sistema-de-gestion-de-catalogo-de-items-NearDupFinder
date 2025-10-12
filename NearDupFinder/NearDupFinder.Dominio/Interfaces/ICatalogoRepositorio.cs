@@ -8,4 +8,5 @@ public interface ICatalogoRepositorio
     Catalogo? GetById(int id);
     void Update(Catalogo catalogo);
     void Remove(Catalogo catalogo);
+    Catalogo?  ObtenerPorTitulo(string titulo);
 }

@@ -1,0 +1,4 @@
+id,titulo,marca,modelo,descripcion,categoria,catalogo
+401,,Marca A,Modelo B,Falta el titulo,Cat A,Catalogo Principal
+402,Item Valido,Marca C,Modelo D,,Cat B,Catalogo Principal
+403,Item Invalido,Marca E,Modelo F,Falta el catalogo,Cat C,

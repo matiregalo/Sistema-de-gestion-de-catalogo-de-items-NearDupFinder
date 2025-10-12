@@ -230,7 +230,7 @@ public class ItemEnMemoriaRepositoryTest
     }
      
     [TestMethod]
-    public void Add_ItemConSimilitudAlta_DebeCrearDeteccion()
+    public async Task Add_ItemConSimilitudAlta_DebeCrearDeteccion()
     {
        
         var item1 = new Item
@@ -251,11 +251,11 @@ public class ItemEnMemoriaRepositoryTest
             Catalogo = catalogoTest
         };
 
-        repositorio.Agregar(item1);
-        repositorio.Agregar(item2);
+        await repositorio.Agregar(item1);
+        await repositorio.Agregar(item2);
 
         
-        var lista = detecciones.ObtenerDeteccionesPendientes();
+        var lista = await detecciones.ObtenerDeteccionesPendientes();
         Assert.AreEqual(1,lista.Count());
         var deteccion = lista.First();
         Assert.AreEqual("Pendiente", deteccion.Estado);

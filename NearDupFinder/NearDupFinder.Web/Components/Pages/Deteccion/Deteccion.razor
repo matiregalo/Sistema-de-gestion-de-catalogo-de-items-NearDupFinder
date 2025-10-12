@@ -1,37 +1,40 @@
 ﻿@page "/Deteccion"
 @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Repositorios
  
-@inject IDeteccionRepositorio DeteccionRepositorio
+@inject IDeteccionService  DeteccionService
 @inject IItemService ItemService
 @inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Detección de Duplicados</PageTitle>
 
-<div class="container-fluid">
-    <div class="row mb-4">
-        <div class="col">
-            <h2>
-                <span class="oi oi-warning me-2"></span>
-                Detección de Duplicados
-            </h2>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <div class="row">
-                <div class="col">
-                    <h5 class="mb-0">Pares Detectados</h5>
-                </div>
+<AuthorizeView  Roles="@RolesConstantes.REVISOR_CATALOGO" Context="authContext">
+    <Authorized>
+    <div class="container-fluid">
+        <div class="row mb-4">
+            <div class="col">
+                <h2>
+                    <span class="oi oi-warning me-2"></span>
+                    Detección de Duplicados
+                </h2>
             </div>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+
+        <div class="card">
+            <div class="card-header">
+                <div class="row">
+                    <div class="col">
+                        <h5 class="mb-0">Pares Detectados</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
                         <tr>
                             <th>Ítem A</th>
                             <th>Ítem B</th>
@@ -40,8 +43,8 @@
                             <th>Detalle</th>
                             <th width="200">Acciones</th>
                         </tr>
-                    </thead>
-                    <tbody>
+                        </thead>
+                        <tbody>
                         @foreach (var deteccion in deteccionesFiltradas)
                         {
                             <tr>
@@ -113,46 +116,44 @@
                                 </td>
                             </tr>
                         }
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
-</div>
-
-
-@if (mostrarModalDetalle && deteccionSeleccionada != null)
-{
-    <div class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detalle de Similitud</h5>
-                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6>Ítem A: @GetItemTitulo(deteccionSeleccionada.ItemAId)</h6>
-                            <p class="text-muted">ID: @deteccionSeleccionada.ItemAId</p>
-                        </div>
-                        <div class="col-md-6">
-                            <h6>Ítem B: @GetItemTitulo(deteccionSeleccionada.ItemBId)</h6>
-                            <p class="text-muted">ID: @deteccionSeleccionada.ItemBId</p>
-                        </div>
+    @if (mostrarModalDetalle && deteccionSeleccionada != null)
+    {
+        <div class="modal fade show" style="display: block; background-color: rgba(0,0,0,0.5);" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Detalle de Similitud</h5>
+                        <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                     </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Ítem A: @GetItemTitulo(deteccionSeleccionada.ItemAId)</h6>
+                                <p class="text-muted">ID: @deteccionSeleccionada.ItemAId</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Ítem B: @GetItemTitulo(deteccionSeleccionada.ItemBId)</h6>
+                                <p class="text-muted">ID: @deteccionSeleccionada.ItemBId</p>
+                            </div>
+                        </div>
                     
-                    <div class="mt-3">
-                        <h6>Score: @deteccionSeleccionada.Score.ToString("F3")</h6>
-                        <table class="table table-sm">
-                            <thead>
+                        <div class="mt-3">
+                            <h6>Score: @deteccionSeleccionada.Score.ToString("F3")</h6>
+                            <table class="table table-sm">
+                                <thead>
                                 <tr>
                                     <th>Componente</th>
                                     <th>Valor</th>
                                     <th>Contribución</th>
                                 </tr>
-                            </thead>
-                            <tbody>
+                                </thead>
+                                <tbody>
                                 <tr>
                                     <td>Título (Jaccard)</td>
                                     <td>@deteccionSeleccionada.JaccardTitulo.ToString("F3")</td>
@@ -173,135 +174,136 @@
                                     <td>@deteccionSeleccionada.ModeloEq</td>
                                     <td>@((deteccionSeleccionada.ModeloEq * 0.10).ToString("F3"))</td>
                                 </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                </tbody>
+                            </table>
+                        </div>
                     
-                    @if (deteccionSeleccionada.TokensCompartidosTitulo?.Any() == true)
-                    {
-                        <div class="mt-3">
-                            <h6>Tokens Compartidos en Título:</h6>
-                            <div class="d-flex flex-wrap gap-1">
-                                @foreach (var token in deteccionSeleccionada.TokensCompartidosTitulo)
-                                {
-                                    <span class="badge bg-primary">@token</span>
-                                }
+                        @if (deteccionSeleccionada.TokensCompartidosTitulo?.Any() == true)
+                        {
+                            <div class="mt-3">
+                                <h6>Tokens Compartidos en Título:</h6>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var token in deteccionSeleccionada.TokensCompartidosTitulo)
+                                    {
+                                        <span class="badge bg-primary">@token</span>
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
 
-                    @if (deteccionSeleccionada.TokensCompartidosDescripcion?.Any() == true)
-                    {
-                        <div class="mt-3">
-                            <h6>Tokens Compartidos en Descripción:</h6>
-                            <div class="d-flex flex-wrap gap-1">
-                                @foreach (var token in deteccionSeleccionada.TokensCompartidosDescripcion)
-                                {
-                                    <span class="badge bg-success">@token</span>
-                                }
+                        @if (deteccionSeleccionada.TokensCompartidosDescripcion?.Any() == true)
+                        {
+                            <div class="mt-3">
+                                <h6>Tokens Compartidos en Descripción:</h6>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var token in deteccionSeleccionada.TokensCompartidosDescripcion)
+                                    {
+                                        <span class="badge bg-success">@token</span>
+                                    }
+                                </div>
                             </div>
-                        </div>
-                    }
+                        }
 
-                    <div class="mt-3">
-                        <h6>Umbrales:</h6>
-                        <ul class="list-unstyled">
-                            <li>
-                                <span class="badge bg-warning">≥ 0.60</span> Posible Duplicado
-                            </li>
-                            <li>
-                                <span class="badge bg-danger">≥ 0.75</span> Duplicado Sugerido
-                            </li>
-                        </ul>
+                        <div class="mt-3">
+                            <h6>Umbrales:</h6>
+                            <ul class="list-unstyled">
+                                <li>
+                                    <span class="badge bg-warning">≥ 0.60</span> Posible Duplicado
+                                </li>
+                                <li>
+                                    <span class="badge bg-danger">≥ 0.75</span> Duplicado Sugerido
+                                </li>
+                            </ul>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @onclick="CerrarModal">Cerrar</button>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CerrarModal">Cerrar</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-}
-@if (mostrarModalComparar && deteccionComparar != null)
-{
-    <div class="modal fade show" style="display:block; background-color:rgba(0,0,0,0.5);" tabindex="-1">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title">
-                        <span class="oi oi-collapse-down me-2"></span>
-                        Comparación Lado a Lado
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" @onclick="CerrarModalComparar"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6 border-end">
-                            <h6>Ítem A ID: @deteccionComparar.ItemAId</h6>
-                            <div class="mt-3">
-                                <strong>Título:</strong>
-                                <div class="border rounded p-3 bg-light mt-1">
-                                    @((MarkupString)ResaltarTokens(itemAComparar?.Titulo ?? "", deteccionComparar.TokensCompartidosTitulo ?? new List<string>()))
-                                </div>
-                            </div>
-                            <div class="mt-3">
-                                <strong>Descripción:</strong>
-                                <div class="border rounded p-3 bg-light mt-1" style="max-height: 200px; overflow-y: auto;">
-                                    @((MarkupString)ResaltarTokens(itemAComparar?.Descripcion ?? "", deteccionComparar.TokensCompartidosDescripcion ?? new List<string>()))
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <h6>Ítem B  ID: @deteccionComparar.ItemBId</h6>
-                            <div class="mt-3">
-                                <strong>Título:</strong>
-                                <div class="border rounded p-3 bg-light mt-1">
-                                    @((MarkupString)ResaltarTokens(itemBComparar?.Titulo ?? "", deteccionComparar.TokensCompartidosTitulo ?? new List<string>()))
-                                </div>
-                            </div>
-                            <div class="mt-3">
-                                <strong>Descripción:</strong>
-                                <div class="border rounded p-3 bg-light mt-1" style="max-height: 200px; overflow-y: auto;">
-                                    @((MarkupString)ResaltarTokens(itemBComparar?.Descripcion ?? "", deteccionComparar.TokensCompartidosDescripcion ?? new List<string>()))
-                                </div>
-                            </div>
-                        </div>
+    }
+    @if (mostrarModalComparar && deteccionComparar != null)
+    {
+        <div class="modal fade show" style="display:block; background-color:rgba(0,0,0,0.5);" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            <span class="oi oi-collapse-down me-2"></span>
+                            Comparación Lado a Lado
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="CerrarModalComparar"></button>
                     </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 border-end">
+                                <h6>Ítem A ID: @deteccionComparar.ItemAId</h6>
+                                <div class="mt-3">
+                                    <strong>Título:</strong>
+                                    <div class="border rounded p-3 bg-light mt-1">
+                                        @((MarkupString)ResaltarTokens(itemAComparar?.Titulo ?? "", deteccionComparar.TokensCompartidosTitulo ?? new List<string>()))
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <strong>Descripción:</strong>
+                                    <div class="border rounded p-3 bg-light mt-1" style="max-height: 200px; overflow-y: auto;">
+                                        @((MarkupString)ResaltarTokens(itemAComparar?.Descripcion ?? "", deteccionComparar.TokensCompartidosDescripcion ?? new List<string>()))
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <h6>Ítem B  ID: @deteccionComparar.ItemBId</h6>
+                                <div class="mt-3">
+                                    <strong>Título:</strong>
+                                    <div class="border rounded p-3 bg-light mt-1">
+                                        @((MarkupString)ResaltarTokens(itemBComparar?.Titulo ?? "", deteccionComparar.TokensCompartidosTitulo ?? new List<string>()))
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <strong>Descripción:</strong>
+                                    <div class="border rounded p-3 bg-light mt-1" style="max-height: 200px; overflow-y: auto;">
+                                        @((MarkupString)ResaltarTokens(itemBComparar?.Descripcion ?? "", deteccionComparar.TokensCompartidosDescripcion ?? new List<string>()))
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
                     
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <div class="card border-warning">
-                                <div class="card-header bg-warning">
-                                    <h6 class="mb-0">Tokens Compartidos Resaltados</h6>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <strong class="text-primary">Título:</strong>
-                                            <div class="d-flex flex-wrap gap-1 mt-1">
-                                                @foreach (var token in deteccionComparar.TokensCompartidosTitulo ?? new List<string>())
-                                                {
-                                                    <span class="badge bg-primary">@token</span>
-                                                }
-                                                @if (deteccionComparar.TokensCompartidosTitulo?.Any() != true)
-                                                {
-                                                    <span class="text-muted">No hay tokens compartidos</span>
-                                                }
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-warning">
+                                        <h6 class="mb-0">Tokens Compartidos Resaltados</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <strong class="text-primary">Título:</strong>
+                                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                                    @foreach (var token in deteccionComparar.TokensCompartidosTitulo ?? new List<string>())
+                                                    {
+                                                        <span class="badge bg-primary">@token</span>
+                                                    }
+                                                    @if (deteccionComparar.TokensCompartidosTitulo?.Any() != true)
+                                                    {
+                                                        <span class="text-muted">No hay tokens compartidos</span>
+                                                    }
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <strong class="text-success">Descripción:</strong>
-                                            <div class="d-flex flex-wrap gap-1 mt-1">
-                                                @foreach (var token in deteccionComparar.TokensCompartidosDescripcion ?? new List<string>())
-                                                {
-                                                    <span class="badge bg-success">@token</span>
-                                                }
-                                                @if (deteccionComparar.TokensCompartidosDescripcion?.Any() != true)
-                                                {
-                                                    <span class="text-muted">No hay tokens compartidos</span>
-                                                }
+                                            <div class="col-md-6">
+                                                <strong class="text-success">Descripción:</strong>
+                                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                                    @foreach (var token in deteccionComparar.TokensCompartidosDescripcion ?? new List<string>())
+                                                    {
+                                                        <span class="badge bg-success">@token</span>
+                                                    }
+                                                    @if (deteccionComparar.TokensCompartidosDescripcion?.Any() != true)
+                                                    {
+                                                        <span class="text-muted">No hay tokens compartidos</span>
+                                                    }
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -309,14 +311,21 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" @onclick="CerrarModalComparar">Cerrar</button>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" @onclick="CerrarModalComparar">Cerrar</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-}
+    }
+    </Authorized>
+    <NotAuthorized>
+        <p>No estás autorizado</p>
+    </NotAuthorized>
+    <Authorizing>
+        <p>Cargando...</p>
+    </Authorizing>
+</AuthorizeView>
 
 @code {
     private List<NearDupFinder.Dominio.Entidades.Deteccion> detecciones = new();
@@ -333,9 +342,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        CargarDetecciones();
+        await CargarDetecciones();
         var items = await ItemService.ObtenerTodos();
-        detecciones = DeteccionRepositorio.ObtenerDeteccionesPendientes();
+        detecciones = await DeteccionService.ObtenerDeteccionesPendientes();
 
         foreach (var item in items)
         {
@@ -345,9 +354,9 @@
     
         
 
-    private void CargarDetecciones()
+    private async Task CargarDetecciones()
     {
-        detecciones = DeteccionRepositorio.ObtenerDeteccionesPendientes();
+        detecciones = await DeteccionService.ObtenerDeteccionesPendientes();
         deteccionesFiltradas = detecciones;
     }
     
@@ -365,16 +374,16 @@
         deteccionSeleccionada = null;
     }
 
-    private void ConfirmarDuplicado(int deteccionId)
+    private async Task ConfirmarDuplicado(int deteccionId)
     {
-        DeteccionRepositorio.ConfirmarDeteccion(deteccionId);
-        CargarDetecciones();
+        await DeteccionService.ConfirmarDeteccion(deteccionId);
+        await CargarDetecciones();
     }
 
-    private void DescartarDuplicado(int deteccionId)
+    private async Task  DescartarDuplicado(int deteccionId)
     {
-        DeteccionRepositorio.DescartarDeteccion(deteccionId);
-        CargarDetecciones();
+        await DeteccionService.DescartarDeteccion(deteccionId);
+        await CargarDetecciones();
     }
 
     private string GetItemTitulo(int itemId)

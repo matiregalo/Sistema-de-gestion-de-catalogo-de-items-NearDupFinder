@@ -129,5 +129,10 @@ public class CatalogoService: ICatalogoService
                            (c.Descripcion != null && c.Descripcion.ToLower().Contains(filtroLower)))
                 .ToList();
         }
-        
+
+        public Catalogo? ObtenerPorTitulo(string titulo)
+        {
+            return _repositorio.ObtenerPorTitulo(titulo);
+        }
+ 
 }

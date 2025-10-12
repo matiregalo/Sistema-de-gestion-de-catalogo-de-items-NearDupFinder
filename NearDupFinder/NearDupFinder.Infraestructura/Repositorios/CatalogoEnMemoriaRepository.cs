@@ -47,4 +47,10 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         if (!_catalogos.Remove(catalogo))
             throw new CatalogoException("El catálogo no existe.");
     }
+
+    public Catalogo? ObtenerPorTitulo(string titulo)
+    { 
+            return _catalogos.FirstOrDefault(c => c.Titulo == titulo);
+        
+    }
 }

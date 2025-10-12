@@ -8,13 +8,15 @@
 @using NearDupFinder.Dominio.Exceptions
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Aplicacion
 @using NearDupFinder.Dominio
 @inject ICatalogoService CatalogoService
 @inject IJSRuntime JS
 
 <PageTitle>Gestión de Catálogos</PageTitle>
-
+<AuthorizeView  Roles="@RolesConstantes.REVISOR_CATALOGO" Context="authContext">
+<Authorized>
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col">
@@ -212,7 +214,14 @@
         </div>
     </div>
 </div>
-
+</Authorized>
+<NotAuthorized>
+    <p>No estás autorizado</p>
+</NotAuthorized>
+<Authorizing>
+    <p>Cargando...</p>
+</Authorizing>
+</AuthorizeView>
 @code {
     private List<Catalogo>? catalogos;
     private List<Catalogo>? catalogosFiltrados;

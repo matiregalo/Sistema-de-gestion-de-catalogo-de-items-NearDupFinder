@@ -12,4 +12,5 @@ public interface ICatalogoService
     void Eliminar(int id);
     bool ExisteTitulo(string titulo, int? excludeId = null);
     List<Catalogo> Buscar(string filtro);
+    Catalogo? ObtenerPorTitulo(string titulo);
 }
