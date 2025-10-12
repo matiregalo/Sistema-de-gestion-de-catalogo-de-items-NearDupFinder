@@ -11,6 +11,11 @@ using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Web.Auth;
 using NearDupFinder.Web.Components;
+//
+
+using NearDupFinder.Aplicacion;
+using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura.Repositorios;
 
 
 
@@ -59,6 +64,10 @@ builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStat
 builder.Services.AddAuthorizationCore();
  
 builder.Services.AddHttpContextAccessor();
+
+//
+builder.Services.AddSingleton<ICatalogoRepositorio, CatalogoRepositorio>();
+builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 
 
 var app = builder.Build();

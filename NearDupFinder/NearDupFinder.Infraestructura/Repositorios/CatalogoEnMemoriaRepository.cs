@@ -1,47 +1,50 @@
-﻿
-using NearDupFinder.Dominio;
+﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
+using NearDupFinder.Dominio.Interfaces;
 
-namespace ProyectoOb;
+namespace NearDupFinder.Infraestructura.Repositorios;
 
-public class CatalogoEnMemoriaRepository : ICatalogoRepositorio
+public class CatalogoRepositorio : ICatalogoRepositorio
 {
-    private readonly List<CatalogoProductos> listaCatalogosProductos;
-
-    public CatalogoEnMemoriaRepository()
+    private readonly List<Catalogo> _catalogos;
+    private int _nextId = 1;
+        
+    public CatalogoRepositorio()
     {
-        listaCatalogosProductos = new List<CatalogoProductos>();
+        _catalogos = new List<Catalogo>();
     }
 
-    public void addCatalogoProducto(CatalogoProductos catalogoProductos)
+    public void AddCatalogo(Catalogo catalogo)
     {
-        if (catalogoProductos == null)
-        {
-            throw new ArgumentNullException("catalogoProductos");
-        }
-        listaCatalogosProductos.Add(catalogoProductos);
+        if (catalogo == null)
+            throw new ArgumentNullException(nameof(catalogo));
+            
+        
+        catalogo.Id = _nextId++;
+        _catalogos.Add(catalogo);
     }
 
-    public List<CatalogoProductos> GetAll()
+    public List<Catalogo> GetAll()
     {
-        return listaCatalogosProductos;
-    }
-    
-    public void Update(CatalogoProductos catalogo, string nuevoTitulo, string? nuevaDescripcion)
-    {
-        if (!listaCatalogosProductos.Contains(catalogo))
-            throw new CatalogoProductosException("El catálogo no existe en la lista.");
-
-        catalogo.Actualizar(nuevoTitulo, nuevaDescripcion);
+        return _catalogos.ToList(); // Retorna copia
     }
 
-
-    public void removeCatalogoProducto(CatalogoProductos catalogoProductos)
+    public Catalogo? GetById(int id)
     {
-        if (!listaCatalogosProductos.Contains(catalogoProductos))
-        {
-            throw new CatalogoProductosException("El catálogo no existe en la lista.");
-        }
-        listaCatalogosProductos.Remove(catalogoProductos);
+        return _catalogos.FirstOrDefault(c => c.Id == id);
+    }
+
+    public void Update(Catalogo catalogo)
+    {
+        var existe = _catalogos.Any(c => c.Id == catalogo.Id);
+        if (!existe)
+            throw new CatalogoException("El catálogo no existe.");
+        
+    }
+
+    public void Remove(Catalogo catalogo)
+    {
+        if (!_catalogos.Remove(catalogo))
+            throw new CatalogoException("El catálogo no existe.");
     }
 }
