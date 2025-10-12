@@ -14,7 +14,7 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         _catalogos = new List<Catalogo>();
     }
 
-    public void AddCatalogo(Catalogo catalogo)
+    public Task AddCatalogo(Catalogo catalogo)
     {
         if (catalogo == null)
             throw new ArgumentNullException(nameof(catalogo));
@@ -22,35 +22,41 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         
         catalogo.Id = _nextId++;
         _catalogos.Add(catalogo);
+        return  Task.CompletedTask;
     }
 
-    public List<Catalogo> GetAll()
+    public Task<List<Catalogo>> GetAll()
     {
-        return _catalogos.ToList(); // Retorna copia
+        var catalogos = _catalogos.ToList();
+        return Task.FromResult(catalogos);
     }
 
-    public Catalogo? GetById(int id)
+    public Task<Catalogo?> GetById(int id)
     {
-        return _catalogos.FirstOrDefault(c => c.Id == id);
+        var catalogo = _catalogos.FirstOrDefault(c => c.Id == id);
+        return Task.FromResult(catalogo);
     }
 
-    public void Update(Catalogo catalogo)
+    public Task Update(Catalogo catalogo)
     {
         var existe = _catalogos.Any(c => c.Id == catalogo.Id);
         if (!existe)
             throw new CatalogoException("El catálogo no existe.");
         
+        return Task.CompletedTask;
     }
 
-    public void Remove(Catalogo catalogo)
+    public Task Remove(Catalogo catalogo)
     {
         if (!_catalogos.Remove(catalogo))
             throw new CatalogoException("El catálogo no existe.");
+        
+        return Task.CompletedTask;
     }
 
-    public Catalogo? ObtenerPorTitulo(string titulo)
-    { 
-            return _catalogos.FirstOrDefault(c => c.Titulo == titulo);
-        
+    public Task<Catalogo?> ObtenerPorTitulo(string titulo)
+    {
+        var catalogo = _catalogos.FirstOrDefault(c => c.Titulo == titulo);
+        return Task.FromResult(catalogo);
     }
 }

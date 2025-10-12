@@ -23,13 +23,13 @@ public class CatalogoServiceTests
         }
 
         [TestMethod]
-        public void Crear_ConDatosValidos_DeberiaCrearCatalogo()
+        public async Task Crear_ConDatosValidos_DeberiaCrearCatalogo()
         {
             // Arrange
             var dto = new CrearCatalogoDto("Catálogo de Prueba", "Descripción de prueba");
 
             // Act
-            var resultado = _service.Crear(dto);
+            var resultado = await _service.Crear(dto);
 
             // Assert
             Assert.IsNotNull(resultado);
@@ -40,62 +40,62 @@ public class CatalogoServiceTests
 
         [TestMethod]
         [ExpectedException(typeof(CatalogoException))]
-        public void Crear_ConTituloVacio_DeberiaLanzarExcepcion()
+        public async Task  Crear_ConTituloVacio_DeberiaLanzarExcepcion()
         {
             // Arrange
             var dto = new CrearCatalogoDto("", "Descripción");
 
             // Act
-            _service.Crear(dto);
+            await _service.Crear(dto);
 
             // Assert - Se espera excepción
         }
 
         [TestMethod]
         [ExpectedException(typeof(CatalogoException))]
-        public void Crear_ConTituloMayorA120Caracteres_DeberiaLanzarExcepcion()
+        public async Task  Crear_ConTituloMayorA120Caracteres_DeberiaLanzarExcepcion()
         {
             // Arrange
             var tituloLargo = new string('a', 121);
             var dto = new CrearCatalogoDto(tituloLargo, null);
 
             // Act
-            _service.Crear(dto);
+            await _service.Crear(dto);
 
             // Assert - Se espera excepción
         }
 
         [TestMethod]
         [ExpectedException(typeof(CatalogoException))]
-        public void Crear_ConDescripcionMayorA400Caracteres_DeberiaLanzarExcepcion()
+        public async Task Crear_ConDescripcionMayorA400Caracteres_DeberiaLanzarExcepcion()
         {
             // Arrange
             var descripcionLarga = new string('a', 401);
             var dto = new CrearCatalogoDto("Título válido", descripcionLarga);
 
             // Act
-            _service.Crear(dto);
+            await _service.Crear(dto);
 
             // Assert - Se espera excepción
         }
 
         [TestMethod]
         [ExpectedException(typeof(CatalogoException))]
-        public void Crear_ConTituloDuplicado_DeberiaLanzarExcepcion()
+        public async Task  Crear_ConTituloDuplicado_DeberiaLanzarExcepcion()
         {
             // Arrange
             var dto1 = new CrearCatalogoDto("Título Único", "Primera descripción");
             var dto2 = new CrearCatalogoDto("Título Único", "Segunda descripción");
 
             // Act
-            _service.Crear(dto1);
-            _service.Crear(dto2); // Debe fallar
+            await _service.Crear(dto1);
+            await _service.Crear(dto2); // Debe fallar
 
             // Assert - Se espera excepción
         }
 
         [TestMethod]
-        public void Actualizar_ConDatosValidos_DeberiaActualizarCatalogo()
+        public async Task Actualizar_ConDatosValidos_DeberiaActualizarCatalogo()
         {
             // Arrange
             var dtoCrear = new CrearCatalogoDto("Título Original", "Descripción original");
@@ -104,7 +104,7 @@ public class CatalogoServiceTests
 
             // Act
             _service.Actualizar(catalogo.Id, dtoActualizar);
-            var catalogoActualizado = _service.ObtenerPorId(catalogo.Id);
+            var catalogoActualizado = await _service.ObtenerPorId(catalogo.Id);
 
             // Assert
             Assert.IsNotNull(catalogoActualizado);
@@ -114,27 +114,27 @@ public class CatalogoServiceTests
 
         [TestMethod]
         [ExpectedException(typeof(CatalogoException))]
-        public void Actualizar_ConIdInexistente_DeberiaLanzarExcepcion()
+        public async Task Actualizar_ConIdInexistente_DeberiaLanzarExcepcion()
         {
             // Arrange
             var dto = new ActualizarCatalogoDto("Título", "Descripción");
 
             // Act
-            _service.Actualizar(999, dto);
+            await _service.Actualizar(999, dto);
 
             // Assert - Se espera excepción
         }
 
         [TestMethod]
-        public void Eliminar_ConIdExistente_DeberiaEliminarCatalogo()
+        public async Task  Eliminar_ConIdExistente_DeberiaEliminarCatalogo()
         {
             // Arrange
             var dto = new CrearCatalogoDto("Catálogo a Eliminar", null);
-            var catalogo = _service.Crear(dto);
+            var catalogo =await  _service.Crear(dto);
 
             // Act
-            _service.Eliminar(catalogo.Id);
-            var catalogoEliminado = _service.ObtenerPorId(catalogo.Id);
+            await _service.Eliminar(catalogo.Id);
+            var catalogoEliminado = await _service.ObtenerPorId(catalogo.Id);
 
             // Assert
             Assert.IsNull(catalogoEliminado);
@@ -142,39 +142,39 @@ public class CatalogoServiceTests
 
         [TestMethod]
         [ExpectedException(typeof(CatalogoException))]
-        public void Eliminar_ConIdInexistente_DeberiaLanzarExcepcion()
+        public async Task  Eliminar_ConIdInexistente_DeberiaLanzarExcepcion()
         {
             // Act
-            _service.Eliminar(999);
+            await _service.Eliminar(999);
 
             // Assert - Se espera excepción
         }
 
         [TestMethod]
-        public void Buscar_ConFiltro_DeberiaRetornarCoincidencias()
+        public async Task Buscar_ConFiltro_DeberiaRetornarCoincidencias()
         {
             // Arrange
-            _service.Crear(new CrearCatalogoDto("Productos de Limpieza", "Artículos de limpieza"));
-            _service.Crear(new CrearCatalogoDto("Electrónicos", "Dispositivos electrónicos"));
-            _service.Crear(new CrearCatalogoDto("Productos de Oficina", "Material de oficina"));
+            await _service.Crear(new CrearCatalogoDto("Productos de Limpieza", "Artículos de limpieza"));
+            await _service.Crear(new CrearCatalogoDto("Electrónicos", "Dispositivos electrónicos"));
+            await _service.Crear(new CrearCatalogoDto("Productos de Oficina", "Material de oficina"));
 
             // Act
-            var resultado = _service.Buscar("productos");
+            var resultado = await _service.Buscar("productos");
 
             // Assert
             Assert.AreEqual(2, resultado.Count);
         }
 
         [TestMethod]
-        public void ObtenerTodos_DeberiaRetornarTodosLosCatalogos()
+        public async Task ObtenerTodos_DeberiaRetornarTodosLosCatalogos()
         {
             // Arrange
-            _service.Crear(new CrearCatalogoDto("Catálogo 1", null));
-            _service.Crear(new CrearCatalogoDto("Catálogo 2", null));
-            _service.Crear(new CrearCatalogoDto("Catálogo 3", null));
+            await _service.Crear(new CrearCatalogoDto("Catálogo 1", null));
+            await _service.Crear(new CrearCatalogoDto("Catálogo 2", null));
+            await _service.Crear(new CrearCatalogoDto("Catálogo 3", null));
 
             // Act
-            var catalogos = _service.ObtenerTodos();
+            var catalogos = await _service.ObtenerTodos();
 
             // Assert
             Assert.AreEqual(3, catalogos.Count);

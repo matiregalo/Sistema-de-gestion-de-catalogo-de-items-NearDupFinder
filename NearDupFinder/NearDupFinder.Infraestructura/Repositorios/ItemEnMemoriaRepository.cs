@@ -87,6 +87,11 @@ public class ItemEnMemoriaRepository : IItemRepositorio
         int maxId = items.Max(item => item.Id);
         return Task.FromResult(maxId + 1);
     }
+    public Task<bool> ExisteItemConCatalogo(int catalogoId)
+    {
+        bool existe = items.Any(i => i.Catalogo?.Id == catalogoId);
+        return Task.FromResult(existe);
+    }
     
 }
     

@@ -183,15 +183,16 @@ namespace NearDupFinder.Aplicacion;
                 }
 
                //5
-               var catalogo = _catalogoService.ObtenerPorTitulo(dto.Catalogo);
-
+               var catalogo =await  _catalogoService.ObtenerPorTitulo(dto.Catalogo);
+              
+               
                if (catalogo is null)
                {
                    var dtoCatalogo = new CrearCatalogoDto(
                        dto.Catalogo, 
                        String.Empty
                    );
-                   catalogo = _catalogoService.Crear(dtoCatalogo);
+                   catalogo = await _catalogoService.Crear(dtoCatalogo);
                }
                
                 var nuevoItem = new Item
@@ -227,7 +228,7 @@ namespace NearDupFinder.Aplicacion;
             return resultado;
         }
        
-       private async Task EjecutarDeteccionAutomatica(Item itemNuevo)
+       public async Task EjecutarDeteccionAutomatica(Item itemNuevo)
        {
            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
            int deteccionesGeneradas = 0;
@@ -247,7 +248,7 @@ namespace NearDupFinder.Aplicacion;
                {
                    var deteccion = new Deteccion(itemNuevo, itemExistente);
                    deteccionesGeneradas++;
-                   _deteccion.AgregarDeteccion(deteccion); 
+                   await _deteccion.AgregarDeteccion(deteccion); 
                    
                    //Si hay deteccion mido el tiempo
                    stopwatch.Stop();
@@ -267,6 +268,11 @@ namespace NearDupFinder.Aplicacion;
                    
                }
            }
+       }
+
+       public async Task<bool> ExisteItemConCatalogo(int catalogoId)
+       {
+           return await _repositorio.ExisteItemConCatalogo(catalogoId);
        }
    }
 

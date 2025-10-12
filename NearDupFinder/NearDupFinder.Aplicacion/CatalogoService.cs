@@ -13,11 +13,11 @@ public class CatalogoService: ICatalogoService
             _repositorio = repositorio ?? throw new ArgumentNullException(nameof(repositorio));
         }
 
-        public List<Catalogo> ObtenerTodos()
+        public async Task<List<Catalogo>> ObtenerTodos()
         {
             try
             {
-                return _repositorio.GetAll();
+                return await _repositorio.GetAll();
             }
             catch (Exception ex)
             {
@@ -25,15 +25,16 @@ public class CatalogoService: ICatalogoService
             }
         }
 
-        public Catalogo? ObtenerPorId(int id)
+        public async Task<Catalogo?> ObtenerPorId(int id)
         {
-            return _repositorio.GetById(id);
+            return await _repositorio.GetById(id);
         }
 
-        public Catalogo Crear(CrearCatalogoDto dto)
+        public async Task<Catalogo> Crear(CrearCatalogoDto dto)
         {
-           
-            if (ExisteTitulo(dto.Titulo))
+             var existeTitulo = await ExisteTitulo(dto.Titulo);
+          
+            if (existeTitulo)
             {
                 throw new CatalogoException($"Ya existe un catálogo con el título '{dto.Titulo}'");
             }
@@ -41,7 +42,7 @@ public class CatalogoService: ICatalogoService
             try
             {
                 var catalogo = new Catalogo(dto.Titulo, dto.Descripcion);
-                _repositorio.AddCatalogo(catalogo);
+                await _repositorio.AddCatalogo(catalogo);
                 return catalogo;
             }
             catch (CatalogoException)
@@ -54,16 +55,17 @@ public class CatalogoService: ICatalogoService
             }
         }
 
-        public void Actualizar(int id, ActualizarCatalogoDto dto)
+        public async Task Actualizar(int id, ActualizarCatalogoDto dto)
         {
-            var catalogo = _repositorio.GetById(id);
+            var catalogo =  await _repositorio.GetById(id);
             if (catalogo == null)
             {
                 throw new CatalogoException($"No se encontró el catálogo con ID {id}");
             }
 
+            var existeTitulo = await ExisteTitulo(dto.Titulo, id);
             
-            if (ExisteTitulo(dto.Titulo, id))
+            if (existeTitulo)
             {
                 throw new CatalogoException($"Ya existe otro catálogo con el título '{dto.Titulo}'");
             }
@@ -71,7 +73,7 @@ public class CatalogoService: ICatalogoService
             try
             {
                 catalogo.Actualizar(dto.Titulo, dto.Descripcion);
-                _repositorio.Update(catalogo);
+                await _repositorio.Update(catalogo);
             }
             catch (CatalogoException)
             {
@@ -83,9 +85,9 @@ public class CatalogoService: ICatalogoService
             }
         }
 
-        public void Eliminar(int id)
+        public async Task Eliminar(int id)
         {
-            var catalogo = _repositorio.GetById(id);
+            var catalogo = await _repositorio.GetById(id);
             if (catalogo == null)
             {
                 throw new CatalogoException($"No se encontró el catálogo con ID {id}");
@@ -95,7 +97,7 @@ public class CatalogoService: ICatalogoService
             
             try
             {
-                _repositorio.Remove(catalogo);
+               await  _repositorio.Remove(catalogo);
             }
             catch (CatalogoException)
             {
@@ -107,32 +109,34 @@ public class CatalogoService: ICatalogoService
             }
         }
 
-        public bool ExisteTitulo(string titulo, int? excludeId = null)
+        public async Task<bool> ExisteTitulo(string titulo, int? excludeId = null)
         {
             if (string.IsNullOrWhiteSpace(titulo))
                 return false;
                 
             var tituloNormalizado = titulo.Trim().ToLower();
-            return _repositorio.GetAll()
+            var todos= await _repositorio.GetAll();
+            return todos
                 .Any(c => c.Titulo.ToLower() == tituloNormalizado && 
                           (!excludeId.HasValue || c.Id != excludeId.Value));
         }
 
-        public List<Catalogo> Buscar(string filtro)
+        public async Task<List<Catalogo>> Buscar(string filtro)
         {
             if (string.IsNullOrWhiteSpace(filtro))
-                return ObtenerTodos();
+                return await ObtenerTodos();
 
             var filtroLower = filtro.ToLower().Trim();
-            return _repositorio.GetAll()
+            var todos= await ObtenerTodos();
+            return  todos 
                 .Where(c => c.Titulo.ToLower().Contains(filtroLower) ||
                            (c.Descripcion != null && c.Descripcion.ToLower().Contains(filtroLower)))
                 .ToList();
         }
 
-        public Catalogo? ObtenerPorTitulo(string titulo)
+        public async Task<Catalogo?> ObtenerPorTitulo(string titulo)
         {
-            return _repositorio.ObtenerPorTitulo(titulo);
+            return await _repositorio.ObtenerPorTitulo(titulo);
         }
  
 }

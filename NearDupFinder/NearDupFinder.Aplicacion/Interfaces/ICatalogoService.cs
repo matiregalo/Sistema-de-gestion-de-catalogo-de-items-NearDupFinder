@@ -5,12 +5,12 @@ namespace NearDupFinder.Aplicacion;
 
 public interface ICatalogoService
 {
-    List<Catalogo> ObtenerTodos();
-    Catalogo? ObtenerPorId(int id);
-    Catalogo Crear(CrearCatalogoDto dto);
-    void Actualizar(int id, ActualizarCatalogoDto dto);
-    void Eliminar(int id);
-    bool ExisteTitulo(string titulo, int? excludeId = null);
-    List<Catalogo> Buscar(string filtro);
-    Catalogo? ObtenerPorTitulo(string titulo);
+    Task<List<Catalogo>> ObtenerTodos();
+    Task<Catalogo?> ObtenerPorId(int id);
+    Task<Catalogo> Crear(CrearCatalogoDto dto);
+    Task Actualizar(int id, ActualizarCatalogoDto dto);
+    Task Eliminar(int id);
+    Task<bool> ExisteTitulo(string titulo, int? excludeId = null);
+    Task<List<Catalogo>> Buscar(string filtro);
+    Task<Catalogo?> ObtenerPorTitulo(string titulo);
 }

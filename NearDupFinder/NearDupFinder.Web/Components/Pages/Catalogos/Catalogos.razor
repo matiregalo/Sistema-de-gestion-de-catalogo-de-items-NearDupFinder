@@ -11,7 +11,9 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Aplicacion
 @using NearDupFinder.Dominio
+@using NearDupFinder.Dominio.Interfaces
 @inject ICatalogoService CatalogoService
+@inject IItemService ItemService
 @inject IJSRuntime JS
 
 <PageTitle>Gestión de Catálogos</PageTitle>
@@ -239,12 +241,12 @@
         await Task.Run(() => CargarCatalogos());
     }
 
-    private void CargarCatalogos()
+    private async  Task CargarCatalogos()
     {
         try
         {
             cargando = true;
-            catalogos = CatalogoService.ObtenerTodos();
+            catalogos = await CatalogoService.ObtenerTodos();
             catalogosFiltrados = catalogos;
         }
         catch (Exception ex)
@@ -291,7 +293,7 @@
                     catalogoForm.Titulo, 
                     catalogoForm.Descripcion
                 );
-                var nuevoCatalogo = CatalogoService.Crear(dto);
+                var nuevoCatalogo = await CatalogoService.Crear(dto);
                 mensajeExito = $"Catálogo '{nuevoCatalogo.Titulo}' creado exitosamente";
             }
             else
@@ -301,11 +303,11 @@
                     catalogoForm.Titulo, 
                     catalogoForm.Descripcion
                 );
-                CatalogoService.Actualizar(catalogoEditandoId.Value, dto);
+                await CatalogoService.Actualizar(catalogoEditandoId.Value, dto);
                 mensajeExito = $"Catálogo actualizado exitosamente";
             }
 
-            CargarCatalogos();
+            await CargarCatalogos();
             CancelarEdicion();
         }
         catch (CatalogoException ex)
@@ -332,9 +334,14 @@
         {
             try
             {
-                CatalogoService.Eliminar(catalogo.Id);
+                if (await ItemService.ExisteItemConCatalogo(catalogo.Id))
+                {
+                    throw new InvalidOperationException("No se puede eliminar el catálogo porque está siendo utilizado por uno o más ítems.");
+                }
+                
+                await CatalogoService.Eliminar(catalogo.Id);
                 mensajeExito = $"Catálogo '{catalogo.Titulo}' eliminado correctamente";
-                CargarCatalogos();
+                await CargarCatalogos();
             }
             catch (CatalogoException ex)
             {
@@ -347,7 +354,7 @@
         }
     }
 
-    private void BuscarCatalogos()
+    private async  Task BuscarCatalogos()
     {
         if (string.IsNullOrWhiteSpace(filtro))
         {
@@ -355,7 +362,7 @@
         }
         else
         {
-            catalogosFiltrados = CatalogoService.Buscar(filtro);
+            catalogosFiltrados = await CatalogoService.Buscar(filtro);
         }
     }
 
