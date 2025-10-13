@@ -126,6 +126,8 @@
     {
         try
         {
+            currentItem.Catalogo = catalogosDisponibles.FirstOrDefault(c => c.Id == selectedCatalogoId);
+
             await ItemService.Agregar(currentItem);
             NavigationManager.NavigateTo("/Item");
         }

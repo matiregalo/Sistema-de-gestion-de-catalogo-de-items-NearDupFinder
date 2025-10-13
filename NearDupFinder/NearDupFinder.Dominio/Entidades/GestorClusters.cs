@@ -86,8 +86,11 @@ public class GestorClusters
             int? clusterIdA = _repositorio.ObtenerClusterIdPorItem(itemA.Id);
             int? clusterIdB = _repositorio.ObtenerClusterIdPorItem(itemB.Id);
             
-            if (!clusterIdA.HasValue || !clusterIdB.HasValue) return;
-            if (clusterIdA == clusterIdB) return;
+            if (!clusterIdA.HasValue || !clusterIdB.HasValue) 
+                return;
+            
+            if (clusterIdA == clusterIdB) 
+                return;
             
             var clusterA = _repositorio.ObtenerClusterPorId(clusterIdA.Value);
             var clusterB = _repositorio.ObtenerClusterPorId(clusterIdB.Value);

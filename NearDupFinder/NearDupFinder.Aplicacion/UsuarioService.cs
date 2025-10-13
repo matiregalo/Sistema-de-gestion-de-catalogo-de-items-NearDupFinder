@@ -10,6 +10,7 @@ namespace NearDupFinder.Aplicacion;
 
      public class UsuarioService : IUsuarioService
    {
+        
        private readonly IUsuarioRepositorio _repositorio;
        private readonly IAuditoriaService _auditoriaService; 
        public UsuarioService(IUsuarioRepositorio repositorio, IAuditoriaService auditoriaService)
@@ -67,6 +68,23 @@ namespace NearDupFinder.Aplicacion;
        {
            await ValidarUsuarioParaActualizacion(usuario);
            var usuarioOriginal = await _repositorio.ObtenerPorId(usuario.Id);
+           
+           if (usuarioOriginal == null)
+           {
+               throw new InvalidOperationException("Usuario no encontrado.");
+           }
+           
+           
+           if (usuarioOriginal.Email.Equals(RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, StringComparison.OrdinalIgnoreCase))
+           {
+               if (usuarioOriginal.Nombre != usuario.Nombre ||
+                   usuarioOriginal.Apellido != usuario.Apellido ||
+                   !usuarioOriginal.Email.Equals(usuario.Email, StringComparison.OrdinalIgnoreCase))
+               {
+                   throw new UsuarioException("No se puede modificar el nombre, apellido o email del usuario administrador principal.");
+               }
+           }
+           
            var usuarioEditado = await _repositorio.Actualizar(usuario);
            
            var detallesLog = new System.Text.StringBuilder();
@@ -123,7 +141,7 @@ namespace NearDupFinder.Aplicacion;
            if (usuario == null)
                return false;
             
-           if (usuario.Email.Equals("admin@gmail.com", StringComparison.OrdinalIgnoreCase))
+           if (usuario.Email.Equals(RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, StringComparison.OrdinalIgnoreCase))
            {
                   throw new Exception("No se puede eliminar al usuario administrador principal del sistema.");
            }

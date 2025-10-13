@@ -13,6 +13,15 @@ public class Normalizador
         
         var textoProcesado =  QuitarTildes(texto.ToLower());
         textoProcesado = LimpiarCaracteresYEspacios(textoProcesado);
+        textoProcesado = InsertarEspacioEntreLetrasYNumeros(textoProcesado);
+        
+        return textoProcesado;
+    }
+
+    private static string InsertarEspacioEntreLetrasYNumeros(string texto)
+    {
+        string textoProcesado = Regex.Replace(texto, @"([a-z])([0-9])", "$1 $2");
+        textoProcesado = Regex.Replace(textoProcesado, @"([0-9])([a-z])", "$1 $2");
         return textoProcesado;
     }
     

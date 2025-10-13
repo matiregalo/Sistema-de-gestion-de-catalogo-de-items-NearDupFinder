@@ -334,6 +334,15 @@
 {
     try
     {
+        
+        var confirmado = await JS.InvokeAsync<bool>("confirm",
+            $"¿Está seguro de guardar los datos del usuario {usuarioEditando.Nombre} {usuarioEditando.Apellido}?");
+
+        if (!confirmado)
+        {
+            return;
+        }
+
         guardando = true;
         LimpiarMensajes();
 
@@ -464,9 +473,12 @@
         var confirmado = await JS.InvokeAsync<bool>("confirm",
             $"¿Está seguro de eliminar al usuario {usuario.Nombre} {usuario.Apellido}?");
 
-        if (confirmado)
+        if (!confirmado)
         {
-            try
+            return;
+        }
+
+        try
             {
                 var eliminado = await UsuarioService.Eliminar(usuario.Id);
                 if (eliminado)
@@ -483,7 +495,7 @@
             {
                 mensajeError = $"Error al eliminar usuario: {ex.Message}";
             }
-        }
+        
     }
 
     private void LimpiarMensajes()
