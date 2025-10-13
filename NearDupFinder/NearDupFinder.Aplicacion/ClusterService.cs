@@ -30,32 +30,23 @@ public class ClusterService : IClusterService
             
             _gestorClusters.ConfirmarDuplicado(itemA, itemB);
             
-            // Registrar auditoría 
-           // _auditoriaService.RegistrarAccion(
-             //   "ConfirmarDuplicado",
-               // $"Items {itemAId} y {itemBId} confirmados como duplicados",
-                //DateTime.Now
-            //);
+           
         }
         
         public async Task  ExcluirItemDeCluster(int itemId)
         {
-            var item = await _itemRepositorio.ObtenerPorId(itemId); // <-- CAMBIO
+            var item = await _itemRepositorio.ObtenerPorId(itemId); 
             if (item == null)
                 throw new ItemNotFoundException($"Item {itemId} no existe");
             
             _gestorClusters.ExcluirItem(item);
             
-           // _auditoriaService.RegistrarAccion(
-             //   "ExcluirDeCluster",
-               // $"Item {itemId} excluido de su cluster",
-                //DateTime.Now
-            //);
+           
         }
         
         public async Task<Cluster?> ObtenerClusterPorItem(int itemId)
         {
-            var item = await _itemRepositorio.ObtenerPorId(itemId); // <-- CAMBIO
+            var item = await _itemRepositorio.ObtenerPorId(itemId); 
             if (item == null) return null;
             
             return _gestorClusters.ObtenerCluster(item);
