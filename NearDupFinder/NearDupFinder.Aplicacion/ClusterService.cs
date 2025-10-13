@@ -9,15 +9,19 @@ public class ClusterService : IClusterService
      private readonly GestorClusters _gestorClusters;
         private readonly IItemRepositorio _itemRepositorio;
         private readonly IAuditoriaService _auditoriaService;
+        private readonly ICatalogoService _catalogoService; 
+        
         
         public ClusterService(
             GestorClusters gestorClusters,
             IItemRepositorio itemRepositorio,
-            IAuditoriaService auditoriaService)
+            IAuditoriaService auditoriaService,
+                ICatalogoService catalogoService)
         {
             _gestorClusters = gestorClusters;
             _itemRepositorio = itemRepositorio;
             _auditoriaService = auditoriaService;
+            _catalogoService = catalogoService; 
         }
         
         public async Task ConfirmarDuplicados(int itemAId, int itemBId)
@@ -70,6 +74,11 @@ public class ClusterService : IClusterService
         {
             return _gestorClusters.ObtenerTodosClusters();
         }
+        public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
+        {
+            return await _catalogoService.ObtenerTituloCatalogoPorId(catalogoId);
+        }
+        
     }
 
     
