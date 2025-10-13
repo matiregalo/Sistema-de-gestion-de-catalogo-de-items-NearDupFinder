@@ -7,6 +7,7 @@
  
 @inject IDeteccionService  DeteccionService
 @inject IItemService ItemService
+@inject IClusterService ClusterService
 @inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Detección de Duplicados</PageTitle>
@@ -376,7 +377,9 @@
 
     private async Task ConfirmarDuplicado(int deteccionId)
     {
+        var deteccion = await DeteccionService.ObtenerDeteccionPorId(deteccionId);
         await DeteccionService.ConfirmarDeteccion(deteccionId);
+        await ClusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId);
         await CargarDetecciones();
     }
 

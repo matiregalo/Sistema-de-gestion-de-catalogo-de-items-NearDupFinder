@@ -31,6 +31,7 @@ builder.Services.AddScoped<IDeteccionService, DeteccionService>();
 builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
+builder.Services.AddSingleton<IClusterRepositorio, ClusterRepositorioMemoria>();
 builder.Services.AddScoped<GestorClusters>(); 
 builder.Services.AddScoped<IServicioEstadosDuplicacion, ServicioEstadosDuplicacion>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
