@@ -22,18 +22,23 @@
         <AuthorizeView  Roles="@RolesConstantes.REVISOR_CATALOGO" Context="authContext">
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Item">
-                        <span class="oi oi-box" aria-hidden="true" style="margin-right:10px;"></span> Items
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Catalogos">
                         <span class="bi bi-list-nested-nav-menu" aria-hidden="true" style="margin-right:10px;"></span> Catalogos
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Item">
+                        <span class="oi oi-box" aria-hidden="true" style="margin-right:10px;"></span> Items
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
                     <NavLink class="nav-link" href="Deteccion">
                         <span class="oi oi-magnifying-glass" aria-hidden="true" style="margin-right:10px;"></span> Detección
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Cluster">
+                        <span class="oi oi-spreadsheet" aria-hidden="true" style="margin-right:10px;"></span> Cluster
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">

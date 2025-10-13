@@ -1,0 +1,175 @@
+﻿@page "/Cluster"
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Dominio.Entidades
+@using NearDupFinder.Dominio
+@using NearDupFinder.Dominio.Interfaces
+@inject IClusterService ClusterService
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Gestión de Clusters</PageTitle>
+
+<AuthorizeView Roles="@RolesConstantes.REVISOR_CATALOGO" Context="authContext">
+    <Authorized>
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col">
+                    <h2>
+                        <span class="oi oi-spreadsheet"></span>
+                        Gestión de Clusters
+                    </h2>
+                </div>
+            </div>
+
+            @if (!clusters.Any())
+            {
+                <div class="text-center py-5">
+                        <span class="oi oi-info me-2"></span>
+                        No hay clusters para mostrar
+                    </div>
+
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var cluster in clusters)
+                    {
+                        <div class="col-xl-6 col-xxl-4 mb-4">
+                            <div class="card h-100 cluster-card">
+                                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">
+                                        <span class="oi oi-star me-2 text-warning"></span>
+                                        Cluster @cluster.Id
+                                    </h6>
+                                    <span class="badge bg-primary">@cluster.Miembros.Count items</span>
+                                </div>
+                                <div class="card-body">
+                                   
+                                    <div class="canonico-section mb-3 p-3 bg-warning bg-opacity-10 rounded">
+                                        <h6 class="text-warning mb-2">
+                                            <span class="oi oi-star me-1"></span>
+                                            Ítem Canónico
+                                        </h6>
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <strong>@cluster.Canonico?.Titulo</strong>
+                                                <div class="small text-muted">
+                                                    ID: @cluster.Canonico?.Id | 
+                                                    @cluster.Canonico?.Marca @cluster.Canonico?.Modelo
+                                                </div>
+                                            </div>
+                                            <span class="badge bg-warning">Canónico</span>
+                                        </div>
+                                    </div>
+
+                                    <h6 class="mt-3 mb-2">Miembros (Aparte del ítem canónico: @(cluster.Miembros.Count-1))</h6>
+                                    <div class="members-list" style="max-height: 200px; overflow-y: auto;">
+                                        @foreach (var miembro in cluster.Miembros.Where(m => m.Id != cluster.Canonico?.Id))
+                                        {
+                                            <div class="member-item border-bottom pb-2 mb-2">
+                                                <div class="d-flex justify-content-between align-items-start">
+                                                    <div class="flex-grow-1">
+                                                        <strong class="small">@miembro.Titulo</strong>
+                                                        <div class="text-muted extra-small">
+                                                            ID: @miembro.Id | 
+                                                            @miembro.Marca @miembro.Modelo
+                                                        </div>
+                                                    </div>
+                                                    <button class="btn btn-sm btn-outline-primary ms-2" 
+                                                            @onclick="(() => FusionarMiembro(miembro.Id, cluster.Id))"
+                                                            title="Fusionar este miembro">
+                                                        <span class="oi oi-arrow-thick-right"></span>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger ms-1" 
+                                                            @onclick="(() => ExcluirDelCluster(miembro.Id))"
+                                                            title="Excluir del cluster">
+                                                        <span class="oi oi-eject"></span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="row g-2">
+                                        <div class="col-12">
+                                            <small class="text-muted">Catálogo: @ObtenerTituloCatalogo(cluster.CatalogoId)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </Authorized>
+    <NotAuthorized>
+            <p>No tiene permisos para acceder a la gestión de clusters.</p>
+    </NotAuthorized>
+    <Authorizing>
+            <p class="mt-2">Cargando clusters...</p>
+    </Authorizing>
+</AuthorizeView>
+
+@code {
+    private List<NearDupFinder.Dominio.Entidades.Cluster> clusters = new();
+    private Dictionary<int, string> titulosCatalogosCache = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarClusters();
+        await CargarTitulosCatalogos();
+    }
+
+    private async Task CargarClusters()
+    {
+        clusters = await ClusterService.ObtenerTodosClusters();
+    }
+
+    private async Task CargarTitulosCatalogos()
+    {
+        titulosCatalogosCache.Clear();
+        
+        var catalogoIds = clusters.Select(c => c.CatalogoId).Distinct();
+        
+        foreach (var catalogoId in catalogoIds)
+        {
+                var titulo = await ClusterService.ObtenerTituloCatalogoPorId(catalogoId);
+                titulosCatalogosCache[catalogoId] = titulo ?? "Sin título";
+          
+        }
+        
+        StateHasChanged();
+    }
+
+    private string ObtenerTituloCatalogo(int catalogoId)
+    {
+        return titulosCatalogosCache.ContainsKey(catalogoId) 
+            ? titulosCatalogosCache[catalogoId] 
+            : "Cargando...";
+    }
+
+    private async Task ExcluirDelCluster(int itemId)
+    {
+        
+            await ClusterService.ExcluirItemDeCluster(itemId);
+            await CargarClusters();
+            await CargarTitulosCatalogos();
+            StateHasChanged();
+      
+    }
+
+    private async Task FusionarMiembro(int miembroId, int clusterId)
+    {
+            var cluster = clusters.FirstOrDefault(c => c.Id == clusterId);
+            if (cluster?.Canonico != null)
+            {
+                await ClusterService.FusionarMiembros(miembroId, cluster.Canonico.Id);
+            
+                await CargarClusters();
+                await CargarTitulosCatalogos();
+                StateHasChanged();
+            }
+    }
+}

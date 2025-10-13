@@ -1,4 +1,5 @@
-﻿using NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
  
@@ -9,15 +10,19 @@ public class ClusterService : IClusterService
      private readonly GestorClusters _gestorClusters;
         private readonly IItemRepositorio _itemRepositorio;
         private readonly IAuditoriaService _auditoriaService;
+        private readonly ICatalogoService _catalogoService; 
+        
         
         public ClusterService(
             GestorClusters gestorClusters,
             IItemRepositorio itemRepositorio,
-            IAuditoriaService auditoriaService)
+            IAuditoriaService auditoriaService,
+                ICatalogoService catalogoService)
         {
             _gestorClusters = gestorClusters;
             _itemRepositorio = itemRepositorio;
             _auditoriaService = auditoriaService;
+            _catalogoService = catalogoService; 
         }
         
         public async Task ConfirmarDuplicados(int itemAId, int itemBId)
@@ -70,6 +75,35 @@ public class ClusterService : IClusterService
         {
             return _gestorClusters.ObtenerTodosClusters();
         }
-    }
+        public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
+        {
+            return await _catalogoService.ObtenerTituloCatalogoPorId(catalogoId);
+        }
+        
+        public async Task FusionarMiembros(int miembroId, int canonicoId)
+            {
+                var miembro = await _itemRepositorio.ObtenerPorId(miembroId);
+                var canonico = await _itemRepositorio.ObtenerPorId(canonicoId);
+        
+                if (miembro == null || canonico == null)
+                    throw new ItemNotFoundException("Uno o ambos items no existen");
+            
+                if (miembro.Id == canonico.Id)
+                    throw new InvalidOperationException("No se puede fusionar un item consigo mismo");
+            
+                FusionadorItems.Fusionar(canonico, new List<Item> { miembro });
+        
+                var clusterMiembro = _gestorClusters.ObtenerCluster(miembro);
+                if (clusterMiembro != null)
+                {
+                    _gestorClusters.ExcluirItem(miembro);
+                }
+        
+                await _itemRepositorio.Eliminar(miembroId);
+                
+            }
+        
+        }
+    
 
     

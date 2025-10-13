@@ -9,5 +9,7 @@ public interface IClusterService
     Task<Cluster?> ObtenerClusterPorItem(int itemId);
     Task<List<Cluster>> ObtenerClustersPorCatalogo(int catalogoId);
     Task<List<Cluster>> ObtenerTodosClusters();
+    Task<string?> ObtenerTituloCatalogoPorId(int catalogoId);
+    Task FusionarMiembros(int miembroId, int canonicoId);
 
 }

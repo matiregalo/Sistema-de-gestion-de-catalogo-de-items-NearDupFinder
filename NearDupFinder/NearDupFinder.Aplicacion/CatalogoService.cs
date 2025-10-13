@@ -138,5 +138,10 @@ public class CatalogoService: ICatalogoService
         {
             return await _repositorio.ObtenerPorTitulo(titulo);
         }
+        public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
+        {
+            var catalogo = await _repositorio.GetById(catalogoId);
+            return catalogo?.Titulo;
+        }
  
 }
