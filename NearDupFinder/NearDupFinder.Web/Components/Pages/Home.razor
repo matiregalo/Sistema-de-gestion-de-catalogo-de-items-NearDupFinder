@@ -1,9 +1,89 @@
-﻿@page "/home"
+﻿@page "/"
+@page "/home"
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
 
-<PageTitle>Home</PageTitle>
+ 
+<PageTitle>NearDupFinder</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="container py-5">
 
-Welcome to your new app.
+ 
+    <div class="text-center mb-5">
+        <h1 class="display-3 fw-bold">NearDupFinder</h1>
+        <p class="lead text-muted">
+            Detección y gestión de duplicados en catálogos de productos 
+        </p>
+        <hr class="w-25 mx-auto my-4" />
+    </div>
+
+ 
+    <div class="row g-4">
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-1 mb-3">📦</div>
+                        <h5 class="card-title fw-bold">Catálogos</h5>
+                        <p class="card-text text-muted">
+                            Gestioná tus catálogos de productos.
+                        </p>
+                    </div>
+                    <a href="/catalogos" class="btn btn-primary mt-3">Ir</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-1 mb-3">🧾</div>
+                        <h5 class="card-title fw-bold">Ítems</h5>
+                        <p class="card-text text-muted">
+                            Cargá, editá y eliminá ítems fácilmente.
+                        </p>
+                    </div>
+                    <a href="/item" class="btn btn-success mt-3">Ir</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-1 mb-3">🔍</div>
+                        <h5 class="card-title fw-bold">Detecciones</h5>
+                        <p class="card-text text-muted">
+                            Revisá posibles duplicados y tomá decisiones.
+                        </p>
+                    </div>
+                    <a href="/deteccion" class="btn btn-warning mt-3 text-white">Ir</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm text-center">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fs-1 mb-3">🧩</div>
+                        <h5 class="card-title fw-bold">Clústeres</h5>
+                        <p class="card-text text-muted">
+                            Gestioná grupos de duplicados y fusiones.
+                        </p>
+                    </div>
+                    <a href="/clusters" class="btn btn-secondary mt-3">Ir</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+  
+    <footer class="text-center mt-5 text-muted small">
+        © @DateTime.Now.Year NearDupFinder — Obligatorio I de Diseño de Aplicaciones I - ORT
+    </footer>
+</div>
