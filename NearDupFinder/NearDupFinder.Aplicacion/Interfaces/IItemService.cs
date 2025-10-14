@@ -1,7 +1,7 @@
-using NearDupFinder.Aplicacion;
-using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio;
 
-namespace NearDupFinder.Dominio.Interfaces;
+
+namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface IItemService
 {
