@@ -1,4 +1,5 @@
-﻿using NearDupFinder.Dominio;
+﻿using System.Text.Json;
+using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
@@ -35,12 +36,12 @@ public class ClusterService : IClusterService
             
             _gestorClusters.ConfirmarDuplicado(itemA, itemB);
             
-            // Registrar auditoría 
-           // _auditoriaService.RegistrarAccion(
-             //   "ConfirmarDuplicado",
-               // $"Items {itemAId} y {itemBId} confirmados como duplicados",
-                //DateTime.Now
-            //);
+           
+            await  _auditoriaService.LogAccion(
+                "Confirmar Duplicado",
+                $"Items {itemAId} y {itemBId} confirmados como duplicados"
+                
+           );
         }
         
         public async Task  ExcluirItemDeCluster(int itemId)
@@ -51,11 +52,10 @@ public class ClusterService : IClusterService
             
             _gestorClusters.ExcluirItem(item);
             
-           // _auditoriaService.RegistrarAccion(
-             //   "ExcluirDeCluster",
-               // $"Item {itemId} excluido de su cluster",
-                //DateTime.Now
-            //);
+              await _auditoriaService.LogAccion(
+                "Excluir De Cluster",
+                 $"Item {itemId} excluido de su cluster" 
+            );
         }
         
         public async Task<Cluster?> ObtenerClusterPorItem(int itemId)
@@ -100,6 +100,19 @@ public class ClusterService : IClusterService
                 }
         
                 await _itemRepositorio.Eliminar(miembroId);
+                
+                var detallesLog = new { 
+                    Mensaje = $"Se fusionó el item '{miembro.Titulo}' en '{canonico.Titulo}'.",
+                    MiembroFusionadoId = miembroId, 
+                    CanonicoDestinoId = canonicoId,
+                    NombreMiembro = miembro.Titulo,
+                    NombreCanonico = canonico.Titulo
+                };
+
+                string detallesJson = JsonSerializer.Serialize(detallesLog);
+
+              
+                await _auditoriaService.LogAccion("FusionarMiembros", detallesJson); 
                 
             }
         

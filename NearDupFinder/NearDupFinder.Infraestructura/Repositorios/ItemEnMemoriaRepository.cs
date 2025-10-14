@@ -23,10 +23,14 @@ public class ItemEnMemoriaRepository : IItemRepositorio
     {
         item.Validar();
             
-        // Asignar ID
-        item.Id = items.Any() 
-            ? items.Max(x => x.Id) + 1 
-            : 1;
+        // Esto lo cambie porque en la importacion a pesar de traer un ID 
+        // le asignaba uno, de esa manera nunca se daban repetidos
+        if (item.Id == 0)
+        {
+            item.Id = items.Any()
+                ? items.Max(x => x.Id) + 1
+                : 1;
+        }
             
         items.Add(item);
         return Task.CompletedTask;
