@@ -5,7 +5,7 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
  
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Services;
 
 public class ClusterService : IClusterService
 {

@@ -2,6 +2,7 @@ using Moq;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;

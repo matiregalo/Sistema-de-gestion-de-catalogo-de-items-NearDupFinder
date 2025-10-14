@@ -1,14 +1,12 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
+
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Dominio.Utiles;
 
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Services;
 
      public class ItemService :IItemService
    {

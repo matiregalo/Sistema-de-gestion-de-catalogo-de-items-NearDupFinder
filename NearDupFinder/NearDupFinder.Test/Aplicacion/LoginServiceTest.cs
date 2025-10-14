@@ -3,6 +3,7 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 using Moq;
 using Microsoft.AspNetCore.Http;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Utiles;
 
 [TestClass]

@@ -1,4 +1,4 @@
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Services;
 
 public class ResultadoImportacion
 {
