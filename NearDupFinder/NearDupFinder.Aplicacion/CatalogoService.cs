@@ -1,4 +1,5 @@
 ﻿using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;

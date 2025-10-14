@@ -1,7 +1,7 @@
 ﻿using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio;
 
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface ICatalogoService
 {

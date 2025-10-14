@@ -3,6 +3,7 @@
  
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Aplicacion.Interfaces;
 //using NearDupFinder.Aplicacion.Interfaces;
 //using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio.Exceptions;
