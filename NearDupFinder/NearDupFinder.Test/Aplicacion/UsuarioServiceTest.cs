@@ -496,4 +496,174 @@ public async Task Actualizar_CuandoUsuarioNoExiste_DebeLanzarInvalidOperationExc
 
     #endregion
     
+    
+    
+    //nuevos
+    
+    [TestMethod]
+    public async Task Actualizar_IntentoDeCambiarNombreAdminPrincipal_DebeLanzarUsuarioException()
+    {
+        // Arrange
+        var adminOriginal = new Usuario { Id = 1, Nombre = "Admin", Email = RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, Roles = new List<string> { RolesConstantes.ADMINISTRADOR}};
+        var adminEditado = new Usuario { Id = 1, Nombre = "Nuevo Nombre", Email = RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, Roles = new List<string> { RolesConstantes.ADMINISTRADOR } };
+
+        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(adminOriginal);
+
+        // Act & Assert
+        var ex = await Assert.ThrowsExceptionAsync<UsuarioException>(() => _usuarioService.Actualizar(adminEditado));
+        Assert.AreEqual("No se puede modificar el nombre, apellido o email del usuario administrador principal.", ex.Message);
+    }
+
+    
+    #region Actualizar(Usuario usuario)
+    
+    [TestMethod]
+    public async Task Actualizar_ConCambioDeApellidoYFecha_DebeRegistrarEnAuditoria()
+    {
+        // Arrange
+        var usuarioOriginal = new Usuario { Id = 1,Nombre = "Juan",Apellido = "Perez", FechaNacimiento = new DateTime(1990, 1, 1), Email = "test@test.com", Roles = new List<string>() {RolesConstantes.REVISOR_CATALOGO }};
+        var usuarioEditado = new Usuario { Id = 1, Nombre = "Juan" ,Apellido = "Gonzalez", FechaNacimiento = new DateTime(1995, 5, 5), Email = "test@test.com", Roles = new List<string>() { RolesConstantes.REVISOR_CATALOGO } };
+
+        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(usuarioOriginal);
+        _mockRepositorio.Setup(r => r.Actualizar(usuarioEditado)).ReturnsAsync(usuarioEditado);
+        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
+
+        // Act
+        await _usuarioService.Actualizar(usuarioEditado);
+
+        // Assert
+        _mockAuditoria.Verify(a => a.LogAccion(
+                It.IsAny<string>(),
+                It.Is<string>(s => s.Contains("Apellido cambiado") && s.Contains("FechaNacimiento cambiada"))),
+            Times.Once);
+    }
+    
+    #endregion Actualizar(Usuario usuario)
+    
+    #region ValidarUsuarioParaActualizacion(Usuario usuario)
+    
+    [TestMethod]
+    public async Task Actualizar_ConEmailExistenteEnOtroUsuario_DebeLanzarInvalidOperationException()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.ObtenerPorId(_usuarioDePrueba.Id)).ReturnsAsync(_usuarioDePrueba);
+        
+        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(_usuarioDePrueba.Email, _usuarioDePrueba.Id)).ReturnsAsync(true);
+
+        // Act & Assert
+        var ex = await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _usuarioService.Actualizar(_usuarioDePrueba));
+        Assert.AreEqual("Ya existe otro usuario con ese email.", ex.Message);
+    }
+
+    [TestMethod]
+    public async Task Actualizar_ConPasswordInvalido_DebeLanzarExcepcion()
+    {
+        // Arrange
+        var usuarioConPassInvalido = _usuarioDePrueba;
+        usuarioConPassInvalido.Password = "123"; 
+
+        _mockRepositorio.Setup(r => r.ObtenerPorId(usuarioConPassInvalido.Id)).ReturnsAsync(usuarioConPassInvalido);
+        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
+
+        // Act & Assert
+        await Assert.ThrowsExceptionAsync<LoginException>(() => _usuarioService.Actualizar(usuarioConPassInvalido));
+    }
+    
+    #endregion  ValidarUsuarioParaActualizacion(Usuario usuario)
+    
+    #region  ValidarUsuarioParaCreacion(Usuario usuario)
+    
+    [TestMethod]
+    public async Task Agregar_ConPasswordHashVacio_DebeLanzarLoginException()
+    {
+        // Arrange
+        _usuarioDePrueba.PasswordHash = string.Empty;
+
+        // Act & Assert
+        var ex = await Assert.ThrowsExceptionAsync<LoginException>(() => _usuarioService.Agregar(_usuarioDePrueba));
+        Assert.AreEqual("La contraseña es obligatoria.", ex.Message);
+    }
+
+    [TestMethod]
+    public async Task Agregar_ConPasswordInvalido_DebeLanzarExcepcion()
+    {
+        // Arrange
+        _usuarioDePrueba.Password = "corta"; 
+
+        // Act & Assert
+        await Assert.ThrowsExceptionAsync<LoginException>(() => _usuarioService.Agregar(_usuarioDePrueba));
+    }
+    #endregion  ValidarUsuarioParaCreacion(Usuario usuario)
+    
+    #region ValidarEmail y ValidarEmailEdicion
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("   ")]
+    [DataRow("email-invalido")]
+    public async Task ValidarEmail_ConEmailInvalidoOVacio_DebeRetornarFalse(string email)
+    {
+        // Act
+        var resultado = await _usuarioService.ValidarEmail(email);
+
+        // Assert
+        Assert.IsFalse(resultado);
+        _mockRepositorio.Verify(r => r.ExisteEmail(It.IsAny<string>()), Times.Never);
+    }
+
+    [DataTestMethod]
+    [DataRow(null)]
+    [DataRow("   ")]
+    [DataRow("email-invalido")]
+    public async Task ValidarEmailEdicion_ConEmailInvalidoOVacio_DebeRetornarFalse(string email)
+    {
+        // Act
+        var resultado = await _usuarioService.ValidarEmailEdicion(email, 1);
+
+        // Assert
+        Assert.IsFalse(resultado);
+        _mockRepositorio.Verify(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task ValidarEmailEdicion_ConEmailYaExistenteEnOtroUsuario_DebeRetornarFalse()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId("existente@test.com", 1)).ReturnsAsync(true);
+
+        // Act
+        var resultado = await _usuarioService.ValidarEmailEdicion("existente@test.com", 1);
+
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+    
+    #endregion ValidarEmail y ValidarEmailEdicion
+    
+    #region Eliminar(int id)
+    [DataTestMethod]
+    [DataRow(0)]
+    [DataRow(-5)]
+    public async Task Eliminar_ConIdInvalido_DebeRetornarFalse(int idInvalido)
+    {
+        // Act
+        var resultado = await _usuarioService.Eliminar(idInvalido);
+
+        // Assert
+        Assert.IsFalse(resultado);
+        _mockRepositorio.Verify(r => r.ObtenerPorId(It.IsAny<int>()), Times.Never);
+    }
+    #endregion Eliminar(int id)
+    
+    #region  ValidarDatosBasicos(Usuario usuario)
+    [TestMethod]
+    public async Task Agregar_ConEmailVacio_DebeLanzarArgumentException()
+    {
+        // Arrange
+        _usuarioDePrueba.Email = "";
+
+        // Act & Assert
+        var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(_usuarioDePrueba));
+        Assert.AreEqual("El email es obligatorio.", ex.Message);
+    }
+    #endregion  ValidarDatosBasicos(Usuario usuario)
 }
