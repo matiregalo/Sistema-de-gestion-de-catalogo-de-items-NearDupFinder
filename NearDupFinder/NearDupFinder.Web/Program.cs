@@ -14,6 +14,7 @@ using NearDupFinder.Web.Components;
 //
 
 using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Repositorios;
 

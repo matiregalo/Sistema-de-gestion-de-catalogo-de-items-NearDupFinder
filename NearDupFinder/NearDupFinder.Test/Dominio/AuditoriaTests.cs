@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 
