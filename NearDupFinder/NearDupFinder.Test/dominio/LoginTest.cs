@@ -3,6 +3,7 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Dominio.Utiles;
+using NearDupFinder.Aplicacion.Interfaces;
 
 namespace NearDupFinder.Test.Dominio;
 

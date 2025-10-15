@@ -1,4 +1,4 @@
-namespace NearDupFinder.Dominio.Interfaces;
+namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface IServicioSeguridadHash
 {
