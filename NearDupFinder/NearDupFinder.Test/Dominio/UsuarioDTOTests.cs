@@ -1,4 +1,5 @@
-using Dominio.Dto;
+ 
+using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Test.Dominio;

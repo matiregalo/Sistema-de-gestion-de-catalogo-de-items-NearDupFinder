@@ -1,7 +1,8 @@
 ﻿
 
-namespace Dominio.Dto
-{
+namespace NearDupFinder.Aplicacion.Dtos;
+
+ 
     public class UsuarioDto
     {
         public int Id { get; set; }
@@ -14,4 +15,4 @@ namespace Dominio.Dto
         public List<string> RolesSeleccionados { get; set; } = new();
         
     }
-}
+ 
