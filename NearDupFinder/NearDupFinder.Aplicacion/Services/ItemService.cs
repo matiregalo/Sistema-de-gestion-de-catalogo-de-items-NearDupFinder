@@ -1,14 +1,12 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
+
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Dominio.Utiles;
 
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Services;
 
      public class ItemService :IItemService
    {
@@ -17,6 +15,7 @@ namespace NearDupFinder.Aplicacion;
        private readonly ICatalogoService _catalogoService; 
        private readonly ICsvParserService _csvParserService;
        private readonly IDeteccionRepositorio _deteccion;
+       private const int LIMITE_ITEMS_POR__ARCHIVO = 15;
        public ItemService(IItemRepositorio repositorio, IAuditoriaService auditoriaService, ICsvParserService csvParserService, ICatalogoService catalogoService,IDeteccionRepositorio deteccion)
        {
            _repositorio = repositorio;
@@ -130,103 +129,92 @@ namespace NearDupFinder.Aplicacion;
            );
        }
 
-       public async Task<ResultadoImportacion> ImportarItemsDesdeCsv(Stream streamArchivo)
+      public async Task<ResultadoImportacion> ImportarItemsDesdeCsv(Stream streamArchivo)
+{
+    var resultado = new ResultadoImportacion();
+    
+    // 1-Parso CSV
+    var itemsDto = (await _csvParserService.ParseItems(streamArchivo)).ToList();
+
+    // 2-Limite de items
+    if (itemsDto.Count > LIMITE_ITEMS_POR__ARCHIVO)
+    {
+        resultado.Errores.Add("El archivo no puede contener más de 15 ítems.");
+        return resultado;
+    }
+
+    // 3-Valido duplicados de ID 
+    //Si hay ya no no sigo
+    var idsEnArchivo = itemsDto.Where(i => i.Id.HasValue).Select(i => i.Id.Value);
+    if (idsEnArchivo.Count() != idsEnArchivo.Distinct().Count())
+    {
+        resultado.Errores.Add("El archivo CSV contiene IDs duplicados.");
+        return resultado;
+    }
+
+    // 4-Proceso ítem individualmente
+    int proximoId = -1;
+    foreach (var dto in itemsDto)
+    {
+        try
         {
-            var resultado = new ResultadoImportacion();
-            var itemsParaAgregar = new List<Item>();
-
-            // 1-Parsear el CSV
-            var itemsDto = (await _csvParserService.ParseItems(streamArchivo)).ToList();
-
-            // 2-Validar límite de ítems
-            if (itemsDto.Count > 15)
+            if (string.IsNullOrWhiteSpace(dto.Titulo) || string.IsNullOrWhiteSpace(dto.Descripcion) || string.IsNullOrWhiteSpace(dto.Catalogo))
             {
-                resultado.Errores.Add("El archivo no puede contener más de 15 ítems.");
-                return resultado;
+                resultado.Errores.Add($"El ítem con título '{dto.Titulo ?? "N/A"}' tiene campos obligatorios vacíos.");
+                continue; 
             }
 
-            // 3-Validar duplicados de ID en el arcvhio
-            var idsEnArchivo = itemsDto.Where(i => i.Id.HasValue).Select(i => i.Id.Value);
-          
-            if (idsEnArchivo.Count() != idsEnArchivo.Distinct().Count())
+            int idFinal;
+            if (dto.Id.HasValue)
             {
-                resultado.Errores.Add("El archivo CSV contiene IDs duplicados.");
-                return resultado;
-            }
-
-            //4-Validar cada ítem 
-            int proximoId = -1; 
-            foreach (var dto in itemsDto)
-            {
-             
-                if (string.IsNullOrWhiteSpace(dto.Titulo) || string.IsNullOrWhiteSpace(dto.Descripcion) || string.IsNullOrWhiteSpace(dto.Catalogo))
+                idFinal = dto.Id.Value;
+                if (await _repositorio.ExisteId(idFinal))
                 {
-                    resultado.Errores.Add($"El ítem con título '{dto.Titulo ?? "N/A"}' tiene campos obligatorios vacíos (título, descripción, catálogo).");
+                    resultado.Errores.Add($"El ítem con ID '{idFinal}' ya existe en el sistema.");
                     continue; 
                 }
-
-                int idFinal;
-                if (dto.Id.HasValue)
-                {
-                    idFinal = dto.Id.Value;
-                    if (await _repositorio.ExisteId(idFinal))
-                    {
-                        resultado.Errores.Add($"El ítem con ID '{idFinal}' ya existe en el sistema.");
-                        continue;
-                    }
-                }
-                else
-                {
-                    if (proximoId == -1) 
-                        proximoId = await _repositorio.ObtenerSiguienteId();
-                    idFinal = proximoId++;
-                }
-
-               //5
-               var catalogo =await  _catalogoService.ObtenerPorTitulo(dto.Catalogo);
-              
-               
-               if (catalogo is null)
-               {
-                   var dtoCatalogo = new CrearCatalogoDto(
-                       dto.Catalogo, 
-                       String.Empty
-                   );
-                   catalogo = await _catalogoService.Crear(dtoCatalogo);
-               }
-               
-                var nuevoItem = new Item
-                {
-                    Id = idFinal,
-                    Titulo = dto.Titulo,
-                    Marca = dto.Marca,
-                    Modelo = dto.Modelo,
-                    Descripcion = dto.Descripcion,
-                    Categoria = dto.Categoria,
-                    Catalogo = catalogo
-                };
-           
-                nuevoItem.Validar();
-                itemsParaAgregar.Add(nuevoItem);
             }
-            
-            // 6-Si hubo errores, no agregar nada y devolver errores
-            if (resultado.Errores.Any())
+            else
             {
-                resultado.Exitoso = false;
-                return resultado;
+                if (proximoId == -1)
+                    proximoId = await _repositorio.ObtenerSiguienteId();
+                idFinal = proximoId++;
             }
-            
-            // 7. Si todo  OK agregar los ítems al repositorio
-            foreach (var item in itemsParaAgregar)
+
+            // 5-Obtengo o creo  catalogo
+            var catalogo = await _catalogoService.ObtenerPorTitulo(dto.Catalogo);
+            if (catalogo is null)
             {
-                await Agregar(item);
+                var dtoCatalogo = new CrearCatalogoDto(dto.Catalogo, String.Empty);
+                catalogo = await _catalogoService.Crear(dtoCatalogo);
             }
+
+            var nuevoItem = new Item
+            {
+                Id = idFinal,
+                Titulo = dto.Titulo,
+                Marca = dto.Marca,
+                Modelo = dto.Modelo,
+                Descripcion = dto.Descripcion,
+                Categoria = dto.Categoria,
+                Catalogo = catalogo
+            };
+
+            nuevoItem.Validar();  
             
-            resultado.Exitoso = true;
-            resultado.ItemsImportados = itemsParaAgregar.Count;
-            return resultado;
+            await Agregar(nuevoItem);
+            resultado.ItemsImportados++; 
         }
+        catch (Exception ex)
+        {
+            resultado.Errores.Add($"Error al procesar el ítem '{dto.Titulo ?? "N/A"}': {ex.Message}");
+        }
+    }
+    
+    resultado.Exitoso = resultado.ItemsImportados > 0;
+    
+    return resultado;
+}
        
        public async Task EjecutarDeteccionAutomatica(Item itemNuevo)
        {

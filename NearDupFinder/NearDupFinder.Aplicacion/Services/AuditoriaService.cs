@@ -1,11 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
 
-using Microsoft.AspNetCore.Http;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Services;
 
  
 public class AuditoriaService: IAuditoriaService

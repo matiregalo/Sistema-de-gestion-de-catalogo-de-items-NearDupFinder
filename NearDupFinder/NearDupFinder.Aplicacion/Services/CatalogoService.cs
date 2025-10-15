@@ -1,8 +1,9 @@
 ﻿using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Services;
 
 public class CatalogoService: ICatalogoService
 {
@@ -137,6 +138,11 @@ public class CatalogoService: ICatalogoService
         public async Task<Catalogo?> ObtenerPorTitulo(string titulo)
         {
             return await _repositorio.ObtenerPorTitulo(titulo);
+        }
+        public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
+        {
+            var catalogo = await _repositorio.GetById(catalogoId);
+            return catalogo?.Titulo;
         }
  
 }

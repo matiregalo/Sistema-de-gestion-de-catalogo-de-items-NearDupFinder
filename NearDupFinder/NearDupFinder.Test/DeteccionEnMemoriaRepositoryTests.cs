@@ -3,8 +3,7 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Infraestructura.Repositorios;
 
-namespace ProyectoOb;
-
+ 
 [TestClass]
 public class DeteccionEnMemoriaRepositoryTests
 {

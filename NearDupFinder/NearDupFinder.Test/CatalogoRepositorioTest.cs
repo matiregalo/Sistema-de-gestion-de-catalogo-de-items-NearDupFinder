@@ -2,8 +2,7 @@
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Infraestructura.Repositorios;
 
-namespace ProyectoOb;
-
+ 
 [TestClass]
 public class CatalogoRepositorioTest
 {

@@ -1,7 +1,7 @@
 ﻿using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio;
 
-namespace NearDupFinder.Aplicacion;
+namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface ICatalogoService
 {
@@ -13,4 +13,5 @@ public interface ICatalogoService
     Task<bool> ExisteTitulo(string titulo, int? excludeId = null);
     Task<List<Catalogo>> Buscar(string filtro);
     Task<Catalogo?> ObtenerPorTitulo(string titulo);
+    Task<string?> ObtenerTituloCatalogoPorId(int catalogoId);
 }

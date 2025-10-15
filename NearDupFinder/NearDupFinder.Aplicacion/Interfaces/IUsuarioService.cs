@@ -1,6 +1,6 @@
 using NearDupFinder.Dominio.Entidades;
  
-namespace NearDupFinder.Aplicacion
+namespace NearDupFinder.Aplicacion.Interfaces
 {
      
     public interface IUsuarioService

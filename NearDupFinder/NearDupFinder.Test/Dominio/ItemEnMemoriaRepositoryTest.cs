@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Moq;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;

@@ -1,12 +1,10 @@
-using System.Security.Claims;
+
  
 using NearDupFinder.Dominio.Entidades;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
 
 
-namespace NearDupFinder.Aplicacion;
+
+namespace NearDupFinder.Aplicacion.Services;
 
 public class LoginService
 {
