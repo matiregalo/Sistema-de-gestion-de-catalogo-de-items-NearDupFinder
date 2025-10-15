@@ -9,6 +9,9 @@
 
 <PageTitle>Auditoria</PageTitle>
  
+<AuthorizeView  Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
+<Authorized>
+
 <div class="container mt-4">
     <div class="card shadow-sm">
         <div class="card-header bg-light">
@@ -62,6 +65,16 @@
     </div>
 </div>
   
+</Authorized>
+<NotAuthorized>
+    <p>No estás autorizado</p>
+</NotAuthorized>
+<Authorizing>
+    <p>Cargando...</p>
+</Authorizing>
+</AuthorizeView>
+
+
 @code {
     private List<AuditoriaEntry> logs;
 
