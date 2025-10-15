@@ -69,12 +69,6 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         return Task.FromResult(usuario);
     }
 
-
-    public Task<bool> ValidarEmailEdicion(string email, int idUsuario)
-    {
-        throw new NotImplementedException();
-    }
-
     public Task<IEnumerable<Usuario>> ObtenerPorRol(string rol)
     {
         var usuarios = _usuarios.Where(u => u.Roles.Contains(rol)).ToList();
