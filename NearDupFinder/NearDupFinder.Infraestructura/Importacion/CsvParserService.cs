@@ -4,7 +4,7 @@ using System.IO;
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Interfaces;
 
-namespace NearDupFinder.Infraestructura
+namespace NearDupFinder.Infraestructura.Importacion
 {
     public class CsvParserService : ICsvParserService
     {

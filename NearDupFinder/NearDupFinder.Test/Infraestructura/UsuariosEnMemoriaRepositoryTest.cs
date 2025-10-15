@@ -5,7 +5,7 @@ using NearDupFinder.Infraestructura.Repositorios;
 
  
 [TestClass]
-public class UsuariosEnMemoriaRepositorioTest
+public class UsuariosEnMemoriaRepositoryTest
 {
     private IUsuarioRepositorio _repositorio;
 
@@ -13,7 +13,7 @@ public class UsuariosEnMemoriaRepositorioTest
     [TestInitialize]
     public void Setup()
     {
-        _repositorio = new UsuariosEnMemoriaRepositorio();
+        _repositorio = new UsuariosEnMemoriaRepository();
     }
 
     [TestMethod]

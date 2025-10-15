@@ -1,5 +1,5 @@
 using System.Text;
-using NearDupFinder.Infraestructura;
+using NearDupFinder.Infraestructura.Importacion;
 
 namespace ProyectoOb.Infraestructura;
 

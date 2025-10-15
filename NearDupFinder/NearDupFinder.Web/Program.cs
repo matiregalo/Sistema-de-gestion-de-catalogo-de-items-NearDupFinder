@@ -16,7 +16,7 @@ using NearDupFinder.Web.Components;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Infraestructura.Importacion;
 
 
 
@@ -37,7 +37,7 @@ builder.Services.AddScoped<GestorClusters>();
 builder.Services.AddScoped<IServicioEstadosDuplicacion, EstadoDuplicacionService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
-builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepositorio>();
+builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
