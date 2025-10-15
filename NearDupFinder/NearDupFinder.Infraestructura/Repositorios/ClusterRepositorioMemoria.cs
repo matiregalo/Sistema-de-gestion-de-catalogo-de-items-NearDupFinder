@@ -1,7 +1,7 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 
-namespace NearDupFinder.Dominio.Repositorios;
+namespace NearDupFinder.Infraestructura.Repositorios;
 
 public class ClusterRepositorioMemoria : IClusterRepositorio
 {
