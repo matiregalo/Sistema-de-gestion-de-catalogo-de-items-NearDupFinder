@@ -2,7 +2,7 @@ using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Dominio.Interfaces;
 
-public interface IUsuarioRepositorio: IRepositorio<Usuario>
+public interface IUsuarioRepositorio
 {
     Task<IEnumerable<Usuario>> ObtenerTodos(); 
     Task<Usuario?> ObtenerPorEmail(string email);
