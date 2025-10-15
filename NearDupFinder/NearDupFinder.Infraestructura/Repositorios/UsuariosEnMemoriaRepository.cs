@@ -5,12 +5,12 @@ using NearDupFinder.Dominio.Utiles;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 
-  public class UsuariosEnMemoriaRepositorio : IUsuarioRepositorio
+  public class UsuariosEnMemoriaRepository : IUsuarioRepositorio
 {
     private List<Usuario> _usuarios = new();
     private int _siguienteId;
 
-    public UsuariosEnMemoriaRepositorio()
+    public UsuariosEnMemoriaRepository()
     {
         _usuarios = new List<Usuario>();
         _siguienteId = 1;

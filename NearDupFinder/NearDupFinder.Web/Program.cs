@@ -31,12 +31,12 @@ builder.Services.AddScoped<IDeteccionService, DeteccionService>();
 builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
-builder.Services.AddSingleton<IClusterRepositorio, ClusterRepositorioMemoria>();
+builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
 builder.Services.AddScoped<GestorClusters>(); 
 builder.Services.AddScoped<IServicioEstadosDuplicacion, EstadoDuplicacionService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
-builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepositorio>();
+builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
