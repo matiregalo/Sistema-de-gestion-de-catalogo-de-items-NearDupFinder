@@ -1,5 +1,5 @@
 ﻿using Moq;
-using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
@@ -12,7 +12,7 @@ public class ServicioEstadosDuplicacionTest
     private Mock<IDeteccionRepositorio> _mockDeteccionRepo;
         private Mock<IClusterRepositorio> _mockClusterRepo; 
         private GestorClusters _gestorClusters; 
-        private ServicioEstadosDuplicacion _service;
+        private EstadoDuplicacionService _service;
 
         [TestInitialize]
         public void Setup()
@@ -23,7 +23,7 @@ public class ServicioEstadosDuplicacionTest
             
             _gestorClusters = new GestorClusters(_mockClusterRepo.Object);
             
-            _service = new ServicioEstadosDuplicacion(
+            _service = new EstadoDuplicacionService(
                 _mockDeteccionRepo.Object, 
                 _gestorClusters);
         }

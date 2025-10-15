@@ -1,5 +1,5 @@
 ﻿using Moq;
-using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;

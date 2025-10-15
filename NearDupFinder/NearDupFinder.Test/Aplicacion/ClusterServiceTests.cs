@@ -1,5 +1,6 @@
 ﻿using Moq;
-using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
@@ -13,6 +14,8 @@ public class ClusterServiceTests
     private Mock<GestorClusters> _mockGestorClusters;
     private Mock<IItemRepositorio> _mockItemRepositorio;
     private Mock<IAuditoriaService> _mockAuditoriaService;
+    private Mock<ICatalogoService> _mockCatalogoService;
+
     private ClusterService _service;
 
     [TestInitialize]
@@ -21,11 +24,13 @@ public class ClusterServiceTests
         _mockGestorClusters = new Mock<GestorClusters>();
         _mockItemRepositorio = new Mock<IItemRepositorio>();
         _mockAuditoriaService = new Mock<IAuditoriaService>();
+        _mockCatalogoService = new Mock<ICatalogoService>();
 
         _service = new ClusterService(
             _mockGestorClusters.Object,
             _mockItemRepositorio.Object,
-            _mockAuditoriaService.Object
+            _mockAuditoriaService.Object,
+            _mockCatalogoService.Object
         );
     }
 
