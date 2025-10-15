@@ -1,4 +1,6 @@
-﻿using NearDupFinder.Aplicacion;
+﻿using Moq;
+using NearDupFinder.Aplicacion;
+using NearDupFinder.Dominio;
 
 namespace ProyectoOb.Aplicacion;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -14,171 +16,562 @@ using NearDupFinder.Infraestructura.Repositorios;
 [TestClass]
 public class CatalogoServiceTests
 {
-     private ICatalogoService _service;
-        private ICatalogoRepositorio _repositorio;
+    private Mock<ICatalogoRepositorio> _mockRepositorio;
+    private CatalogoService _service;
 
-        [TestInitialize]
-        public void Setup()
+    [TestInitialize]
+    public void Setup()
+    {
+        _mockRepositorio = new Mock<ICatalogoRepositorio>();
+        _service = new CatalogoService(_mockRepositorio.Object);
+    }
+
+    #region Constructor Tests
+    
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentNullException))]
+    public void Constructor_RepositorioNulo_LanzaExcepcion()
+    {
+        // Arrange & Act & Assert
+        var service = new CatalogoService(null);
+    }
+    
+    #endregion
+
+    #region ObtenerTodos Tests
+
+    [TestMethod]
+    public async Task ObtenerTodos_CuandoExistenCatalogos_RetornaListaCompleta()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            _repositorio = new CatalogoRepositorio();
-            _service = new CatalogoService(_repositorio);
-        }
+            new Catalogo("Catálogo 1", "Descripción 1"),
+            new Catalogo("Catálogo 2", "Descripción 2")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-        [TestMethod]
-        public async Task Crear_ConDatosValidos_DeberiaCrearCatalogo()
+        // Act
+        var resultado = await _service.ObtenerTodos();
+
+        // Assert
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual(2, resultado.Count);
+        _mockRepositorio.Verify(r => r.GetAll(), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ObtenerTodos_CuandoNoExistenCatalogos_RetornaListaVacia()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
+
+        // Act
+        var resultado = await _service.ObtenerTodos();
+
+        // Assert
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual(0, resultado.Count);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task ObtenerTodos_CuandoRepositorioLanzaExcepcion_LanzaApplicationException()
+    {
+        // Arrange
+        // Este test cubre el bloque catch de ObtenerTodos
+        _mockRepositorio.Setup(r => r.GetAll())
+            .ThrowsAsync(new Exception("Error de base de datos"));
+
+        // Act & Assert
+        await _service.ObtenerTodos();
+    }
+
+    #endregion
+
+    #region ObtenerPorId Tests
+
+    [TestMethod]
+    public async Task ObtenerPorId_CuandoExiste_RetornaCatalogo()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Test", "Descripción");
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+
+        // Act
+        var resultado = await _service.ObtenerPorId(1);
+
+        // Assert
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual("Test", resultado.Titulo);
+    }
+
+    [TestMethod]
+    public async Task ObtenerPorId_CuandoNoExiste_RetornaNull()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.GetById(999)).ReturnsAsync((Catalogo?)null);
+
+        // Act
+        var resultado = await _service.ObtenerPorId(999);
+
+        // Assert
+        Assert.IsNull(resultado);
+    }
+
+    #endregion
+
+    #region Crear Tests
+
+    [TestMethod]
+    public async Task Crear_ConDatosValidos_CreaCatalogoExitosamente()
+    {
+        // Arrange
+        var dto = new CrearCatalogoDto("Nuevo Catálogo", "Descripción");
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
+        _mockRepositorio.Setup(r => r.AddCatalogo(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
+
+        // Act
+        var resultado = await _service.Crear(dto);
+
+        // Assert
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual("Nuevo Catálogo", resultado.Titulo);
+        _mockRepositorio.Verify(r => r.AddCatalogo(It.IsAny<Catalogo>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Crear_ConTituloExistente_LanzaExcepcion()
+    {
+        // Arrange
+        var dto = new CrearCatalogoDto("Existente", "Desc");
+        var catalogoExistente = new Catalogo("Existente", "Otra desc");
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogoExistente });
+
+        // Act & Assert
+        await _service.Crear(dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Crear_CuandoDominioLanzaCatalogoException_PropagaExcepcion()
+    {
+        // Arrange
+        //  título vacío o demasiado largo)
+        var dto = new CrearCatalogoDto("", "Desc");
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
+
+        // Act & Assert
+        await _service.Crear(dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task Crear_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
+    {
+        // Arrange
+        var dto = new CrearCatalogoDto("Nuevo", "Desc");
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
+        _mockRepositorio.Setup(r => r.AddCatalogo(It.IsAny<Catalogo>()))
+            .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
+
+        // Act & Assert
+        await _service.Crear(dto);
+    }
+
+    #endregion
+
+    #region Actualizar Tests
+
+    [TestMethod]
+    public async Task Actualizar_ConDatosValidos_ActualizaExitosamente()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Original", "Desc Original");
+        catalogo.Id = 1;
+        var dto = new ActualizarCatalogoDto("Actualizado", "Desc Actualizada");
+        
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+        _mockRepositorio.Setup(r => r.Update(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
+
+        // Act
+        await _service.Actualizar(1, dto);
+
+        // Assert
+        Assert.AreEqual("Actualizado", catalogo.Titulo);
+        _mockRepositorio.Verify(r => r.Update(It.IsAny<Catalogo>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Actualizar_CatalogoNoExiste_LanzaExcepcion()
+    {
+        // Arrange
+        var dto = new ActualizarCatalogoDto("Test", "Desc");
+        _mockRepositorio.Setup(r => r.GetById(999)).ReturnsAsync((Catalogo?)null);
+
+        // Act & Assert
+        await _service.Actualizar(999, dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Actualizar_TituloYaExisteEnOtroCatalogo_LanzaExcepcion()
+    {
+        // Arrange
+        var catalogo1 = new Catalogo("Catálogo 1", "Desc 1");
+        catalogo1.Id = 1;
+        var catalogo2 = new Catalogo("Catálogo 2", "Desc 2");
+        catalogo2.Id = 2;
+        
+        var dto = new ActualizarCatalogoDto("Catálogo 2", "Nueva Desc");
+        
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo1);
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo1, catalogo2 });
+
+        // Act & Assert
+        await _service.Actualizar(1, dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Actualizar_CuandoDominioLanzaCatalogoException_PropagaExcepcion()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Original", "Desc");
+        catalogo.Id = 1;
+        var dto = new ActualizarCatalogoDto("", "Desc"); // Título inválido
+        
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+
+        // Act & Assert
+        await _service.Actualizar(1, dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task Actualizar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Original", "Desc");
+        catalogo.Id = 1;
+        var dto = new ActualizarCatalogoDto("Nuevo", "Desc");
+        
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+        _mockRepositorio.Setup(r => r.Update(It.IsAny<Catalogo>()))
+            .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
+
+        // Act & Assert
+        await _service.Actualizar(1, dto);
+    }
+
+    #endregion
+
+    #region Eliminar Tests
+
+    [TestMethod]
+    public async Task Eliminar_CuandoCatalogoExiste_EliminaExitosamente()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Test", "Desc");
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        _mockRepositorio.Setup(r => r.Remove(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
+
+        // Act
+        await _service.Eliminar(1);
+
+        // Assert
+        _mockRepositorio.Verify(r => r.Remove(It.IsAny<Catalogo>()), Times.Once);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Eliminar_CuandoCatalogoNoExiste_LanzaExcepcion()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.GetById(999)).ReturnsAsync((Catalogo?)null);
+
+        // Act & Assert
+        await _service.Eliminar(999);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(CatalogoException))]
+    public async Task Eliminar_CuandoRepositorioLanzaCatalogoException_PropagaExcepcion()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Test", "Desc");
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        _mockRepositorio.Setup(r => r.Remove(It.IsAny<Catalogo>()))
+            .ThrowsAsync(new CatalogoException("Error de catálogo"));
+
+        // Act & Assert
+        await _service.Eliminar(1);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task Eliminar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Test", "Desc");
+        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        _mockRepositorio.Setup(r => r.Remove(It.IsAny<Catalogo>()))
+            .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
+
+        // Act & Assert
+        await _service.Eliminar(1);
+    }
+
+    #endregion
+
+    #region ExisteTitulo Tests
+
+    [TestMethod]
+    public async Task ExisteTitulo_CuandoTituloExiste_RetornaTrue()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Existente", "Desc");
+        catalogo.Id = 1;
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+
+        // Act
+        var resultado = await _service.ExisteTitulo("Existente");
+
+        // Assert
+        Assert.IsTrue(resultado);
+    }
+
+    [TestMethod]
+    public async Task ExisteTitulo_CuandoTituloNoExiste_RetornaFalse()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
+
+        // Act
+        var resultado = await _service.ExisteTitulo("NoExiste");
+
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+
+    [TestMethod]
+    public async Task ExisteTitulo_ConTituloVacio_RetornaFalse()
+    {
+        // Arrange & Act
+        var resultado = await _service.ExisteTitulo("");
+
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+
+    [TestMethod]
+    public async Task ExisteTitulo_ConTituloNull_RetornaFalse()
+    {
+        // Arrange & Act
+        var resultado = await _service.ExisteTitulo(null);
+
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+
+    [TestMethod]
+    public async Task ExisteTitulo_ExcluyendoIdEspecifico_RetornaFalse()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Existente", "Desc");
+        catalogo.Id = 1;
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+
+        // Act
+        var resultado = await _service.ExisteTitulo("Existente", 1);
+
+        // Assert
+        Assert.IsFalse(resultado);
+    }
+
+    [TestMethod]
+    public async Task ExisteTitulo_CaseSensitive_RetornaTrue()
+    {
+        // Arrange
+        var catalogo = new Catalogo("EXISTENTE", "Desc");
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+
+        // Act
+        var resultado = await _service.ExisteTitulo("existente");
+
+        // Assert
+        Assert.IsTrue(resultado);
+    }
+
+    #endregion
+
+    #region Buscar Tests
+
+    [TestMethod]
+    public async Task Buscar_ConFiltroVacio_RetornaTodos()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var dto = new CrearCatalogoDto("Catálogo de Prueba", "Descripción de prueba");
+            new Catalogo("Cat 1", "Desc 1"),
+            new Catalogo("Cat 2", "Desc 2")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            var resultado = await _service.Crear(dto);
+        // Act
+        var resultado = await _service.Buscar("");
 
-            // Assert
-            Assert.IsNotNull(resultado);
-            Assert.AreEqual("Catálogo de Prueba", resultado.Titulo);
-            Assert.AreEqual("Descripción de prueba", resultado.Descripcion);
-            Assert.IsTrue(resultado.Id > 0);
-        }
+        // Assert
+        Assert.AreEqual(2, resultado.Count);
+    }
 
-        [TestMethod]
-        [ExpectedException(typeof(CatalogoException))]
-        public async Task  Crear_ConTituloVacio_DeberiaLanzarExcepcion()
+    [TestMethod]
+    public async Task Buscar_ConFiltroNull_RetornaTodos()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var dto = new CrearCatalogoDto("", "Descripción");
+            new Catalogo("Cat 1", "Desc 1"),
+            new Catalogo("Cat 2", "Desc 2")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            await _service.Crear(dto);
+        // Act
+        var resultado = await _service.Buscar(null);
 
-            // Assert - Se espera excepción
-        }
+        // Assert
+        Assert.AreEqual(2, resultado.Count);
+    }
 
-        [TestMethod]
-        [ExpectedException(typeof(CatalogoException))]
-        public async Task  Crear_ConTituloMayorA120Caracteres_DeberiaLanzarExcepcion()
+    [TestMethod]
+    public async Task Buscar_EncontraPorTitulo_RetornaCatalogos()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var tituloLargo = new string('a', 121);
-            var dto = new CrearCatalogoDto(tituloLargo, null);
+            new Catalogo("Libros Técnicos", "Desc 1"),
+            new Catalogo("Películas", "Desc 2")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            await _service.Crear(dto);
+        // Act
+        var resultado = await _service.Buscar("Libros");
 
-            // Assert - Se espera excepción
-        }
+        // Assert
+        Assert.AreEqual(1, resultado.Count);
+        Assert.AreEqual("Libros Técnicos", resultado[0].Titulo);
+    }
 
-        [TestMethod]
-        [ExpectedException(typeof(CatalogoException))]
-        public async Task Crear_ConDescripcionMayorA400Caracteres_DeberiaLanzarExcepcion()
+    [TestMethod]
+    public async Task Buscar_EncontraPorDescripcion_RetornaCatalogos()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var descripcionLarga = new string('a', 401);
-            var dto = new CrearCatalogoDto("Título válido", descripcionLarga);
+            new Catalogo("Cat 1", "Programación en C#"),
+            new Catalogo("Cat 2", "Historia Universal")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            await _service.Crear(dto);
+        // Act
+        var resultado = await _service.Buscar("C#");
 
-            // Assert - Se espera excepción
-        }
+        // Assert
+        Assert.AreEqual(1, resultado.Count);
+        Assert.AreEqual("Cat 1", resultado[0].Titulo);
+    }
 
-        [TestMethod]
-        [ExpectedException(typeof(CatalogoException))]
-        public async Task  Crear_ConTituloDuplicado_DeberiaLanzarExcepcion()
+    [TestMethod]
+    public async Task Buscar_ConDescripcionNull_NoLanzaExcepcion()
+    {
+        // Arrange
+        // Este test cubre la línea: (c.Descripcion != null && c.Descripcion.ToLower().Contains(filtroLower))
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var dto1 = new CrearCatalogoDto("Título Único", "Primera descripción");
-            var dto2 = new CrearCatalogoDto("Título Único", "Segunda descripción");
+            new Catalogo("Cat 1", null), // Sin descripción
+            new Catalogo("Cat 2", "Desc 2")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            await _service.Crear(dto1);
-            await _service.Crear(dto2); // Debe fallar
+        // Act
+        var resultado = await _service.Buscar("test");
 
-            // Assert - Se espera excepción
-        }
+        // Assert
+        Assert.AreEqual(0, resultado.Count);
+    }
 
-        [TestMethod]
-        public async Task Actualizar_ConDatosValidos_DeberiaActualizarCatalogo()
+    [TestMethod]
+    public async Task Buscar_CaseSensitive_FuncionaCorrectamente()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var dtoCrear = new CrearCatalogoDto("Título Original", "Descripción original");
-            var catalogo = _service.Crear(dtoCrear);
-            var dtoActualizar = new ActualizarCatalogoDto("Título Actualizado", "Nueva descripción");
+            new Catalogo("MAYUSCULAS", "desc")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            _service.Actualizar(catalogo.Id, dtoActualizar);
-            var catalogoActualizado = await _service.ObtenerPorId(catalogo.Id);
+        // Act
+        var resultado = await _service.Buscar("mayusculas");
 
-            // Assert
-            Assert.IsNotNull(catalogoActualizado);
-            Assert.AreEqual("Título Actualizado", catalogoActualizado.Titulo);
-            Assert.AreEqual("Nueva descripción", catalogoActualizado.Descripcion);
-        }
+        // Assert
+        Assert.AreEqual(1, resultado.Count);
+    }
 
-        [TestMethod]
-        [ExpectedException(typeof(CatalogoException))]
-        public async Task Actualizar_ConIdInexistente_DeberiaLanzarExcepcion()
+    [TestMethod]
+    public async Task Buscar_NoEncuentraNada_RetornaListaVacia()
+    {
+        // Arrange
+        var catalogos = new List<Catalogo>
         {
-            // Arrange
-            var dto = new ActualizarCatalogoDto("Título", "Descripción");
+            new Catalogo("Cat 1", "Desc 1")
+        };
+        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
 
-            // Act
-            await _service.Actualizar(999, dto);
+        // Act
+        var resultado = await _service.Buscar("NoExiste");
 
-            // Assert - Se espera excepción
-        }
+        // Assert
+        Assert.AreEqual(0, resultado.Count);
+    }
 
-        [TestMethod]
-        public async Task  Eliminar_ConIdExistente_DeberiaEliminarCatalogo()
-        {
-            // Arrange
-            var dto = new CrearCatalogoDto("Catálogo a Eliminar", null);
-            var catalogo =await  _service.Crear(dto);
+    #endregion
 
-            // Act
-            await _service.Eliminar(catalogo.Id);
-            var catalogoEliminado = await _service.ObtenerPorId(catalogo.Id);
+    #region ObtenerPorTitulo Tests
 
-            // Assert
-            Assert.IsNull(catalogoEliminado);
-        }
+    [TestMethod]
+    public async Task ObtenerPorTitulo_CuandoExiste_RetornaCatalogo()
+    {
+        // Arrange
+        var catalogo = new Catalogo("Test Catálogo", "Descripción");
+        _mockRepositorio.Setup(r => r.ObtenerPorTitulo("Test Catálogo")).ReturnsAsync(catalogo);
 
-        [TestMethod]
-        [ExpectedException(typeof(CatalogoException))]
-        public async Task  Eliminar_ConIdInexistente_DeberiaLanzarExcepcion()
-        {
-            // Act
-            await _service.Eliminar(999);
+        // Act
+        var resultado = await _service.ObtenerPorTitulo("Test Catálogo");
 
-            // Assert - Se espera excepción
-        }
+        // Assert
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual("Test Catálogo", resultado.Titulo);
+        _mockRepositorio.Verify(r => r.ObtenerPorTitulo("Test Catálogo"), Times.Once);
+    }
 
-        [TestMethod]
-        public async Task Buscar_ConFiltro_DeberiaRetornarCoincidencias()
-        {
-            // Arrange
-            await _service.Crear(new CrearCatalogoDto("Productos de Limpieza", "Artículos de limpieza"));
-            await _service.Crear(new CrearCatalogoDto("Electrónicos", "Dispositivos electrónicos"));
-            await _service.Crear(new CrearCatalogoDto("Productos de Oficina", "Material de oficina"));
+    [TestMethod]
+    public async Task ObtenerPorTitulo_CuandoNoExiste_RetornaNull()
+    {
+        // Arrange
+        _mockRepositorio.Setup(r => r.ObtenerPorTitulo("NoExiste")).ReturnsAsync((Catalogo?)null);
 
-            // Act
-            var resultado = await _service.Buscar("productos");
+        // Act
+        var resultado = await _service.ObtenerPorTitulo("NoExiste");
 
-            // Assert
-            Assert.AreEqual(2, resultado.Count);
-        }
+        // Assert
+        Assert.IsNull(resultado);
+        _mockRepositorio.Verify(r => r.ObtenerPorTitulo("NoExiste"), Times.Once);
+    }
 
-        [TestMethod]
-        public async Task ObtenerTodos_DeberiaRetornarTodosLosCatalogos()
-        {
-            // Arrange
-            await _service.Crear(new CrearCatalogoDto("Catálogo 1", null));
-            await _service.Crear(new CrearCatalogoDto("Catálogo 2", null));
-            await _service.Crear(new CrearCatalogoDto("Catálogo 3", null));
-
-            // Act
-            var catalogos = await _service.ObtenerTodos();
-
-            // Assert
-            Assert.AreEqual(3, catalogos.Count);
-        }
+    #endregion
 }
