@@ -1,4 +1,4 @@
-using Dominio.Dtos;
+using Dominio.Dto;
 using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Test.Dominio;
@@ -15,7 +15,7 @@ public class UsuarioDTOTests
     public void Constructor_Deberia_InicializarPropiedades_ConValoresPorDefecto()
     {
         // Arr
-        var dto = new UsuarioDTO();
+        var dto = new UsuarioDto();
 
         // Ass
         Assert.AreEqual(0, dto.Id);
@@ -30,7 +30,7 @@ public class UsuarioDTOTests
     public void Propiedades_Deberian_AsignarYObtenerValores_Correctamente()
     {
         // Arr
-        var dto = new UsuarioDTO();
+        var dto = new UsuarioDto();
         var fechaPrueba = new DateTime(2000, 5, 20);
         var rolesPrueba = new List<string> { RolesConstantes.ADMINISTRADOR, RolesConstantes.REVISOR_CATALOGO };
 

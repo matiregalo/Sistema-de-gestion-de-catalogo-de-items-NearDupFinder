@@ -1,10 +1,9 @@
 ﻿@page "/usuarios"
 @attribute [Authorize]
 
-@using global::Dominio.Dtos
+@using global::Dominio.Dto
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
-@using NearDupFinder.Aplicacion
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Entidades
  
@@ -274,7 +273,7 @@
     
     private List<Usuario>? usuarios;
     private List<Usuario>? usuariosFiltrados;
-    private UsuarioDTO usuarioEditando = new();
+    private UsuarioDto usuarioEditando = new();
     private bool mostrarFormulario = false;
     private bool cargando = true;
     private bool guardando = false;
@@ -309,14 +308,14 @@
 
     private void NuevoUsuario()
     {
-        usuarioEditando = new UsuarioDTO();
+        usuarioEditando = new UsuarioDto();
         mostrarFormulario = true;
         LimpiarMensajes();
     }
 
     private void EditarUsuario(Usuario usuario)
     {
-        usuarioEditando = new UsuarioDTO
+        usuarioEditando = new UsuarioDto
             {
                 Id = usuario.Id,
                 Nombre = usuario.Nombre,              
