@@ -12,7 +12,7 @@ public class ServicioEstadosDuplicacionTest
     private Mock<IDeteccionRepositorio> _mockDeteccionRepo;
         private Mock<IClusterRepositorio> _mockClusterRepo; 
         private GestorClusters _gestorClusters; 
-        private EstadoDuplicacionService _service;
+        private EstadoDuplicacionServiceService _serviceService;
 
         [TestInitialize]
         public void Setup()
@@ -23,7 +23,7 @@ public class ServicioEstadosDuplicacionTest
             
             _gestorClusters = new GestorClusters(_mockClusterRepo.Object);
             
-            _service = new EstadoDuplicacionService(
+            _serviceService = new EstadoDuplicacionServiceService(
                 _mockDeteccionRepo.Object, 
                 _gestorClusters);
         }
@@ -44,7 +44,7 @@ public class ServicioEstadosDuplicacionTest
                 .ReturnsAsync(false);
 
             // Act
-            var resultado = await _service.ObtenerEstadoItem(item);
+            var resultado = await _serviceService.ObtenerEstadoItem(item);
 
             // Assert
             Assert.AreEqual("En clúster", resultado);
@@ -66,7 +66,7 @@ public class ServicioEstadosDuplicacionTest
                 .ReturnsAsync(true);
 
             // Act
-            var resultado = await _service.ObtenerEstadoItem(item);
+            var resultado = await _serviceService.ObtenerEstadoItem(item);
 
             // Assert
             Assert.AreEqual("Con candidatos", resultado);
@@ -88,7 +88,7 @@ public class ServicioEstadosDuplicacionTest
                 .ReturnsAsync(false);
 
             // Act
-            var resultado = await _service.ObtenerEstadoItem(item);
+            var resultado = await _serviceService.ObtenerEstadoItem(item);
 
             // Assert
             Assert.AreEqual("Sin candidatos", resultado);
@@ -111,7 +111,7 @@ public class ServicioEstadosDuplicacionTest
                 .ReturnsAsync(true);
 
             // Act
-            var resultado = await _service.ObtenerEstadoItem(item);
+            var resultado = await _serviceService.ObtenerEstadoItem(item);
 
             // Assert
             Assert.AreEqual("En clúster", resultado);
@@ -132,7 +132,7 @@ public class ServicioEstadosDuplicacionTest
                 .ReturnsAsync(false);
 
             // Act
-            await _service.ObtenerEstadoItem(item);
+            await _serviceService.ObtenerEstadoItem(item);
 
             // Assert - Verificar que se llaman los métodos del repositorio
             _mockClusterRepo.Verify(

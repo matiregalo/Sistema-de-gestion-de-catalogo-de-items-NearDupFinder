@@ -10,7 +10,7 @@
 @inject IItemService ItemService
 @inject AuthenticationStateProvider AuthStateProvider
 
-@inject IServicioEstadosDuplicacion ServicioEstadosDuplicacion
+@inject IEstadosDuplicacionService EstadosDuplicacionService
 
 
 <PageTitle>Gestión de Items</PageTitle>
@@ -209,7 +209,7 @@
     }
     private  string ObtenerEstadoItem(Dominio.Item item)
     {
-        var estado = ServicioEstadosDuplicacion.ObtenerEstadoItem(item);
+        var estado = EstadosDuplicacionService.ObtenerEstadoItem(item);
         return estado.Result;
     }
 }

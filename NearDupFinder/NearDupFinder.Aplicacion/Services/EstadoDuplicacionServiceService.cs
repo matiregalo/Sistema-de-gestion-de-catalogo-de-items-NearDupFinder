@@ -1,15 +1,16 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Aplicacion.Services;
 
-public class EstadoDuplicacionService : IServicioEstadosDuplicacion
+public class EstadoDuplicacionServiceService : IEstadosDuplicacionService
 {
     private readonly IDeteccionRepositorio _servicioDetecciones;
     private readonly GestorClusters _clusters;
     
-    public EstadoDuplicacionService(IDeteccionRepositorio servicioDetecciones, GestorClusters clusters)
+    public EstadoDuplicacionServiceService(IDeteccionRepositorio servicioDetecciones, GestorClusters clusters)
     {
         _servicioDetecciones = servicioDetecciones;
         _clusters = clusters;

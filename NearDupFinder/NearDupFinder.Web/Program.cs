@@ -33,7 +33,7 @@ builder.Services.AddScoped<IItemService, ItemService>();
 
 builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
 builder.Services.AddScoped<GestorClusters>(); 
-builder.Services.AddScoped<IServicioEstadosDuplicacion, EstadoDuplicacionService>();
+builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
 builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepository>();
