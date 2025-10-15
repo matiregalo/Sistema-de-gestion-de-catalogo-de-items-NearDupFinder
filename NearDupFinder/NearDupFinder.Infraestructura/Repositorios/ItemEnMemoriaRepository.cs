@@ -4,7 +4,7 @@ using NearDupFinder.Dominio.Interfaces;
  
 
 namespace NearDupFinder.Infraestructura.Repositorios;
-using NearDupFinder.Dominio.Repositorios;
+ 
 using NearDupFinder.Dominio;
 
 public class ItemEnMemoriaRepository : IItemRepositorio

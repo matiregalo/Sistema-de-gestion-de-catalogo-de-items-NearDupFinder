@@ -1,5 +1,4 @@
-using NearDupFinder.Dominio.Repositorios;
-
+ 
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
@@ -32,7 +31,7 @@ builder.Services.AddScoped<IDeteccionService, DeteccionService>();
 builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
-builder.Services.AddSingleton<IClusterRepositorio, ClusterRepositorioMemoria>();
+builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
 builder.Services.AddScoped<GestorClusters>(); 
 builder.Services.AddScoped<IServicioEstadosDuplicacion, EstadoDuplicacionService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();

@@ -1,9 +1,9 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 
-namespace NearDupFinder.Dominio.Repositorios;
+namespace NearDupFinder.Infraestructura.Repositorios;
 
-public class ClusterRepositorioMemoria : IClusterRepositorio
+public class ClusterEnMemoriaRepository : IClusterRepositorio
 {
     private Dictionary<int, Cluster> _clusters = new();
     private Dictionary<int, int> _itemACluster = new();

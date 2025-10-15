@@ -1,6 +1,5 @@
 ﻿using NearDupFinder.Dominio.Interfaces;
-using NearDupFinder.Dominio.Repositorios;
-
+ 
 
 
 namespace NearDupFinder.Dominio.Entidades;
@@ -15,10 +14,7 @@ public class GestorClusters
             _repositorio = repositorio;
         }
         
-        // Constructor sin parámetros (para tests - usa repositorio en memoria)
-        public GestorClusters() : this(new ClusterRepositorioMemoria())
-        {
-        }
+        
         
         public void ConfirmarDuplicado(Item itemA, Item itemB)
         {

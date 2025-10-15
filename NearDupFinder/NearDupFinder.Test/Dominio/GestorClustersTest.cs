@@ -2,6 +2,7 @@
 using NearDupFinder.Dominio.Entidades;
 using Moq;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura.Repositorios;
 
 namespace NearDupFinder.Test.Dominio;
 [TestClass]
@@ -29,7 +30,7 @@ public class GestorClustersTest
             Catalogo = catalogo
         };
             
-        var gestor = new GestorClusters();
+        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
             
         // Act
         gestor.ConfirmarDuplicado(item1, item2);
@@ -69,7 +70,7 @@ public class GestorClustersTest
             Catalogo = catalogo
         };
     
-        var gestor = new GestorClusters();
+        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
         // Act
         gestor.ConfirmarDuplicado(itemA, itemB); // Cluster {A, B}
@@ -117,7 +118,7 @@ public class GestorClustersTest
             Catalogo = catalogo
         };
     
-        var gestor = new GestorClusters();
+        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
         gestor.ConfirmarDuplicado(item1, item2);
         gestor.ConfirmarDuplicado(item2, item3);
     
@@ -163,7 +164,7 @@ public class GestorClustersTest
             Catalogo = catalogo
         };
     
-        var gestor = new GestorClusters();
+        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
         gestor.ConfirmarDuplicado(item1, item2);
         gestor.ConfirmarDuplicado(item2, item3);
     
@@ -207,7 +208,7 @@ public class GestorClustersTest
             Catalogo = catalogo2 // Catalogo diferente
         };
     
-        var gestor = new GestorClusters();
+        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
         // Act - lanzar excepcion
         gestor.ConfirmarDuplicado(item1, item2);
@@ -225,7 +226,7 @@ public void ObtenerClusterItemSinCluster()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     var cluster = gestor.ObtenerCluster(item);
@@ -256,7 +257,7 @@ public void ExcluirItemClusterConDosItems()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     gestor.ConfirmarDuplicado(item1, item2);
     
     // Act
@@ -334,7 +335,7 @@ public void ConfirmarDuplicadoCanonicoConCamposVacios()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     gestor.ConfirmarDuplicado(item1, item2);
@@ -385,7 +386,7 @@ public void ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCor
         Catalogo = catalogo2
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     gestor.ConfirmarDuplicado(item1Cat1, item2Cat1);
     gestor.ConfirmarDuplicado(item1Cat2, item2Cat2);
     
@@ -416,7 +417,7 @@ public void ConfirmarDuplicadoItemANulo()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     gestor.ConfirmarDuplicado(item1, item2);
@@ -440,7 +441,7 @@ public void ConfirmarDuplicadoItemBNuloLanzaExcepcion()
     };
     Item item2 = null;
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     gestor.ConfirmarDuplicado(item1, item2);
@@ -478,7 +479,7 @@ public void ConfirmarDuplicadoItemAEnClusterItemBSinClusterAgregaBaClusterDeA()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     gestor.ConfirmarDuplicado(item1, item2); // Cluster {1, 2}
     
     // Act
@@ -523,7 +524,7 @@ public void ConfirmarDuplicadoItemASinClusterItemBEnClusterAgregaAaClusterDeB()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     gestor.ConfirmarDuplicado(item1, item2); // Cluster {1, 2}
     
     // Act
@@ -576,7 +577,7 @@ public void ConfirmarDuplicadoAmbosItemsEnDiferentesClustersUneClusters()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     gestor.ConfirmarDuplicado(item1, item2); // Cluster A {1, 2}
     gestor.ConfirmarDuplicado(item3, item4); // Cluster B {3, 4}
     
@@ -623,7 +624,7 @@ public void ConfirmarDuplicadoAmbosItemsEnElMismoClusterNoHaceNada()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     gestor.ConfirmarDuplicado(item1, item2);
     
     var clusterAntes = gestor.ObtenerCluster(item1);
@@ -643,7 +644,7 @@ public void ConfirmarDuplicadoAmbosItemsEnElMismoClusterNoHaceNada()
 public void ExcluirItem_ItemNulo_LanzaExcepcion()
 {
     // Arrange
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     Item item = null;
     
     // Act
@@ -665,7 +666,7 @@ public void ExcluirItemItemSinClusterNoHaceNada()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     gestor.ExcluirItem(item1); // Item no pertenece a ningun cluster
@@ -689,7 +690,7 @@ public void PerteneceAClusterItemSinCluster()
         Catalogo = catalogo
     };
     
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     bool resultado = gestor.PerteneceACluster(item);
@@ -702,7 +703,7 @@ public void PerteneceAClusterItemSinCluster()
 public void ObtenerTodosClustersSinClusters()
 {
     // Arrange
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     var clusters = gestor.ObtenerTodosClusters();
@@ -716,7 +717,7 @@ public void ObtenerTodosClustersSinClusters()
 public void ObtenerClustersPorCatalogoCatalogoSinClusters()
 {
     // Arrange
-    var gestor = new GestorClusters();
+    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
     
     // Act
     var clusters = gestor.ObtenerClustersPorCatalogo(999);
