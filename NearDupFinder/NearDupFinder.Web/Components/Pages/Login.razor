@@ -52,11 +52,7 @@
 
 @code {
 
-    private LoginModel loginModel = new LoginModel()
-    {
-        Email = "admin@gmail.com",
-        Password = "1234"
-    };
+    private LoginModel loginModel = new LoginModel(); 
     
     private string? MensajeError;
 
@@ -74,7 +70,7 @@
                 Email = usuario.Email 
             });
             
-            //sacar despues , es para prueba
+            
             var authState = await customAuthStateProvider.GetAuthenticationStateAsync();
             var user = authState.User;
             
