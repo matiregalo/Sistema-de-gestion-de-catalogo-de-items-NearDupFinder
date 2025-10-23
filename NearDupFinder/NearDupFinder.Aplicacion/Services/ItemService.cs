@@ -39,7 +39,10 @@ namespace NearDupFinder.Aplicacion.Services;
               - Marca: {item.Marca ?? "N/A"}
               - Modelo: {item.Modelo ?? "N/A"}
               - Categoría: {item.Categoria ?? "N/A"}
-              - Catálogo: {item.Catalogo?.Titulo ?? "N/A"}";
+              - Catálogo: {item.Catalogo?.Titulo ?? "N/A"}
+              - Precio: {item.Precio.ToString() ?? "N/A"}
+              - Stock: {item.Stock.ToString() ?? "N/A"}"
+                ;
 
             await _auditoriaService.LogAccion(
                 accion: $"Alta de item: {item.Titulo}",
@@ -93,8 +96,24 @@ namespace NearDupFinder.Aplicacion.Services;
            if (itemOriginal.Catalogo?.Id != item.Catalogo?.Id)
            {
                detallesLog.AppendLine($"  - Catálogo cambiado de '{itemOriginal.Catalogo?.Titulo ?? "N/A"}' a '{item.Catalogo?.Titulo ?? "N/A"}'.");
+           } 
+           
+           
+           if (itemOriginal.Precio != item.Precio)
+           {
+               detallesLog.AppendLine($"  - Precio cambiado de '{itemOriginal.Precio:C}' a '{item.Precio:C}'.");
            }
-          
+
+           if (itemOriginal.Stock != item.Stock)
+           {
+               detallesLog.AppendLine($"  - Stock cambiado de '{itemOriginal.Stock}' a '{item.Stock}'.");
+           }
+
+           if (itemOriginal.ImagenBase64 != item.ImagenBase64)
+           {
+               detallesLog.AppendLine($"  - Imagen cambiada " ?? "N/A");
+           }
+           
            if (detallesLog.Length > 0)
            {
                await _auditoriaService.LogAccion(
@@ -132,9 +151,10 @@ namespace NearDupFinder.Aplicacion.Services;
       public async Task<ResultadoImportacion> ImportarItemsDesdeCsv(Stream streamArchivo)
 {
     var resultado = new ResultadoImportacion();
-    
+    var lista = await _csvParserService.ParseItems(streamArchivo);
+   
     // 1-Parso CSV
-    var itemsDto = (await _csvParserService.ParseItems(streamArchivo)).ToList();
+    var itemsDto = lista.ToList();
 
     // 2-Limite de items
     if (itemsDto.Count > LIMITE_ITEMS_POR__ARCHIVO)
@@ -189,6 +209,49 @@ namespace NearDupFinder.Aplicacion.Services;
                 catalogo = await _catalogoService.Crear(dtoCatalogo);
             }
 
+            if (dto.Precio <= 0)
+            {
+                resultado.Errores.Add($"El ítem '{dto.Titulo}' tiene un precio negativo o cero.");
+                continue;
+            }
+
+            if (dto.Stock < 0)
+            {
+                resultado.Errores.Add($"El ítem '{dto.Titulo}' tiene un stock negativo.");
+                continue;
+            }
+            
+            string? imagenBase64 = null;
+            
+            if (!string.IsNullOrWhiteSpace(dto.ImagenRuta))
+            {
+                if (File.Exists(dto.ImagenRuta))
+                {
+                    try
+                    {
+                        byte[] imagenBytes = await File.ReadAllBytesAsync(dto.ImagenRuta);
+                        
+                        if (imagenBytes.Length > 5 * 1024 * 1024) 
+                        {
+                            resultado.Errores.Add($"La imagen '{dto.ImagenRuta}' supera el tamaño máximo permitido (5MB).");
+                            continue;
+                        }
+                        
+                        imagenBase64 = Convert.ToBase64String(imagenBytes);
+                    }
+                    catch (Exception ex)
+                    {
+                        resultado.Errores.Add($"No se pudo convertir la imagen '{dto.ImagenRuta}' del ítem '{dto.Titulo}'. Detalle: {ex.Message}");
+                        continue;
+                    }
+                }
+                else
+                {
+                    resultado.Errores.Add($"La imagen '{dto.ImagenRuta}' para el ítem '{dto.Titulo}' no existe.");
+                    continue;
+                }
+            }
+            
             var nuevoItem = new Item
             {
                 Id = idFinal,
@@ -197,12 +260,16 @@ namespace NearDupFinder.Aplicacion.Services;
                 Modelo = dto.Modelo,
                 Descripcion = dto.Descripcion,
                 Categoria = dto.Categoria,
-                Catalogo = catalogo
+                Catalogo = catalogo,
+                Precio = dto.Precio ,
+                Stock = dto.Stock ,
+                ImagenBase64 = imagenBase64
             };
 
             nuevoItem.Validar();  
             
             await Agregar(nuevoItem);
+            
             resultado.ItemsImportados++; 
         }
         catch (Exception ex)

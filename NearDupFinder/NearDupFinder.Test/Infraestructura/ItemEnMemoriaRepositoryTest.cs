@@ -24,7 +24,7 @@ public class ItemEnMemoriaRepositoryTests
     public async Task Eliminar_ConIdExistente_DebeEliminarElItemYLlamarAlRepositorioDeDeteccion()
     {
         // Arrange
-        var itemParaEliminar = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = new Catalogo() };
+        var itemParaEliminar = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = new Catalogo(), Precio = 10, Stock = 1 };
         await _repositorio.Agregar(itemParaEliminar); 
 
         // Act
@@ -42,7 +42,7 @@ public class ItemEnMemoriaRepositoryTests
     public async Task ExisteId_CuandoElIdExiste_DebeRetornarTrue()
     {
         // Arrange
-        var item = new Item { Titulo = "Test Item", Descripcion = "Test Desc", Catalogo = new Catalogo() };
+        var item = new Item { Titulo = "Test Item", Descripcion = "Test Desc", Catalogo = new Catalogo(), Precio = 10, Stock = 1 };
         await _repositorio.Agregar(item);
 
         // Act
@@ -93,9 +93,9 @@ public class ItemEnMemoriaRepositoryTests
     public async Task ObtenerSiguienteId_CuandoElRepositorioTieneItems_DebeRetornarMaxIdMasUno()
     {
         // Arrange
-        await _repositorio.Agregar(new Item { Titulo = "A", Descripcion = "A", Catalogo = new Catalogo() });
-        await _repositorio.Agregar(new Item { Titulo = "B", Descripcion = "B", Catalogo = new Catalogo() });
-        await _repositorio.Agregar(new Item { Titulo = "C", Descripcion = "C", Catalogo = new Catalogo() });
+        await _repositorio.Agregar(new Item { Titulo = "A", Descripcion = "A", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
+        await _repositorio.Agregar(new Item { Titulo = "B", Descripcion = "B", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
+        await _repositorio.Agregar(new Item { Titulo = "C", Descripcion = "C", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
 
         // Act
         var siguienteId = await _repositorio.ObtenerSiguienteId();
@@ -109,7 +109,7 @@ public class ItemEnMemoriaRepositoryTests
     {
         // Arrange
         var catalogoEnUso = new Catalogo { Id = 5 };
-        var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoEnUso };
+        var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoEnUso , Precio = 10, Stock = 1};
         await _repositorio.Agregar(item);
 
         // Act
@@ -124,7 +124,7 @@ public class ItemEnMemoriaRepositoryTests
     {
         // Arrange
         var catalogoExistente = new Catalogo { Id = 5 };
-        var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoExistente };
+        var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoExistente , Precio = 10, Stock = 1};
         await _repositorio.Agregar(item);
 
         int idCatalogoNoEnUso = 10;

@@ -267,7 +267,7 @@ public class ItemServiceTests
             var catalogo = new Catalogo("Cat", "");
             var items = new List<ItemCsvDto>
             {
-                new ItemCsvDto { Id = null, Titulo = "Item1", Descripcion = "Desc1", Catalogo = "Cat", Marca = "M1", Modelo = "Mod1", Categoria = "C1" }
+                new ItemCsvDto { Id = null, Titulo = "Item1", Descripcion = "Desc1", Catalogo = "Cat", Marca = "M1", Modelo = "Mod1", Categoria = "C1" , Precio = 10, Stock=1}
             };
             var stream = new MemoryStream();
             
@@ -291,7 +291,7 @@ public class ItemServiceTests
             // Arrange
             var items = new List<ItemCsvDto>
             {
-                new ItemCsvDto { Titulo = "Item1", Descripcion = "Desc", Catalogo = "NuevoCat" }
+                new ItemCsvDto { Titulo = "Item1", Descripcion = "Desc", Catalogo = "NuevoCat",Precio = 10, Stock = 1}
             };
             var stream = new MemoryStream();
             var nuevoCatalogo = new Catalogo("NuevoCat", "");

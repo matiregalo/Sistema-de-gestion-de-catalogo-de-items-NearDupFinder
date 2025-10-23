@@ -78,6 +78,8 @@
                                 <th>Modelo</th>
                                 <th>Categoria</th>
                                 <th>Catalogo</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
                                 <th>Estado de duplicación</th>
                                 <th width="120">Acciones</th>    
                             </tr>
@@ -99,6 +101,9 @@
                                     <td>@item.Modelo</td>
                                     <td>@item.Categoria</td>
                                     <td>@item.Catalogo?.Titulo</td>
+                                    <td>@item.Precio</td>
+                                    <td>@item.Stock</td>
+                                    
                                     <td>  <span class="badge @GetBadgeClass(ObtenerEstadoItem(item))">
                                         @ObtenerEstadoItem(item)
                                     </span></td>

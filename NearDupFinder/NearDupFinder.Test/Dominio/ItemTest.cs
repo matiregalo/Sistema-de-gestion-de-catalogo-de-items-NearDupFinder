@@ -49,6 +49,8 @@ public class ItemTest
         item.Titulo = "Producto valido";
         item.Descripcion = "Descripcion valida";
         item.Catalogo = _catalogoTest;
+        item.Precio = 10;
+        item.Stock = 1;
         item.Validar();
     }
 
@@ -70,7 +72,8 @@ public class ItemTest
         item.Titulo = new String('A', 120);
         item.Descripcion = "Descripcion valida";
         item.Catalogo = _catalogoTest;
-
+;  item.Precio = 10;
+item.Stock = 1;
         item.Validar();
     }
     [TestMethod]
@@ -80,7 +83,8 @@ public class ItemTest
         item.Titulo = "A";
         item.Descripcion = "Descripcion valida";
         item.Catalogo = _catalogoTest;
-
+        item.Precio = 10;
+        item.Stock = 1;
         item.Validar();
     }
     #endregion
@@ -141,7 +145,8 @@ public class ItemTest
         item.Titulo = "Producto válido";
         item.Descripcion = new string('D', 400); 
         item.Catalogo = _catalogoTest;
-
+        item.Precio = 10;
+        item.Stock = 1;
             
         item.Validar();
     }
@@ -153,7 +158,8 @@ public class ItemTest
         item.Titulo = "Producto válido";
         item.Descripcion = "D";
         item.Catalogo = _catalogoTest;
-
+        item.Precio = 10;
+        item.Stock = 1;
             
         item.Validar();
     }
@@ -187,9 +193,8 @@ public class ItemTest
         item.Descripcion = "Descripción válida";
         item.Marca = new string('M', 60); 
         item.Catalogo = _catalogoTest;
-
-            
-        
+        item.Precio = 10;
+        item.Stock = 1; 
         item.Validar();
     }
     #endregion
@@ -221,9 +226,8 @@ public class ItemTest
         item.Descripcion = "Descripción válida";
         item.Modelo = new string('A', 60); 
         item.Catalogo = _catalogoTest;
-
-            
-        
+        item.Precio = 10;
+        item.Stock = 1; 
         item.Validar();
     }
     #endregion
@@ -237,7 +241,8 @@ public class ItemTest
         item.Titulo = "Producto valido";
         item.Descripcion = "Descripcion valida";
         item.Categoria = new string ('A', 41);
-            
+        item.Precio = 10;
+        item.Stock = 1;
         
         var excepcion = Assert.ThrowsException<InvalidItemException>(() => item.Validar());
 
@@ -253,7 +258,8 @@ public class ItemTest
         item.Descripcion = "Descripción válida";
         item.Categoria = new string('A', 40);
         item.Catalogo = _catalogoTest;
-
+        item.Precio = 10;
+        item.Stock = 1;
             
         
         item.Validar();
@@ -314,8 +320,8 @@ public class ItemTest
         item.Titulo = "Producto válido";
         item.Descripcion = "Descripción válida";
         item.Catalogo = _catalogoTest;
-            
-        
+        item.Precio = 10;
+        item.Stock = 1; 
         item.Validar();
     }
     #endregion

@@ -15,4 +15,8 @@
       <Compile Remove="Class1.cs" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Repositorios\BaseDeDatos\" />
+    </ItemGroup>
+
 </Project>

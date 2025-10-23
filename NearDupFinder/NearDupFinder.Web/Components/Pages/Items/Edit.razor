@@ -74,6 +74,38 @@
                     </div>
                 </div>
             </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="precio" class="form-label">Precio</label>
+                        <InputNumber class="form-control" id="precio" @bind-Value="currentItem.Precio" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="stock" class="form-label">Stock</label>
+                        <InputNumber class="form-control" id="stock" @bind-Value="currentItem.Stock" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <label for="imagen" class="form-label">Cambiar Imagen</label>
+                        <InputFile id="imagen" class="form-control" OnChange="HandleFileSelected" accept="image/*" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(currentItem.ImagenBase64))
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Vista Previa:</label>
+                            <img src="@currentItem.ImagenBase64" class="img-fluid rounded" style="max-height: 200px;" alt="Vista previa de la imagen" />
+                        </div>
+                    }
+                </div>
+            </div>
     
             <button type="button" class="btn btn-primary" @onclick="SaveChanges">
                 <span class="oi oi-check me-1"></span>
@@ -130,6 +162,31 @@
         catch (Exception ex)
         {
             notificationComponent.ShowError($"Error al editar el item: {ex.Message}");
+        }
+    }
+    
+    
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file == null) return;
+
+        var maxFileSize = 5 * 1024 * 1024;  
+        if (file.Size > maxFileSize)
+        {
+            notificationComponent.ShowError("El archivo es demasiado grande. El tamaño máximo es 5MB.");
+            return;
+        }
+
+        try
+        {
+            var buffer = new byte[file.Size];
+            await file.OpenReadStream(maxFileSize).ReadAsync(buffer);
+            currentItem.ImagenBase64 = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+        }
+        catch (Exception ex)
+        {
+            notificationComponent.ShowError($"Error al procesar la imagen: {ex.Message}");
         }
     }
 
