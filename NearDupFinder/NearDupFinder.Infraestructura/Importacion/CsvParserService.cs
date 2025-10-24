@@ -32,6 +32,7 @@ namespace NearDupFinder.Infraestructura.Importacion
 
                     if (values.Length >= 10)
                     {
+                        
                         var itemDto = new ItemCsvDto
                         {
                             Id = int.TryParse(values[0], out var id) ? id : (int?)null,
@@ -41,9 +42,9 @@ namespace NearDupFinder.Infraestructura.Importacion
                             Descripcion = values[4],
                             Categoria = values[5],
                             Catalogo = values[6],
-                            Precio = Convert.ToDecimal(values[7]),
-                            Stock = Convert.ToInt32(values[8]),
-                            ImagenRuta =  values[9]
+                            ImagenRuta = values[7],  
+                            Precio = decimal.TryParse(values[8], out var precio) ? precio : 0m,   
+                            Stock = int.TryParse(values[9], out var stock) ? stock : 0   
                         };
                         items.Add(itemDto);
                     }
