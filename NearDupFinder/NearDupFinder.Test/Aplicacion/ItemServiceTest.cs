@@ -130,8 +130,8 @@ public class ItemServiceTests
     public async Task Actualizar_ConCambiosEnItem_DebeAuditarCambios()
     {
         // Arrange
-        var itemOriginal = new Item { Id = 1, Titulo = "Laptop Vieja", Descripcion = "Modelo basico", Catalogo = new Catalogo { Id = 2, Titulo = "Viejo Catalogo" } };
-        var itemEditado = new Item { Id = 1, Titulo = "Laptop Nueva", Descripcion = "Modelo nuevo", Catalogo = _catalogoDePrueba };
+        var itemOriginal = new Item { Id = 1, Titulo = "Laptop Vieja", Descripcion = "Modelo basico", Catalogo = new Catalogo { Id = 2, Titulo = "Viejo Catalogo" }, Precio = 100, Stock = 10 };
+        var itemEditado = new Item { Id = 1, Titulo = "Laptop Nueva", Descripcion = "Modelo nuevo", Catalogo = _catalogoDePrueba, Precio = 10, Stock = 1 };
 
         _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(itemOriginal);
         _mockRepositorio.Setup(r => r.ObtenerTodos()).ReturnsAsync(new List<Item>()); // Para Deteccion
@@ -196,7 +196,28 @@ public class ItemServiceTests
     #endregion
 
     #region ImportarItemsDesdeCsv Tests
+/*
+    [TestMethod]
+    public async Task Importar_ConPrecioInvalido_DebeRegistrarErrorYContinuar()
+    {
+        // Arrange
+        var csvSimulado =
+            "Id,Titulo,Marca,Modelo,Descripcion,Categoria,Catalogo,Precio,Stock,ImagenRuta\r\n" +
+            "1,Laptop Gamer,Razer,Blade 15,Laptop potente con RTX 4080,Computadoras,Electronica 2025,2500,15,\r\n" +
+            "2,Teclado Mecanico,Corsair,K95 RGB,Teclado con switches Cherry MX,Perifericos,Electronica 2025,199,50,";
 
+        var bytes = System.Text.Encoding.UTF8.GetBytes(csvSimulado);
+        using var stream = new MemoryStream(bytes);
+        stream.Position = 0;
+        // Act
+        var resultado = await _itemService.ImportarItemsDesdeCsv(stream);
+
+        // Assert
+        Assert.IsTrue(resultado.Exitoso);
+        Assert.AreEqual(1, resultado.ItemsImportados);
+        Assert.AreEqual(1, resultado.Errores.Count);
+        Assert.IsTrue(resultado.Errores.First().Contains("precio inválido"));
+    }*/
     [TestMethod]
     public async Task Importar_ConMasDe15Items_DebeRetornarError()
     {
@@ -237,8 +258,8 @@ public class ItemServiceTests
         // Arrange
         var listaDto = new List<ItemCsvDto>
         {
-            new ItemCsvDto { Titulo = "", Descripcion = "Desc", Catalogo = "Cat" }, 
-            new ItemCsvDto { Titulo = "Item 2", Descripcion = "Desc 2", Catalogo = "Cat 2" }  
+            new ItemCsvDto { Titulo = "", Descripcion = "Desc", Catalogo = "Cat", Precio = 10, Stock = 1 }, 
+            new ItemCsvDto { Titulo = "Item 2", Descripcion = "Desc 2", Catalogo = "Cat 2", Precio = 10, Stock = 1 }  
         };
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(listaDto);
         _mockRepositorio.Setup(r => r.ObtenerSiguienteId()).ReturnsAsync(100);
@@ -261,8 +282,8 @@ public class ItemServiceTests
         // Arrange
         var listaDto = new List<ItemCsvDto>
         {
-            new ItemCsvDto { Id = 1, Titulo = "Item 1", Descripcion = "Desc 1", Catalogo = "Cat 1" },  
-            new ItemCsvDto { Id = 2, Titulo = "Item 2", Descripcion = "Desc 2", Catalogo = "Cat 2" }   
+            new ItemCsvDto { Id = 1, Titulo = "Item 1", Descripcion = "Desc 1", Catalogo = "Cat 1", Precio = 10, Stock = 1 },  
+            new ItemCsvDto { Id = 2, Titulo = "Item 2", Descripcion = "Desc 2", Catalogo = "Cat 2", Precio = 10, Stock = 1}   
         };
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(listaDto);
         _mockRepositorio.Setup(r => r.ExisteId(1)).ReturnsAsync(true);
@@ -286,7 +307,7 @@ public class ItemServiceTests
         // Arrange
         var listaDto = new List<ItemCsvDto>
         {
-            new ItemCsvDto { Titulo = "Item", Descripcion = "Desc", Catalogo = "Catalogo Nuevo" }
+            new ItemCsvDto { Titulo = "Item", Descripcion = "Desc", Catalogo = "Catalogo Nuevo", Precio = 10, Stock = 1 }
         };
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(listaDto);
         _mockRepositorio.Setup(r => r.ObtenerSiguienteId()).ReturnsAsync(100);

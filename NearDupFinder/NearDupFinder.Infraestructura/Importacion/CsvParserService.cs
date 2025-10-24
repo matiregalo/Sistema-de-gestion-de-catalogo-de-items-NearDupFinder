@@ -13,6 +13,9 @@ namespace NearDupFinder.Infraestructura.Importacion
         {
             var items = new List<ItemCsvDto>();
            
+            if (streamArchivo.CanSeek)
+                streamArchivo.Position = 0;
+            
             using (var reader = new StreamReader(streamArchivo))
             {
                 string? headerLine = await reader.ReadLineAsync();
@@ -27,7 +30,7 @@ namespace NearDupFinder.Infraestructura.Importacion
                 {
                     var values = line.Split(',');
 
-                    if (values.Length >= 7)
+                    if (values.Length >= 10)
                     {
                         var itemDto = new ItemCsvDto
                         {
@@ -37,7 +40,10 @@ namespace NearDupFinder.Infraestructura.Importacion
                             Modelo = values[3],
                             Descripcion = values[4],
                             Categoria = values[5],
-                            Catalogo = values[6]
+                            Catalogo = values[6],
+                            Precio = Convert.ToDecimal(values[7]),
+                            Stock = Convert.ToInt32(values[8]),
+                            ImagenRuta =  values[9]
                         };
                         items.Add(itemDto);
                     }

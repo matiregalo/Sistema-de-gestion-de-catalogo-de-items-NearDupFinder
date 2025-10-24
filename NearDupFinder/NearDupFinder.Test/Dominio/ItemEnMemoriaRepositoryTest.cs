@@ -54,7 +54,9 @@ public class ItemEnMemoriaRepositoryTest
         {
             Titulo = "Producto Test",
             Descripcion = "Descripcion Test",
-            Catalogo = catalogoTest
+            Catalogo = catalogoTest,
+            Precio = 10,
+            Stock = 1,
         };
 
         Assert.AreEqual(0, item.Id); // 0 antes de agregar
@@ -241,7 +243,9 @@ public class ItemEnMemoriaRepositoryTest
         {
             Titulo = "Producto Test",
             Descripcion = "Descripción Test",
-            Catalogo = catalogoTest
+            Catalogo = catalogoTest,
+            Precio = 10,
+            Stock = 1,
         };
     }
      
@@ -272,7 +276,9 @@ public class ItemEnMemoriaRepositoryTest
             Descripcion = "Smartphone Apple 128GB color negro",
             Marca = "Apple",
             Modelo = "13 128GB",
-            Catalogo = catalogoTest
+            Catalogo = catalogoTest,
+            Precio = 10,
+            Stock = 1,
         };
 
         var item2 = new Item
@@ -281,7 +287,9 @@ public class ItemEnMemoriaRepositoryTest
             Descripcion = "Teléfono Apple 128GB color negro", 
             Marca = "Apple",
             Modelo = "13 128GB",
-            Catalogo = catalogoTest
+            Catalogo = catalogoTest,
+            Precio = 10,
+            Stock = 1,
         };
 
         await repositorio.Agregar(item1);

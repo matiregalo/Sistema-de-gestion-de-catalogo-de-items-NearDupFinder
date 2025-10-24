@@ -19,9 +19,9 @@ namespace ProyectoOb.Infraestructura;
         public async Task ParseItems_DeberiaParsearCorrectamente_UnCsvValido()
         {
             // Arr
-            string csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                         "1,Titulo1,Marca1,Modelo1,Descripcion1,Categoria1,Catalogo1\n" +
-                         "2,Titulo2,Marca2,Modelo2,Descripcion2,Categoria2,Catalogo2";
+            string csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo,10,1,''\n" +
+                         "1,Titulo1,Marca1,Modelo1,Descripcion1,Categoria1,Catalogo1,12,6,''\n" +
+                         "2,Titulo2,Marca2,Modelo2,Descripcion2,Categoria2,Catalogo2,14,5,''";
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
 
             // Act
@@ -60,8 +60,8 @@ namespace ProyectoOb.Infraestructura;
         public async Task ParseItems_DeberiaIgnorarFilasConColumnasInsuficientes()
         {
             // Arr
-            string csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                         "1,Titulo1,Marca1,Modelo1,Descripcion1,Categoria1,Catalogo1\n" +
+            string csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo,10,1,''\n" +
+                         "1,Titulo1,Marca1,Modelo1,Descripcion1,Categoria1,Catalogo1,10,1,''\n" +
                          "2,Titulo2,Marca2";  
 
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
@@ -79,8 +79,8 @@ namespace ProyectoOb.Infraestructura;
         public async Task ParseItems_DeberiaManejarIdInvalidoComoNull()
         {
             // Arrange
-            string csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                         "ABC,TituloX,MarcaX,ModeloX,DescripcionX,CategoriaX,CatalogoX";
+            string csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo,10,1,''\n" +
+                         "ABC,TituloX,MarcaX,ModeloX,DescripcionX,CategoriaX,CatalogoX,10,1,''";
             var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
 
             // Act
