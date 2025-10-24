@@ -237,7 +237,9 @@ namespace NearDupFinder.Aplicacion.Services;
                             continue;
                         }
                         
-                        imagenBase64 = Convert.ToBase64String(imagenBytes);
+                        string contentType = GetContentType(dto.ImagenRuta);
+                        imagenBase64 = $"data:{contentType};base64,{Convert.ToBase64String(imagenBytes)}";
+                       
                     }
                     catch (Exception ex)
                     {
@@ -328,6 +330,24 @@ namespace NearDupFinder.Aplicacion.Services;
        public async Task<bool> ExisteItemConCatalogo(int catalogoId)
        {
            return await _repositorio.ExisteItemConCatalogo(catalogoId);
+       }
+       
+       
+       private string GetContentType(string filePath) {
+         
+           string extension = Path.GetExtension(filePath).ToLowerInvariant();
+           
+           return extension switch
+           {
+               ".jpg" => "image/jpeg",
+               ".jpeg" => "image/jpeg",
+               ".png" => "image/png",
+               ".gif" => "image/gif",
+               ".bmp" => "image/bmp",
+               ".svg" => "image/svg+xml",
+              
+               _ => "application/octet-stream",
+           };
        }
    }
 
