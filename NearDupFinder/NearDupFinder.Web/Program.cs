@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio.Entidades;
@@ -49,6 +50,11 @@ builder.Services.AddScoped<LoginService>();
 builder.Services.AddScoped<ICsvParserService, CsvParserService>();
 builder.Services.AddScoped<IExportacionService, ExportacionService>();
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(connectionString));
+
 
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -69,7 +75,7 @@ builder.Services.AddAuthorizationCore();
  
 builder.Services.AddHttpContextAccessor();
 
-//
+
 builder.Services.AddSingleton<ICatalogoRepositorio, CatalogoRepositorio>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 
