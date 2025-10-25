@@ -1,15 +1,22 @@
 @page "/auditoria"
-@attribute [Authorize(Roles = "Administrador")]  
+@attribute [Authorize(Roles = RolesConstantes.ADMINISTRADOR)]
 
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
-@using NearDupFinder.Dominio.Entidades 
+@using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Interfaces
+@using System.Text
+@using ClosedXML.Excel
+@using NearDupFinder.Aplicacion.Interfaces
+@using System.IO
+
 @inject IAuditoriaService AuditoriaService
+@inject IExportacionService ExportacionService
+@inject IJSRuntime JSRuntime
 
 <PageTitle>Auditoria</PageTitle>
- 
-<AuthorizeView  Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
+
+<AuthorizeView Roles="@RolesConstantes.ADMINISTRADOR">
 <Authorized>
 
 <div class="container mt-4">
@@ -20,19 +27,64 @@
             </h3>
         </div>
         <div class="card-body">
-            @if (logs == null)
+<div class="card mb-4">
+    <div class="card-body bg-light">
+        <h5 class="card-title">Filtrar y Exportar Registros</h5>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label for="startDate" class="form-label">Fecha de Inicio</label>
+                <InputDate id="startDate" class="form-control" @bind-Value="fechaInicio" />
+            </div>
+            <div class="col-md-2">
+                <label for="endDate" class="form-label">Fecha de Fin</label>
+                <InputDate id="endDate" class="form-control" @bind-Value="fechaFin" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">&nbsp;</label> 
+                <div class="d-flex w-100 gap-2">
+                    <button class="btn btn-light w-100" @onclick="Filtrar">
+                        <span class="oi oi-magnifying-glass"></span> Filtrar
+                    </button>
+                    <button class="btn btn-secondary w-100" @onclick="LimpiarFiltro">
+                        <span class="oi oi-reload"></span> Mostrar Todos
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                 <label class="form-label">&nbsp;</label> 
+                 @if (isExporting)
+                {
+                    <button class="btn btn-secondary w-100" disabled>
+                        <span class="spinner-border spinner-border-sm"></span> Exportando...
+                    </button>
+                }
+                else
+                {
+                    <div class="d-flex w-100 gap-2">
+                        <button class="btn btn-success" @onclick="ExportarToCsv">
+                            <span class="oi oi-data-transfer-download"></span> CSV
+                        </button>
+                        <button class="btn btn-primary" @onclick="ExportarToXlsx">
+                            <span class="oi oi-spreadsheet"></span> XLSX
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+            @if (logsTodos == null)
             {
                 <div class="d-flex justify-content-center align-items-center my-5">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Cargando...</span>
-                    </div>
+                    <div class="spinner-border text-primary" role="status"></div>
                     <strong class="ms-3">Cargando registros...</strong>
                 </div>
             }
-            else if (!logs.Any())
+            else if (!logsMostrados.Any())
             {
-                <div class="alert alert-info text-center" role="alert">
-                    No se han encontrado registros en la auditoría.
+                <div class="alert alert-warning text-center" role="alert">
+                    No se han encontrado registros para los filtros seleccionados.
                 </div>
             }
             else
@@ -48,7 +100,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var log in logs)
+                            @foreach (var log in logsMostrados)
                             {
                                 <tr>
                                     <td class="text-nowrap">@log.Timestamp.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
@@ -64,23 +116,92 @@
         </div>
     </div>
 </div>
-  
+
 </Authorized>
 <NotAuthorized>
     <p>No estás autorizado</p>
 </NotAuthorized>
-<Authorizing>
-    <p>Cargando...</p>
-</Authorizing>
 </AuthorizeView>
 
 
 @code {
-    private List<AuditoriaEntry> logs;
+    
+    private List<AuditoriaEntry> logsTodos;
+ 
+    private List<AuditoriaEntry> logsMostrados;
+
+    private DateTime fechaInicio = DateTime.Now.Date.AddDays(-7);
+    private DateTime fechaFin = DateTime.Now.Date.AddDays(1).AddTicks(-1);
+    private bool isExporting = false;
 
     protected override async Task OnInitializedAsync()
     {
+        //Aca hay que pasarla la fecha despues cuando pongamos EF
         var rawLogs = await AuditoriaService.GetLogs();
-        logs = rawLogs.OrderByDescending(l => l.Timestamp).ToList();
+        logsTodos = rawLogs.OrderByDescending(l => l.Timestamp).ToList(); 
+        logsMostrados = new List<AuditoriaEntry>(logsTodos);
+    }
+
+ 
+    private void Filtrar()
+    {
+        logsMostrados = logsTodos
+            .Where(l => l.Timestamp.ToLocalTime().Date >= fechaInicio.Date && l.Timestamp.ToLocalTime().Date <= fechaFin.Date)
+            .ToList();
+    }
+
+  
+    private void LimpiarFiltro()
+    {
+        logsMostrados = new List<AuditoriaEntry>(logsTodos);
+    }
+
+ 
+    private IEnumerable<AuditoriaEntry> GetParaExportar()
+    {
+        return logsTodos
+            .Where(l => l.Timestamp.ToLocalTime().Date >= fechaInicio.Date && l.Timestamp.ToLocalTime().Date <= fechaFin.Date);
+    }
+
+    private async Task ExportarToCsv()
+    {
+        isExporting = true;
+        try
+        {
+            var logsToExport = GetParaExportar();
+
+            if (!logsToExport.Any())
+                return;
+
+            var fileBytes = ExportacionService.GenerarCsv(logsToExport);
+            var base64Data = Convert.ToBase64String(fileBytes);
+            var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.csv";
+            await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64Data);
+        }
+        finally
+        {
+            isExporting = false;
+        }
+    }
+
+    private async Task ExportarToXlsx()
+    {
+        isExporting = true;
+        try
+        {
+            var logsToExport = GetParaExportar();
+
+            if (!logsToExport.Any())
+                return;
+
+            var fileBytes = ExportacionService.GenerarXlsx(logsToExport);
+            var base64Data = Convert.ToBase64String(fileBytes);
+            var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.xlsx";
+            await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64Data);
+        }
+        finally
+        {
+            isExporting = false;
+        }
     }
 }

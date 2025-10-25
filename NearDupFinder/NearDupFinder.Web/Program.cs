@@ -14,6 +14,7 @@ using NearDupFinder.Web.Components;
 
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Services;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Importacion;
 
@@ -46,6 +47,7 @@ builder.Services.AddScoped<Seguridad>();
 builder.Services.AddScoped<LoginService>();
 
 builder.Services.AddScoped<ICsvParserService, CsvParserService>();
+builder.Services.AddScoped<IExportacionService, ExportacionService>();
 
 
 
