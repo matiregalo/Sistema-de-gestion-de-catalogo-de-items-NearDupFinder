@@ -1,5 +1,7 @@
 ﻿
 
+using NearDupFinder.Dominio.Entidades;
+
 namespace NearDupFinder.Aplicacion.Dtos;
 
  
@@ -13,6 +15,20 @@ namespace NearDupFinder.Aplicacion.Dtos;
         public string Password { get; set; } = string.Empty;
         public string ConfirmarPassword { get; set; } = string.Empty;
         public List<string> RolesSeleccionados { get; set; } = new();
+        
+        
+        public UsuarioDto UsuarioToUsuarioDTO(Usuario usuario)
+        {
+            return new UsuarioDto
+            {
+                Id = usuario.Id,
+                Nombre = usuario.Nombre,
+                Apellido = usuario.Apellido,
+                Email = usuario.Email,
+                FechaNacimiento = usuario.FechaNacimiento,
+                RolesSeleccionados = usuario.Roles
+            };
+        }
         
     }
  

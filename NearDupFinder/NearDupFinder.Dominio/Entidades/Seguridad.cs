@@ -34,6 +34,7 @@ public class Seguridad
                 return null;
             }
           
+           
             return usuario;
         }
         catch (Exception ex)

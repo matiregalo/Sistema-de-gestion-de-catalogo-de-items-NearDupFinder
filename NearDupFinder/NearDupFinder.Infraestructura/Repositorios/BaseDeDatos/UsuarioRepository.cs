@@ -30,12 +30,20 @@ public class UsuarioRepository : IUsuarioRepositorio
 
     public async Task<Usuario> Actualizar(Usuario usuario)
     {
-        _context.Entry(usuario).State = EntityState.Modified;
+        var usuarioOriginal = await _context.Usuarios.FindAsync(usuario.Id);
+        
+        if (usuarioOriginal is null)
+        {
+            throw new RepositorioException($"No se encontró un usuario con el Id {usuario.Id}.", null);
+        }
+        
+        _context.Entry(usuarioOriginal).CurrentValues.SetValues(usuario);
+         
         
         try
         {
             await _context.SaveChangesAsync();
-            return usuario;
+            return usuarioOriginal;
         }
         catch (DbUpdateConcurrencyException ex)
         {

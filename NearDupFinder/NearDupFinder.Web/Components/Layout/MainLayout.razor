@@ -1,10 +1,16 @@
 ﻿ @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion.Interfaces
 
-@using NearDupFinder.Web.Auth
+ 
 @inherits LayoutComponentBase
 
-@inject AuthenticationStateProvider AuthStateProvider
-@inject NavigationManager NavManager
+ 
+@inject NavigationManager NavigationManager
+@inject HttpClient Http
+@inject ILoginService ILoginService
+@inject IHttpContextAccessor HttpContextAccessor
+@inject IJSRuntime JS
+
 
 <div class="page">
     <div class="sidebar">
@@ -15,8 +21,12 @@
         <div class="top-row px-4">
             <AuthorizeView>
                 <Authorized>
-                    <a href="javascript:void(0)" @onclick="HandleLogout">Cerrar Sesión (@context.User.Identity?.Name)</a>
-                </Authorized>
+                    <form action="/api/auth/logout" method="post">
+                        <AntiforgeryToken />
+                        <button type="submit" class="nav-link btn btn-link">
+                            Cerrar Sesión (@context.User.Identity?.Name)
+                        </button>
+                    </form>            </Authorized>
             </AuthorizeView>
             </div>
 
@@ -35,12 +45,23 @@
 @code {
     private async Task HandleLogout()
     {
-          var customAuthStateProvider = (CustomAuthenticationStateProvider)AuthStateProvider;
-        
-        
-        await customAuthStateProvider.UpdateAuthenticationState(null);
-        
-         
-        NavManager.NavigateTo("/login", forceLoad: true);
+        try
+        {
+            var response = await Http.PostAsync("api/auth/logout", null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await JS.InvokeVoidAsync("location.replace", "/login");
+            }
+            else
+            {
+                Console.WriteLine("Error al cerrar sesión: " + response.StatusCode);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+
+        }
+      
     }
 }

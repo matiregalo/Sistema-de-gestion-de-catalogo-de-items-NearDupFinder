@@ -26,4 +26,6 @@ public class UsuarioRegistroDto
 
     [Compare("Password", ErrorMessage = "Las contraseñas no coinciden.")]
     public string ConfirmarPassword { get; set; }
+    
+    public List<string> Roles { get; set; } = new();
 }

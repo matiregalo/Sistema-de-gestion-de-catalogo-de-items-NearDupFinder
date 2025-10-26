@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Components.Authorization
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -8,14 +9,20 @@
     <link rel="stylesheet" href="bootstrap/bootstrap.min.css"/>
     <link rel="stylesheet" href="site.css"/>
     <link rel="stylesheet" href="NearDupFinder.Web.styles.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="icon" type="image/png" href="favicon.png"/>
     <HeadOutlet/>
 </head>
 
 <body>
-<Routes @rendermode="InteractiveServer" />
-<script src="_framework/blazor.web.js"></script>
+<CascadingAuthenticationState>
+    <Routes @rendermode="InteractiveServer"/>
+    
+</CascadingAuthenticationState>
 <script src="js/fileUtils.js"></script>
+<script src="js/swal-interop.js"></script>
+<script src="_framework/blazor.web.js"></script>
+
 </body>
 
 </html>
