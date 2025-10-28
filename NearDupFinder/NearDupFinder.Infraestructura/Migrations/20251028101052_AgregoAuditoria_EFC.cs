@@ -12,7 +12,7 @@ namespace NearDupFinder.Infraestructura.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "AuditoriaEntry",
+                name: "Auditorias",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)

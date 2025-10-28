@@ -4,6 +4,7 @@
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Aplicacion.Services
 @using NearDupFinder.Dominio.Entidades
+@inject IJSRuntime JS
 
 @inject IItemService ItemService
 
@@ -48,17 +49,7 @@
                 </ul>
             </div>
         }
-    }
-    
-    
-    @if (mostrarDialogoConfirmacion && archivoSeleccionado != null)
-    {
-        <div class="alert alert-info mt-3">
-            <p>¿Está seguro de que desea importar el archivo <strong>@archivoSeleccionado.Name</strong>?</p>
-            <button class="btn btn-success" @onclick="ConfirmarImportacion">Sí, importar</button>
-            <button class="btn btn-secondary" @onclick="CancelarImportacion">No, cancelar</button>
-        </div>
-    }
+    } 
     
     </Authorized>
     <NotAuthorized>
@@ -73,7 +64,6 @@
     private bool estaCargando = false;
     private ResultadoImportacion? resultado;
     private IBrowserFile? archivoSeleccionado;
-    private bool mostrarDialogoConfirmacion = false;
     private string errorMensaje = string.Empty;
     
     private async Task CargarArchivo(InputFileChangeEventArgs e)
@@ -87,18 +77,21 @@
 
         if (!archivo.Name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
         {
-            errorMensaje = "Por favor, seleccione un archivo con formato .csv";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error",  "Por favor, seleccione un archivo con formato .csv");
             return;
         }
        
-        archivoSeleccionado = archivo;
-        mostrarDialogoConfirmacion = true;
-    }
-    
-    
-    private async Task ConfirmarImportacion()
-    {
-        mostrarDialogoConfirmacion = false; 
+        archivoSeleccionado = archivo; 
+        
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Confirmar importación?",
+            "Los datos del archivo seran ingresados al sistema.",
+            "Sí, guardar");
+
+        if (!confirmado)
+        {
+            return;
+        }
         
         if (archivoSeleccionado == null) 
             return;
@@ -110,14 +103,11 @@
         {
             await using var stream = archivoSeleccionado.OpenReadStream(maxAllowedSize: 1024 * 1024);
             resultado = await ItemService.ImportarItemsDesdeCsv(stream);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "¡Importación exitosa!", "Se importaron @resultado.ItemsImportados ítems.");
         }
         catch (Exception ex)
         {
-            resultado = new ResultadoImportacion
-            {
-                Exitoso = false,
-                Errores = new List<string> { $"Ocurrió un error inesperado: {ex.Message}" }
-            };
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error",  $"Ocurrió un error inesperado: {ex.Message}");
         }
         finally
         {
@@ -125,10 +115,6 @@
             archivoSeleccionado = null; 
         }
     }
-    
-    private void CancelarImportacion()
-    {
-        mostrarDialogoConfirmacion = false;
-        archivoSeleccionado = null;
-    }
+   
+     
 }

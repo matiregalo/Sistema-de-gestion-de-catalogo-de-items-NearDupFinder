@@ -5,8 +5,7 @@ using NearDupFinder.Dominio.Entidades;
  
 using ClosedXML.Excel;
 using System.Text;
- 
-
+using NearDupFinder.Aplicacion.Dtos;
 
 
 namespace NearDupFinder.Aplicacion.Servicios
@@ -14,7 +13,7 @@ namespace NearDupFinder.Aplicacion.Servicios
     public class ExportacionService : IExportacionService
     {
        
-        public byte[] GenerarCsv(IEnumerable<AuditoriaEntry> datos)
+        public byte[] GenerarCsv(IEnumerable<AuditoriaDto> datos)
         {
             if (datos == null || !datos.Any())
             {
@@ -34,7 +33,7 @@ namespace NearDupFinder.Aplicacion.Servicios
         }
 
      
-        public byte[] GenerarXlsx(IEnumerable<AuditoriaEntry> datos)
+        public byte[] GenerarXlsx(IEnumerable<AuditoriaDto> datos)
         {
             if (datos == null || !datos.Any())
             {

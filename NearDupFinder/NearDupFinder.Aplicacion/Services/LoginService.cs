@@ -38,7 +38,7 @@ public class LoginService:ILoginService
         }
         
         var usuarioDto=new UsuarioDto();
-        usuarioDto = usuarioDto.UsuarioToUsuarioDTO(usuario);
+        usuarioDto = UsuarioDto.FromEntity(usuario);
         
         
         var claims = new List<Claim>

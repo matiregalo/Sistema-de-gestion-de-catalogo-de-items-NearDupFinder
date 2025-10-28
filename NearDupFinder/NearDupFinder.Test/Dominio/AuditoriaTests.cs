@@ -158,7 +158,7 @@ public class AuditoriaTests
             new AuditoriaEntry("user2", "Accion 2")
         };
         
-        mockRepo.Setup(repo => repo.GetLogs()).ReturnsAsync(logsEsperados);
+        mockRepo.Setup(repo => repo.GetLogs(null, null)).ReturnsAsync(logsEsperados);
         
         var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
 
@@ -178,7 +178,7 @@ public class AuditoriaTests
         var mockRepo = new Mock<IAuditoriaRepository>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
 
-        mockRepo.Setup(repo => repo.GetLogs()).ReturnsAsync(new List<AuditoriaEntry>());
+        mockRepo.Setup(repo => repo.GetLogs(null, null)).ReturnsAsync(new List<AuditoriaEntry>());
         
         var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
 

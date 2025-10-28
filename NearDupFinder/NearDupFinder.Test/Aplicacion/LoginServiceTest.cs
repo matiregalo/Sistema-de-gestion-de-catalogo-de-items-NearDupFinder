@@ -37,7 +37,7 @@ public class LoginServiceTests
 
         // Assert
         Assert.IsNotNull(resultado);
-        Assert.AreEqual(usuarioExistente.Id, resultado.Id);
+        Assert.AreEqual(usuarioExistente.Id, resultado.Usuario.Id);
     }
 
     [TestMethod]

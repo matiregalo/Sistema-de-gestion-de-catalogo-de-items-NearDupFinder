@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Authorization;
-
+using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 
@@ -32,9 +32,11 @@ public class AuditoriaService: IAuditoriaService
         await _auditoriaRepository.Log(entry);
     }
 
-    public async Task<List<AuditoriaEntry>> GetLogs()
+    public async Task<List<AuditoriaDto>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
     {
-        return await _auditoriaRepository.GetLogs();
+        var auditoriaEntries = await _auditoriaRepository.GetLogs(fechaDesde, fechaHasta);
+        
+        return auditoriaEntries.Select(AuditoriaDto.FromEntity).ToList();
     }
 }
  

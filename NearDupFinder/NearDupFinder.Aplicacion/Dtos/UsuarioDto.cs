@@ -17,7 +17,7 @@ namespace NearDupFinder.Aplicacion.Dtos;
         public List<string> RolesSeleccionados { get; set; } = new();
         
         
-        public UsuarioDto UsuarioToUsuarioDTO(Usuario usuario)
+        public static UsuarioDto FromEntity(Usuario usuario)
         {
             return new UsuarioDto
             {

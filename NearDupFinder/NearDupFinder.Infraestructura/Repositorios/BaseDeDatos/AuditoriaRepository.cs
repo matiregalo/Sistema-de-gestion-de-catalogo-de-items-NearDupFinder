@@ -6,34 +6,37 @@ namespace NearDupFinder.Infraestructura.Repositorios;
 
  public class AuditoriaRepository : IAuditoriaRepository
 {  
-    private readonly ApplicationDbContext _context;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-    public AuditoriaRepository(ApplicationDbContext context)
+    public AuditoriaRepository(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
     
     public async Task Log(AuditoriaEntry entry)
     {
-        _context.Auditorias.Add(entry);
-        await _context.SaveChangesAsync();
+        await using var context = await _contextFactory.CreateDbContextAsync();
+        context.Auditorias.Add(entry);
+        await context.SaveChangesAsync();
     }
 
     public async Task<List<AuditoriaEntry>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
     {
-        var query = _context.Auditorias.AsQueryable();
-        
+        await using var context = await _contextFactory.CreateDbContextAsync();
+    
+        var query = context.Auditorias.AsQueryable();
+    
         if (fechaDesde.HasValue)
         {
             query = query.Where(log => log.Timestamp >= fechaDesde.Value.Date);
         }
-        
+    
         if (fechaHasta.HasValue)
         {
             DateTime fechaHastaFinal = fechaHasta.Value.Date.AddDays(1);
             query = query.Where(log => log.Timestamp < fechaHastaFinal);
         }
-        
+    
         return await query.OrderByDescending(log => log.Timestamp).ToListAsync();
     }
 }
