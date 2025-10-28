@@ -2,6 +2,7 @@ namespace NearDupFinder.Dominio.Entidades;
 
 public class AuditoriaEntry
 {
+    public int Id { get; set; }
     public DateTime Timestamp { get; set; }
     public string Usuario { get; set; }
     public string Accion { get; set; }

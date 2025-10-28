@@ -76,7 +76,7 @@ builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 // Auditoría
-builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
+builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaRepository>();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
 
 // CSV importación/exportación

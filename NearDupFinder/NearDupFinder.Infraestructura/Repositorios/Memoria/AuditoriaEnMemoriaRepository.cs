@@ -13,7 +13,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         return Task.CompletedTask;
     }
 
-    public Task<List<AuditoriaEntry>> GetLogs()
+    public Task<List<AuditoriaEntry>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
     {
          return Task.FromResult(new List<AuditoriaEntry>(_logs));
     }
