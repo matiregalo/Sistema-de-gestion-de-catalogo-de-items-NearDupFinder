@@ -13,138 +13,183 @@ public class UsuarioService : IUsuarioService
     private readonly IUsuarioRepositorio _repositorio;
     private readonly IAuditoriaService _auditoriaService;
 
-    public UsuarioService(IUsuarioRepositorio repositorio, IAuditoriaService auditoriaService)
+    public UsuarioService(IAuditoriaService auditoriaService,IRepositorioFactory fabrica)
     {
-        _repositorio = repositorio;
         _auditoriaService = auditoriaService;
+        _repositorio = fabrica.CrearUsuarioRepositorio();
     }
+   
+   
 
     #region Métodos Públicos (Consumidos por la capa Web/API)
 
     public async Task<IEnumerable<UsuarioDto>> ObtenerTodos()
     {
-        var usuarios = await _repositorio.ObtenerTodos();
-        var lista=new List<UsuarioDto>();
-        
-        foreach (var usuario in usuarios)
+        try
         {
-             lista.Add(UsuarioToUsuarioDTO(usuario));
+            var usuarios = await _repositorio.ObtenerTodos();
+            return usuarios.Select(UsuarioToUsuarioDTO).ToList();
         }
-        
-        return lista;
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al obtener la lista de usuarios.", ex);
+        }
     }
 
     public async Task<UsuarioDto?> ObtenerPorId(int id)
     {
-        if (id <= 0) 
-            return null;
-        
-        var usuario = await _repositorio.ObtenerPorId(id);
-        
-        return usuario == null ? null : UsuarioToUsuarioDTO(usuario);
+        try
+        {
+            if (id <= 0)
+                throw new ArgumentException("El ID de usuario no es válido.");
+
+            var usuario = await _repositorio.ObtenerPorId(id);
+            return usuario == null ? null : UsuarioToUsuarioDTO(usuario);
+        }
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al buscar el usuario por ID.", ex);
+        }
     }
 
     public async Task<UsuarioDto?> ObtenerPorEmail(string email)
     {
-        if (string.IsNullOrWhiteSpace(email)) 
-            return null;
-        
-        var usuario = await _repositorio.ObtenerPorEmail(email.Trim());
-        
-        return usuario == null ? null : UsuarioToUsuarioDTO(usuario);
+        try
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                throw new ArgumentException("El email no puede estar vacío.");
+
+            var usuario = await _repositorio.ObtenerPorEmail(email.Trim());
+            return usuario == null ? null : UsuarioToUsuarioDTO(usuario);
+        }
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al buscar el usuario por email.", ex);
+        }
     }
 
     public async Task<UsuarioDto> Agregar(UsuarioRegistroDto dto)
     {
-        // Mapeo DTO de entrada a usuario dominio
-        var nuevoUsuario = new Usuario(0, dto.Nombre, dto.Apellido, dto.Email.Trim(), dto.FechaNacimiento);
-        nuevoUsuario.PasswordHash = PasswordHasher.Hash(dto.Password);
-        nuevoUsuario.Roles = dto.Roles;
+        try
+        {
+            var nuevoUsuario = new Usuario(0, dto.Nombre, dto.Apellido, dto.Email.Trim(), dto.FechaNacimiento);
+            nuevoUsuario.PasswordHash = PasswordHasher.Hash(dto.Password);
+            nuevoUsuario.Roles = dto.Roles;
 
-        // validar entidad 
-        await ValidarUsuarioParaCreacion(nuevoUsuario);
+            await ValidarUsuarioParaCreacion(nuevoUsuario);
 
-        // guardo entidad a traves del repositorio
-        var usuarioCreado = await _repositorio.Agregar(nuevoUsuario);
+            var usuarioCreado = await _repositorio.Agregar(nuevoUsuario);
+            await AuditarCreacion(usuarioCreado);
 
-        // registro la  auditoría
-        await AuditarCreacion(usuarioCreado);
-
-        // devuelve dto seguro 
-        return UsuarioToUsuarioDTO(usuarioCreado);
+            return UsuarioToUsuarioDTO(usuarioCreado);
+        }
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("No se pudo crear el usuario debido a un error de base de datos.", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new UsuarioException("Error inesperado al crear el usuario.", ex);
+        }
     }
 
     public async Task<UsuarioDto> Actualizar(int id, UsuarioDto dto)
     {
-        var usuarioOriginal = await _repositorio.ObtenerPorId(id);
-        
-        if (usuarioOriginal == null)
+        try
         {
-            throw new InvalidOperationException("Usuario no encontrado.");
+            var usuarioOriginal = await _repositorio.ObtenerPorId(id);
+
+            if (usuarioOriginal == null)
+                throw new UsuarioException("Usuario no encontrado.",null);
+
+            var estadoPrevioLog = UsuarioToUsuarioDTO(usuarioOriginal);
+            AplicarCambiosDesdeDto(usuarioOriginal, dto);
+
+            await ValidarUsuarioParaActualizacion(usuarioOriginal);
+            var usuarioEditado = await _repositorio.Actualizar(usuarioOriginal);
+            await AuditarActualizacion(estadoPrevioLog, usuarioEditado);
+
+            return UsuarioToUsuarioDTO(usuarioEditado);
         }
-       
-        var estadoPrevioLog = UsuarioToUsuarioDTO(usuarioOriginal);
-        
-        AplicarCambiosDesdeDto(usuarioOriginal, dto);
-      
-        await ValidarUsuarioParaActualizacion(usuarioOriginal);
-       
-        var usuarioEditado = await _repositorio.Actualizar(usuarioOriginal);
-      
-        await AuditarActualizacion(estadoPrevioLog, usuarioEditado);
-      
-        return UsuarioToUsuarioDTO(usuarioEditado);
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al actualizar el usuario en la base de datos.", ex);
+        }
+        catch (Exception ex)
+        {
+            throw new UsuarioException("Error inesperado al actualizar el usuario.", ex);
+        }
     }
 
     public async Task<bool> Eliminar(int id)
     {
-        if (id <= 0) 
-            return false;
-
-        var usuario = await _repositorio.ObtenerPorId(id);
-        
-        if (usuario == null) 
-            return false;
-
-        if (usuario.Email.Equals(RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, StringComparison.OrdinalIgnoreCase))
+        try
         {
-            throw new Exception("No se puede eliminar al usuario administrador principal del sistema.");
+            if (id <= 0)
+                throw new ArgumentException("El ID no es válido.");
+
+            var usuario = await _repositorio.ObtenerPorId(id);
+            if (usuario == null)
+                return false;
+
+            if (usuario.Email.Equals(RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, StringComparison.OrdinalIgnoreCase))
+                throw new UsuarioException("No se puede eliminar al usuario administrador principal.", null);
+
+            var eliminado = await _repositorio.Eliminar(id);
+
+            if (eliminado)
+                await AuditarEliminacion(usuario);
+
+            return eliminado;
         }
-
-        var eliminado = await _repositorio.Eliminar(id);
-
-        if (eliminado)
+        catch (RepositorioException ex)
         {
-            await AuditarEliminacion(usuario);
+            throw new UsuarioException("Error al eliminar el usuario en la base de datos.", ex);
         }
-        return eliminado;
+        catch (Exception ex)
+        {
+            throw new UsuarioException("Error inesperado al eliminar el usuario.", ex);
+        }
     }
 
     public async Task<bool> ExisteEmail(string email)
     {
-        if (string.IsNullOrWhiteSpace(email)) 
-            return false;
-        
-        return await _repositorio.ExisteEmail(email.Trim());
+        try
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return false;
+
+            return await _repositorio.ExisteEmail(email.Trim());
+        }
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al verificar la existencia del email.", ex);
+        }
     }
 
     public async Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir)
     {
-        return await _repositorio.ExisteEmailExcluyendoId(email, idExcluir);
+        try
+        {
+            return await _repositorio.ExisteEmailExcluyendoId(email, idExcluir);
+        }
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al verificar el email en la actualización.", ex);
+        }
     }
 
     public async Task<IEnumerable<UsuarioDto>> ObtenerPorRol(string rol)
     {
-        var usuarios = await _repositorio.ObtenerPorRol(rol);
-       
-        var lista=new List<UsuarioDto>();
-        
-        foreach (var usuario in usuarios)
+        try
         {
-            lista.Add(UsuarioToUsuarioDTO(usuario));
+            var usuarios = await _repositorio.ObtenerPorRol(rol);
+            return usuarios.Select(UsuarioToUsuarioDTO).ToList();
         }
-        
-        return lista;
+        catch (RepositorioException ex)
+        {
+            throw new UsuarioException("Error al obtener los usuarios por rol.", ex);
+        }
     }
     
     public async Task<IEnumerable<UsuarioDto>> ObtenerAdministradores()
@@ -180,7 +225,7 @@ public class UsuarioService : IUsuarioService
         {
             if (entidad.Nombre != dto.Nombre || entidad.Apellido != dto.Apellido || !entidad.Email.Equals(dto.Email, StringComparison.OrdinalIgnoreCase))
             {
-                throw new UsuarioException("No se puede modificar el nombre, apellido o email del usuario administrador principal.");
+                throw new UsuarioException("No se puede modificar el nombre, apellido o email del usuario administrador principal.", null);
             }
         }
 

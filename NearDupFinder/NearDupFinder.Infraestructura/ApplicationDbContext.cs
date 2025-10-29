@@ -8,6 +8,10 @@ public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
+        if (Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
+        {
+        
+        }
     } 
     
     public DbSet<Usuario> Usuarios { get; set; }

@@ -12,8 +12,8 @@ public class UsuarioServiceTests
     private Mock<IUsuarioRepositorio> _mockRepositorio;
     private Mock<IAuditoriaService> _mockAuditoria;
     private UsuarioService _usuarioService;
-
-    
+    private Mock<IRepositorioFactory> _mockFabrica;
+     
     private UsuarioDto _usuarioDtoDePrueba;
     private Usuario _usuarioDePrueba;
     private UsuarioRegistroDto _usuarioRegistroDtoDePrueba;
@@ -23,7 +23,7 @@ public class UsuarioServiceTests
     {
         _mockRepositorio = new Mock<IUsuarioRepositorio>();
         _mockAuditoria = new Mock<IAuditoriaService>();
-        _usuarioService = new UsuarioService(_mockRepositorio.Object, _mockAuditoria.Object);
+        _usuarioService = new UsuarioService(_mockAuditoria.Object, _mockFabrica.Object);
 
         _usuarioDePrueba = new Usuario
         {
@@ -140,8 +140,9 @@ public class UsuarioServiceTests
         _mockRepositorio.Setup(r => r.Actualizar(usuarioEditado)).ReturnsAsync(usuarioEditado);
         _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
 
+        var usuarioEditadoDto = UsuarioDto.FromEntity(usuarioEditado);
         // Act
-        var resultado = await _usuarioService.Actualizar(usuarioEditado);
+        var resultado = await _usuarioService.Actualizar(usuarioOriginal.Id,usuarioEditadoDto);
 
         // Assert
         Assert.AreEqual("Juan Carlos", resultado.Nombre);
@@ -155,9 +156,10 @@ public class UsuarioServiceTests
         _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_usuarioDePrueba);
         _mockRepositorio.Setup(r => r.Actualizar(_usuarioDePrueba)).ReturnsAsync(_usuarioDePrueba);
         _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
-
+        var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
+        
         // Act
-        await _usuarioService.Actualizar(_usuarioDePrueba);
+        await _usuarioService.Actualizar(usuarioDto.Id,usuarioDto);
 
         // Assert
         _mockAuditoria.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
@@ -224,6 +226,7 @@ public async Task Actualizar_SinCambiosEnElUsuario_NoDebeLlamarAlServicioDeAudit
         Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO } 
     };
 
+    var usuarioDto= UsuarioDto.FromEntity(usuarioSinCambios);
     
     _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(usuarioSinCambios);
     _mockRepositorio.Setup(r => r.Actualizar(usuarioSinCambios)).ReturnsAsync(usuarioSinCambios);
@@ -231,7 +234,7 @@ public async Task Actualizar_SinCambiosEnElUsuario_NoDebeLlamarAlServicioDeAudit
     _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
 
     // Act
-    await _usuarioService.Actualizar(usuarioSinCambios);
+    await _usuarioService.Actualizar(usuarioDto.Id,usuarioDto);
 
     // Assert
     
@@ -248,9 +251,11 @@ public async Task Actualizar_CuandoSoloCambianLosRoles_DebeRegistrarEnAuditoria(
     _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(usuarioOriginal);
     _mockRepositorio.Setup(r => r.Actualizar(usuarioEditado)).ReturnsAsync(usuarioEditado);
     _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
+    var usuarioDto= UsuarioDto.FromEntity(usuarioEditado);
 
+    
     // Act
-    await _usuarioService.Actualizar(usuarioEditado);
+    await _usuarioService.Actualizar(usuarioDto.Id,usuarioDto);
 
     // Assert
      _mockAuditoria.Verify(a => a.LogAccion(
@@ -264,9 +269,10 @@ public async Task Agregar_ConEmailFormatoInvalido_DebeLanzarArgumentException()
 {
     // Arrange
     _usuarioDePrueba.Email = "email-invalido";
-
+    var usuarioDto= UsuarioRegistroDto.FromEntity(_usuarioDePrueba);
+    
     // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(_usuarioDePrueba));
+    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
     Assert.AreEqual("El formato del email no es válido.", ex.Message);
 }
 
@@ -275,9 +281,10 @@ public async Task Agregar_ConUsuarioSinRoles_DebeLanzarArgumentException()
 {
     // Arrange
      _usuarioDePrueba.Roles = new List<string>();  
-
+     var usuarioDto= UsuarioRegistroDto.FromEntity(_usuarioDePrueba);
+     
     // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(_usuarioDePrueba));
+    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
     Assert.AreEqual("El usuario debe tener al menos un rol asignado.", ex.Message);
 }
 
@@ -286,9 +293,10 @@ public async Task Agregar_ConRolInvalido_DebeLanzarArgumentException()
 {
     // Arrange
     _usuarioDePrueba.Roles = new List<string> { "RolQueNoExiste" };
+    var usuarioDto= UsuarioRegistroDto.FromEntity(_usuarioDePrueba);
 
     // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(_usuarioDePrueba));
+    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
     Assert.AreEqual("El rol 'RolQueNoExiste' no es válido.", ex.Message);
 }
 
@@ -299,8 +307,11 @@ public async Task Actualizar_CuandoUsuarioNoExiste_DebeLanzarInvalidOperationExc
     // Arrange
      _mockRepositorio.Setup(r => r.ObtenerPorId(_usuarioDePrueba.Id)).ReturnsAsync((Usuario?)null);
 
+     var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
+
+     
     // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _usuarioService.Actualizar(_usuarioDePrueba));
+    var ex = await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _usuarioService.Actualizar(usuarioDto.Id, usuarioDto));
     Assert.AreEqual("Usuario no encontrado.", ex.Message);
 }
 

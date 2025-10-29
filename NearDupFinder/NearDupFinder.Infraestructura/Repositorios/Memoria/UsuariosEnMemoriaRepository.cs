@@ -102,7 +102,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
             _usuarios[index] = entidad;
             return Task.FromResult(entidad);
         }
-        throw new UsuarioException($"Usuario con ID {entidad.Id} no encontrado");
+        throw new UsuarioException($"Usuario con ID {entidad.Id} no encontrado", null);
     }
 
  

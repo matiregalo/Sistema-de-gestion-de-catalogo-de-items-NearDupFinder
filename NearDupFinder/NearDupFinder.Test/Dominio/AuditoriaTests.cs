@@ -24,9 +24,10 @@ public class AuditoriaTests
     public async Task LogAccion_Automatico_DebeObtenerUsuarioDelContextoYPasarAlRepositorio()
     {
         // Arr
-        var mockRepo = new Mock<IAuditoriaRepository>();
-        var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
         
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+        var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
+        var mockRepo =new Mock<IAuditoriaRepositorio>();
         var userEmail = "usuario.logueado@test.com";
         var claims = new[] { new Claim(ClaimTypes.Email, userEmail) };
         var identity = new ClaimsIdentity(claims, "TestAuthentication");
@@ -37,7 +38,7 @@ public class AuditoriaTests
             .Setup(x => x.GetAuthenticationStateAsync())
             .ReturnsAsync(authState);
 
-        var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        var service = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
         
         var accion = "Item YYYYYYY modificado";
         var detalles = "Campo 'XXXX' cambiado de Z a y.";
@@ -58,8 +59,9 @@ public class AuditoriaTests
     public async Task LogAccion_SinUsuarioAutenticado_DebeUsarSistema()
     {
         // Arr
-        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
         
         var identity = new ClaimsIdentity();
         var claimsPrincipal = new ClaimsPrincipal(identity);
@@ -69,8 +71,8 @@ public class AuditoriaTests
             .Setup(x => x.GetAuthenticationStateAsync())
             .ReturnsAsync(authState);
 
-        var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
-        
+        var service = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
+
         var accion = "Acción del sistema";
         var detalles = "Detalle automático";
 
@@ -89,9 +91,10 @@ public class AuditoriaTests
     public async Task LogAccion_UsuarioSinClaimEmail_DebeUsarNombreOSistema()
     {
         // Arr
-        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
-        
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+
         var userName = "JuanPerez";
         var claims = new[] { new Claim(ClaimTypes.Name, userName) };
         var identity = new ClaimsIdentity(claims, "TestAuthentication");
@@ -102,7 +105,7 @@ public class AuditoriaTests
             .Setup(x => x.GetAuthenticationStateAsync())
             .ReturnsAsync(authState);
 
-        var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        var service = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
         
         var accion = "Acción sin email";
 
@@ -119,9 +122,10 @@ public class AuditoriaTests
     public async Task LogAccion_ClaimEmailMinuscula_DebeReconocerlo()
     {
         // Arr
-        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
-        
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+
         var userEmail = "usuario@test.com";
         var claims = new[] { new Claim("email", userEmail) }; 
         var identity = new ClaimsIdentity(claims, "TestAuthentication");
@@ -132,7 +136,7 @@ public class AuditoriaTests
             .Setup(x => x.GetAuthenticationStateAsync())
             .ReturnsAsync(authState);
 
-        var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        var service = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
         
         var accion = "Test email minúscula";
 
@@ -149,8 +153,9 @@ public class AuditoriaTests
     public async Task GetLogs_DebeDevolverLaListaDelRepositorio()
     {
         // Arr
-        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
 
         var logsEsperados = new List<AuditoriaEntry>
         {
@@ -160,7 +165,7 @@ public class AuditoriaTests
         
         mockRepo.Setup(repo => repo.GetLogs(null, null)).ReturnsAsync(logsEsperados);
         
-        var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        var service = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
 
         // Act
         var logsRecibidos = await service.GetLogs();
@@ -175,12 +180,13 @@ public class AuditoriaTests
     public async Task GetLogs_ListaVacia_DebeRetornarListaVacia()
     {
         // Arr
-        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
 
         mockRepo.Setup(repo => repo.GetLogs(null, null)).ReturnsAsync(new List<AuditoriaEntry>());
         
-        var service = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        var service = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
 
         // Act
         var logsRecibidos = await service.GetLogs();

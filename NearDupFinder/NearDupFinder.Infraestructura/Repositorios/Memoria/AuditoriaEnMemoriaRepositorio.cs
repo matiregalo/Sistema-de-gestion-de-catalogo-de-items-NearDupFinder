@@ -3,7 +3,7 @@ using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 
- public class AuditoriaEnMemoriaRepository : IAuditoriaRepository
+ public class AuditoriaEnMemoriaRepositorio : IAuditoriaRepositorio
 {
     private readonly List<AuditoriaEntry> _logs = new List<AuditoriaEntry>();
 

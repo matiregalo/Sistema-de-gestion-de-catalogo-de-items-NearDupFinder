@@ -15,33 +15,30 @@ public class Usuario
     public bool TieneRol(string rol) => Roles.Contains(rol);
     public bool EsAdministrador => TieneRol(RolesConstantes.ADMINISTRADOR);
     public bool EsRevisor => TieneRol(RolesConstantes.REVISOR_CATALOGO);
-    
-    
     public Usuario()
     {
         
     }
-    
     public Usuario(int id,string nombre, string apellido, string email, DateTime fechaNacimiento,string passwordHash="",List<string> roles=null )
     {
         if (string.IsNullOrWhiteSpace(nombre))
         {
-            throw new UsuarioException("El nombre no puede ser vacío.");
+            throw new UsuarioException("El nombre no puede ser vacío.", null);
         }
       
         if (string.IsNullOrWhiteSpace(apellido))
         {
-            throw new UsuarioException("El apellido no puede ser vacío.");
+            throw new UsuarioException("El apellido no puede ser vacío.",null);
         }
        
         if (!Validador.IsEmailValido(email))
         {
-            throw new UsuarioException("El formato del email no es válido.");
+            throw new UsuarioException("El formato del email no es válido.",null);
         }
         
         if (fechaNacimiento > DateTime.Today)
         {
-            throw new UsuarioException("La fecha de nacimiento no puede ser mayor a la actual.");
+            throw new UsuarioException("La fecha de nacimiento no puede ser mayor a la actual.",null);
         }
         this.Id = id;   
         this.Nombre = nombre;

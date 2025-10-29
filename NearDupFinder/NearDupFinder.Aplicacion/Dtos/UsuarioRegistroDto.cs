@@ -1,3 +1,5 @@
+using NearDupFinder.Dominio.Entidades;
+
 namespace NearDupFinder.Aplicacion.Dtos;
 
  
@@ -28,4 +30,17 @@ public class UsuarioRegistroDto
     public string ConfirmarPassword { get; set; }
     
     public List<string> Roles { get; set; } = new();
+    
+    public static UsuarioRegistroDto FromEntity(Usuario usuario)
+    {
+        return new UsuarioRegistroDto
+        { 
+            Nombre = usuario.Nombre,
+            Apellido = usuario.Apellido,
+            Email = usuario.Email,
+            FechaNacimiento = usuario.FechaNacimiento,
+            Roles = usuario.Roles
+        };
+    }
+    
 }

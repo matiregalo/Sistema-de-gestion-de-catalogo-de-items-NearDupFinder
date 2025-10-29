@@ -40,10 +40,10 @@
                 <label for="endDate" class="form-label">Fecha de Fin</label>
                 <InputDate id="endDate" class="form-control" @bind-Value="fechaFin" />
             </div>
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <label class="form-label">&nbsp;</label> 
                 <div class="d-flex w-100 gap-2">
-                    <button class="btn btn-light w-100" @onclick="Filtrar">
+                    <button class="btn btn-info w-100 text-white" @onclick="Filtrar">
                         <span class="oi oi-magnifying-glass"></span> Filtrar
                     </button>
                     <button class="btn btn-secondary w-100" @onclick="LimpiarFiltro">
@@ -51,7 +51,7 @@
                     </button>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                  <label class="form-label">&nbsp;</label> 
                  @if (isExporting)
                 {
@@ -62,10 +62,10 @@
                 else
                 {
                     <div class="d-flex w-100 gap-2">
-                        <button class="btn btn-success" @onclick="ExportarToCsv">
+                        <button class="btn btn-success w-100" @onclick="ExportarToCsv">
                             <span class="oi oi-data-transfer-download"></span> CSV
                         </button>
-                        <button class="btn btn-primary" @onclick="ExportarToXlsx">
+                        <button class="btn btn-primary w-100" @onclick="ExportarToXlsx">
                             <span class="oi oi-spreadsheet"></span> XLSX
                         </button>
                     </div>
@@ -144,11 +144,9 @@
     }
 
  
-    private void Filtrar()
+    private async Task Filtrar()
     {
-        logsMostrados = logsTodos
-            .Where(l => l.Timestamp.ToLocalTime().Date >= fechaInicio.Date && l.Timestamp.ToLocalTime().Date <= fechaFin.Date)
-            .ToList();
+        logsMostrados =  await AuditoriaService.GetLogs(fechaInicio,fechaFin);
     }
 
   
@@ -157,24 +155,17 @@
         logsMostrados = new List<AuditoriaDto>(logsTodos);
     }
 
- 
-    private IEnumerable<AuditoriaDto> GetParaExportar()
-    {
-        return logsTodos
-            .Where(l => l.Timestamp.ToLocalTime().Date >= fechaInicio.Date && l.Timestamp.ToLocalTime().Date <= fechaFin.Date);
-    }
+  
 
     private async Task ExportarToCsv()
     {
         isExporting = true;
         try
-        {
-            var logsToExport = GetParaExportar();
-
-            if (!logsToExport.Any())
+        { 
+            if (!logsMostrados.Any())
                 return;
 
-            var fileBytes = ExportacionService.GenerarCsv(logsToExport);
+            var fileBytes = ExportacionService.GenerarCsv(logsMostrados);
             var base64Data = Convert.ToBase64String(fileBytes);
             var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.csv";
             await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64Data);
@@ -189,13 +180,11 @@
     {
         isExporting = true;
         try
-        {
-            var logsToExport = GetParaExportar();
-
-            if (!logsToExport.Any())
+        { 
+            if (!logsMostrados.Any())
                 return;
 
-            var fileBytes = ExportacionService.GenerarXlsx(logsToExport);
+            var fileBytes = ExportacionService.GenerarXlsx(logsMostrados);
             var base64Data = Convert.ToBase64String(fileBytes);
             var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.xlsx";
             await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64Data);

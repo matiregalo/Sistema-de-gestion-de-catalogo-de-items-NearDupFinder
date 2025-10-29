@@ -1,0 +1,9 @@
+namespace NearDupFinder.Dominio.Interfaces;
+
+ 
+    public interface IRepositorioFactory
+    {
+        IUsuarioRepositorio CrearUsuarioRepositorio();
+        IAuditoriaRepositorio CrearAuditoriaRepositorio();
+    }
+ 

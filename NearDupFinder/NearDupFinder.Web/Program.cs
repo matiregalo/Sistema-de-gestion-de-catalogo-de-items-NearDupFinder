@@ -38,6 +38,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+//Fabrica
+builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>();
+
 // Autorización
 builder.Services.AddAuthorizationCore();
 builder.Services.AddAuthorization();
@@ -72,11 +75,11 @@ builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceS
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
 // Usuarios
-builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 
 // Auditoría
-builder.Services.AddScoped<IAuditoriaRepository, AuditoriaRepository>();
+builder.Services.AddScoped<IAuditoriaRepositorio, AuditoriaRepositorio>();
 builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
 
 // CSV importación/exportación

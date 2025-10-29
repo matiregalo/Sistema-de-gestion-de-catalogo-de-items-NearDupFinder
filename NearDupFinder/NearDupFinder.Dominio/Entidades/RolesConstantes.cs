@@ -11,6 +11,7 @@ public static class RolesConstantes
     public static readonly List<string> TodosLosRoles = new()
     {
         ADMINISTRADOR,
-        REVISOR_CATALOGO
+        REVISOR_CATALOGO,
+        OPERARIO
     };
 }
