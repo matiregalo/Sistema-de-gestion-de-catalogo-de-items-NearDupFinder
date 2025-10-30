@@ -18,25 +18,21 @@
 <AuthorizeView Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
 <Authorized>
     
-    <div class="card shadow-sm">
-        <div class="card-header bg-light">
-            <div class="row">
-                <div class="col">
-                    <h2>
-                        <span class="oi oi-people me-2"></span>
-                        Gestión de Usuarios
-                    </h2>
-                </div>
-                <div class="col-auto">
-                    <button class="btn btn-primary" @onclick="NuevoUsuario">
-                        <span class="oi oi-plus me-1"></span>
-                        Nuevo Usuario
-                    </button>
-                </div>
-            </div>
+    <div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>
+                <span class="oi oi-people me-2"></span>
+                Gestión de Usuarios
+            </h2>
         </div>
-        
-    
+        <div class="col-auto">
+            <button class="btn btn-primary" @onclick="NuevoUsuario">
+                <span class="oi oi-plus me-1"></span>
+                Nuevo Usuario
+            </button>
+        </div>
+    </div> 
 
         @if (mostrarFormulario)
         {
@@ -116,16 +112,39 @@
         }
 
         <div class="card">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h5 class="mb-0">
+                            Lista de Usuarios
+                            @if (usuariosFiltrados != null)
+                            {
+                                <span class="badge bg-secondary ms-2">@usuariosFiltrados.Count</span>
+                            }
+                        </h5>
+                    </div>
+                    <div class="col-auto">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <span class="oi oi-magnifying-glass"></span>
+                            </span>
+                            <input type="text" class="form-control" placeholder="Buscar..." @bind="filtro" @oninput="FiltrarUsuarios" />
+
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead class="table-light">
-                            <tr>
-                                <th>Nombre Completo</th>
-                                <th>Email</th>
-                                <th>Roles</th>
-                                <th width="120">Acciones</th>
-                            </tr>
+                        <tr>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Roles</th>
+                            <th width="120">Acciones</th>
+                        </tr>
                         </thead>
                         <tbody>
                         @if (usuariosFiltrados?.Any() == true)
@@ -156,7 +175,7 @@
                         }
                         else
                         {
-                            }
+                        }
                         </tbody>
                     </table>
                 </div>
@@ -192,6 +211,29 @@
         await CargarUsuarios();
     }
 
+    
+    private void FiltrarUsuarios(ChangeEventArgs e)
+    {
+        filtro = e.Value?.ToString() ?? "";
+
+        if (todosLosUsuarios == null) return;
+
+        if (string.IsNullOrWhiteSpace(filtro))
+        {
+            usuariosFiltrados = todosLosUsuarios;
+        }
+        else
+        {
+            var filtroLower = filtro.ToLower();
+            usuariosFiltrados = todosLosUsuarios.Where(u =>             
+                u.Email.ToLower().Contains(filtroLower) ||
+                u.Roles.Any(r => r.ToLower().Contains(filtroLower))
+            ).ToList();
+        }
+
+        StateHasChanged();
+    }
+    
     private async Task CargarUsuarios()
     {
         cargando = true;

@@ -54,7 +54,7 @@ namespace NearDupFinder.Test.Aplicacion
             await _service.LogAccion(accion, detalles);
 
             // Assert
-            _mockRepo.Verify(repo => repo.Log(It.Is<AuditoriaEntry>(
+            _mockRepo.Verify(repo => repo.Log(It.Is<Auditoria>(
                 e => e.Usuario == userEmail &&
                      e.Accion == accion &&
                      e.Detalles == detalles &&
@@ -80,7 +80,7 @@ namespace NearDupFinder.Test.Aplicacion
             await _service.LogAccion(accion, detalles);
 
             // Assert
-            _mockRepo.Verify(repo => repo.Log(It.Is<AuditoriaEntry>(
+            _mockRepo.Verify(repo => repo.Log(It.Is<Auditoria>(
                 e => e.Usuario == "Sistema" &&
                      e.Accion == accion &&
                      e.Detalles == detalles
@@ -105,7 +105,7 @@ namespace NearDupFinder.Test.Aplicacion
             await _service.LogAccion(accion);
 
             // Assert
-            _mockRepo.Verify(repo => repo.Log(It.Is<AuditoriaEntry>(
+            _mockRepo.Verify(repo => repo.Log(It.Is<Auditoria>(
                 e => e.Usuario == userName &&
                      e.Accion == accion
             )), Times.Once);
@@ -129,7 +129,7 @@ namespace NearDupFinder.Test.Aplicacion
             await _service.LogAccion(accion);
 
             // Assert
-            _mockRepo.Verify(repo => repo.Log(It.Is<AuditoriaEntry>(
+            _mockRepo.Verify(repo => repo.Log(It.Is<Auditoria>(
                 e => e.Usuario == userEmail
             )), Times.Once);
         }
@@ -138,10 +138,10 @@ namespace NearDupFinder.Test.Aplicacion
         public async Task GetLogs_DebeDevolverLaListaDelRepositorio()
         {
             // Arrange
-            var logsEsperados = new List<AuditoriaEntry>
+            var logsEsperados = new List<Auditoria>
             {
-                new AuditoriaEntry("user1", "Accion 1"),
-                new AuditoriaEntry("user2", "Accion 2")
+                new Auditoria("user1", "Accion 1"),
+                new Auditoria("user2", "Accion 2")
             };
 
             _mockRepo.Setup(repo => repo.GetLogs(null, null))
@@ -161,7 +161,7 @@ namespace NearDupFinder.Test.Aplicacion
         {
             // Arrange
             _mockRepo.Setup(repo => repo.GetLogs(null, null))
-                     .ReturnsAsync(new List<AuditoriaEntry>());
+                     .ReturnsAsync(new List<Auditoria>());
 
             // Act
             var logsRecibidos = await _service.GetLogs();

@@ -15,46 +15,28 @@ public class ApplicationDbContext : DbContext
     } 
     
     public DbSet<Usuario> Usuarios { get; set; }
-    public DbSet<AuditoriaEntry> Auditorias { get; set; }
+    public DbSet<Auditoria> Auditorias { get; set; }
     
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        base.OnModelCreating(modelBuilder);
- 
-        modelBuilder.Entity<Usuario>().HasData(
-            new Usuario
-            {
-                Id = 1, 
-                Email = "admin@gmail.com",
-                PasswordHash = PasswordHasher.Hash("1234"),  
-                Nombre = "Admin",
-                Apellido = "",
-                FechaNacimiento = new DateTime(1970, 01, 01),
-                Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
-            },
-            new Usuario
-            {
-                Id = 2,  
-                Email = "user@gmail.com",
-                PasswordHash = PasswordHasher.Hash("1234"),  
-                Nombre = "Usuario",
-                Apellido = "Revisor",
-                FechaNacimiento = new DateTime(1981, 01, 01),
-                Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO }
-            }
-        );
- 
-        // --- FIN DEL CÓDIGO PARA SEMBRAR DATOS ---
-
-        // Tu otra configuración, como la conversión de Roles a JSON, va aquí también.
+        base.OnModelCreating(modelBuilder); 
+        
         modelBuilder.Entity<Usuario>(entity =>
         {
             entity.Property(e => e.Roles)
                 .HasConversion(
                     v => System.Text.Json.JsonSerializer.Serialize(v, (System.Text.Json.JsonSerializerOptions)null),
                     v => System.Text.Json.JsonSerializer.Deserialize<List<string>>(v, (System.Text.Json.JsonSerializerOptions)null)
+                )
+                .Metadata.SetValueComparer(
+                    new Microsoft.EntityFrameworkCore.ChangeTracking.ValueComparer<List<string>>(
+                        (c1, c2) => c1.SequenceEqual(c2),  
+                        c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.GetHashCode())), 
+                        c => c.ToList()  
+                    )
                 );
+    
             entity.HasIndex(u => u.Email).IsUnique();
         });
     }

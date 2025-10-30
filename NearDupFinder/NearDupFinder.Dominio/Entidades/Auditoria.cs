@@ -1,6 +1,6 @@
 namespace NearDupFinder.Dominio.Entidades;
 
-public class AuditoriaEntry
+public class Auditoria
 {
     public int Id { get; set; }
     public DateTime Timestamp { get; set; }
@@ -8,7 +8,7 @@ public class AuditoriaEntry
     public string Accion { get; set; }
     public string Detalles { get; set; }
     
-    public AuditoriaEntry(string usuario, string accion, string detalles = "")
+    public Auditoria(string usuario, string accion, string detalles = "")
     {
         this.Timestamp = DateTime.UtcNow;
         this.Usuario = usuario;  
@@ -16,7 +16,7 @@ public class AuditoriaEntry
         this.Detalles = detalles;
     }
     
-    public AuditoriaEntry()
+    public Auditoria()
     {
         
     }

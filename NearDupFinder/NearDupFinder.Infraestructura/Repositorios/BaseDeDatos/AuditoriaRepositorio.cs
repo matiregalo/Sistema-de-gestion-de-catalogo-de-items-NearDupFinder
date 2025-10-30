@@ -14,7 +14,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         _contextFactory = contextFactory;
     }
     
-    public async Task Log(AuditoriaEntry entry)
+    public async Task Log(Auditoria entry)
     {
         try
         {
@@ -36,7 +36,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         }
     }
 
-    public async Task<List<AuditoriaEntry>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
+    public async Task<List<Auditoria>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
     {
         try
         {
