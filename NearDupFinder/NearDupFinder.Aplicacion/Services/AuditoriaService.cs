@@ -31,7 +31,7 @@ public class AuditoriaService: IAuditoriaService
                                        ?? user?.Identity?.Name
                                        ?? "Sistema";
 
-            var entry = new AuditoriaEntry(emailUsuarioLogueado, accion, detalles);
+            var entry = new Auditoria(emailUsuarioLogueado, accion, detalles);
             await _auditoriaRepositorio.Log(entry);
         }
         catch (RepositorioException ex)

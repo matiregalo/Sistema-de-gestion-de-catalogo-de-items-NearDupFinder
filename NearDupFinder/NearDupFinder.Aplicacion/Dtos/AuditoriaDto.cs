@@ -10,7 +10,7 @@ public class AuditoriaDto
     public string Accion { get; set; }
     public string Detalles { get; set; }
     
-    public static AuditoriaDto FromEntity(AuditoriaEntry item)
+    public static AuditoriaDto FromEntity(Auditoria item)
     {
         return new AuditoriaDto
         {

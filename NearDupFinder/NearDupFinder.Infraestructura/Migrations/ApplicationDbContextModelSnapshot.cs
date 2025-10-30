@@ -47,7 +47,7 @@ namespace NearDupFinder.Infraestructura.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AuditoriaEntry");
+                    b.ToTable("Auditorias");
                 });
 
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Usuario", b =>

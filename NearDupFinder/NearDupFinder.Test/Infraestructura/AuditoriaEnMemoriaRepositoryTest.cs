@@ -19,7 +19,7 @@ namespace ProyectoOb.Infraestructura;
         public async Task Log_DeberiaAgregarEntradaEnMemoria()
         {
             // Arrange
-            var entry = new AuditoriaEntry
+            var entry = new Auditoria
             {
                 Usuario = "Juan",
                 Accion = "Alta Item",
@@ -40,8 +40,8 @@ namespace ProyectoOb.Infraestructura;
         public async Task GetLogs_DeberiaDevolverTodasLasEntradas()
         {
             // Arrange
-            var entry1 = new AuditoriaEntry { Usuario = "U1", Accion = "Accion1", Timestamp = DateTime.UtcNow };
-            var entry2 = new AuditoriaEntry { Usuario = "U2", Accion = "Accion2", Timestamp = DateTime.UtcNow };
+            var entry1 = new Auditoria { Usuario = "U1", Accion = "Accion1", Timestamp = DateTime.UtcNow };
+            var entry2 = new Auditoria { Usuario = "U2", Accion = "Accion2", Timestamp = DateTime.UtcNow };
 
             await _repositorio.Log(entry1);
             await _repositorio.Log(entry2);
@@ -59,7 +59,7 @@ namespace ProyectoOb.Infraestructura;
         public async Task GetLogs_DeberiaDevolverCopiaNoReferenciaInterna()
         {
             // Arrange
-            var entry = new AuditoriaEntry { Usuario = "Juan", Accion = "Prueba", Timestamp = DateTime.UtcNow };
+            var entry = new Auditoria { Usuario = "Juan", Accion = "Prueba", Timestamp = DateTime.UtcNow };
             await _repositorio.Log(entry);
 
             // Act

@@ -5,16 +5,16 @@ namespace NearDupFinder.Infraestructura.Repositorios;
 
  public class AuditoriaEnMemoriaRepositorio : IAuditoriaRepositorio
 {
-    private readonly List<AuditoriaEntry> _logs = new List<AuditoriaEntry>();
+    private readonly List<Auditoria> _logs = new List<Auditoria>();
 
-    public Task Log(AuditoriaEntry entry)
+    public Task Log(Auditoria entry)
     {
          _logs.Add(entry);
         return Task.CompletedTask;
     }
 
-    public Task<List<AuditoriaEntry>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
+    public Task<List<Auditoria>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
     {
-         return Task.FromResult(new List<AuditoriaEntry>(_logs));
+         return Task.FromResult(new List<Auditoria>(_logs));
     }
 }

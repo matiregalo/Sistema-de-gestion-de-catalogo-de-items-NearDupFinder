@@ -1,0 +1,44 @@
+using Microsoft.EntityFrameworkCore;
+using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Utiles;
+
+namespace NearDupFinder.Infraestructura;
+
+public static class DbInitializer
+{
+    public static async Task SeedAsync(ApplicationDbContext context)
+    {
+       // await context.Database.MigrateAsync(); 
+        
+        if (await context.Usuarios.AnyAsync())
+        {
+            return; 
+        }
+        
+        var usuarios = new[]
+        {
+            new Usuario
+            {
+                Email = "admin@gmail.com",
+                PasswordHash = PasswordHasher.Hash("1234"),
+                Nombre = "Admin",
+                Apellido = "",
+                FechaNacimiento = new DateTime(1970, 01, 01),
+                Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
+            },
+            new Usuario
+            {
+                Email = "user@gmail.com",
+                PasswordHash = PasswordHasher.Hash("1234"),
+                Nombre = "Usuario",
+                Apellido = "Revisor",
+                FechaNacimiento = new DateTime(1981, 01, 01),
+                Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO }
+            }
+        };
+
+        await context.Usuarios.AddRangeAsync(usuarios);
+        
+        await context.SaveChangesAsync();
+    }
+}
