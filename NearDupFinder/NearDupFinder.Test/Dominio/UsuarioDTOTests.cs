@@ -22,8 +22,8 @@ public class UsuarioDTOTests
         Assert.AreEqual(0, dto.Id);
         Assert.AreEqual(string.Empty, dto.Nombre);
         Assert.AreEqual(string.Empty, dto.Password);
-        Assert.IsNotNull(dto.RolesSeleccionados);
-        Assert.AreEqual(0, dto.RolesSeleccionados.Count);
+        Assert.IsNotNull(dto.Roles);
+        Assert.AreEqual(0, dto.Roles.Count);
         Assert.AreEqual(DateTime.Today.Year - 18, dto.FechaNacimiento.Year);
     }
 
@@ -43,7 +43,7 @@ public class UsuarioDTOTests
         dto.FechaNacimiento = fechaPrueba;
         dto.Password = "Password123";
         dto.ConfirmarPassword = "Password123";
-        dto.RolesSeleccionados = rolesPrueba;
+        dto.Roles = rolesPrueba;
 
         // Assert
         Assert.AreEqual(123, dto.Id);
@@ -53,7 +53,7 @@ public class UsuarioDTOTests
         Assert.AreEqual(fechaPrueba, dto.FechaNacimiento);
         Assert.AreEqual("Password123", dto.Password);
         Assert.AreEqual("Password123", dto.ConfirmarPassword);
-        Assert.AreEqual(2, dto.RolesSeleccionados.Count);
-        Assert.AreEqual(RolesConstantes.ADMINISTRADOR, dto.RolesSeleccionados[0]);
+        Assert.AreEqual(2, dto.Roles.Count);
+        Assert.AreEqual(RolesConstantes.ADMINISTRADOR, dto.Roles[0]);
     }
 }

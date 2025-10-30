@@ -16,7 +16,7 @@ public class UsuarioServiceTests
      
     private UsuarioDto _usuarioDtoDePrueba;
     private Usuario _usuarioDePrueba;
-    private UsuarioRegistroDto _usuarioRegistroDtoDePrueba;
+    private UsuarioDto _usuarioRegistroDtoDePrueba;
 
     [TestInitialize]
     public void Setup()
@@ -42,10 +42,10 @@ public class UsuarioServiceTests
             Apellido = "Perez",
             Email = "juan.perez@test.com",
             FechaNacimiento = new DateTime(1990, 1, 1),
-            RolesSeleccionados = new List<string> { RolesConstantes.ADMINISTRADOR }
+            Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
         };
         
-        _usuarioRegistroDtoDePrueba = new UsuarioRegistroDto()
+        _usuarioRegistroDtoDePrueba = new UsuarioDto()
         {
             Nombre = "Juan",
             Apellido = "Perez",
@@ -269,7 +269,7 @@ public async Task Agregar_ConEmailFormatoInvalido_DebeLanzarArgumentException()
 {
     // Arrange
     _usuarioDePrueba.Email = "email-invalido";
-    var usuarioDto= UsuarioRegistroDto.FromEntity(_usuarioDePrueba);
+    var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
     
     // Act & Assert
     var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
@@ -281,7 +281,7 @@ public async Task Agregar_ConUsuarioSinRoles_DebeLanzarArgumentException()
 {
     // Arrange
      _usuarioDePrueba.Roles = new List<string>();  
-     var usuarioDto= UsuarioRegistroDto.FromEntity(_usuarioDePrueba);
+     var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
      
     // Act & Assert
     var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
@@ -293,7 +293,7 @@ public async Task Agregar_ConRolInvalido_DebeLanzarArgumentException()
 {
     // Arrange
     _usuarioDePrueba.Roles = new List<string> { "RolQueNoExiste" };
-    var usuarioDto= UsuarioRegistroDto.FromEntity(_usuarioDePrueba);
+    var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
 
     // Act & Assert
     var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
