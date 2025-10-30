@@ -5,14 +5,14 @@ namespace ProyectoOb.Infraestructura;
 
 
      [TestClass]
-    public class AuditoriaEnMemoriaRepositoryTests
+    public class AuditoriaEnMemoriaRepositorioTests
     {
-        private AuditoriaEnMemoriaRepository _repository;
+        private AuditoriaEnMemoriaRepositorio _repositorio;
 
         [TestInitialize]
         public void Setup()
         {
-            _repository = new AuditoriaEnMemoriaRepository();
+            _repositorio = new AuditoriaEnMemoriaRepositorio();
         }
 
         [TestMethod]
@@ -27,8 +27,8 @@ namespace ProyectoOb.Infraestructura;
             };
 
             // Act
-            await _repository.Log(entry);
-            var logs = await _repository.GetLogs();
+            await _repositorio.Log(entry);
+            var logs = await _repositorio.GetLogs();
 
             // Assert
             Assert.AreEqual(1, logs.Count);
@@ -43,11 +43,11 @@ namespace ProyectoOb.Infraestructura;
             var entry1 = new AuditoriaEntry { Usuario = "U1", Accion = "Accion1", Timestamp = DateTime.UtcNow };
             var entry2 = new AuditoriaEntry { Usuario = "U2", Accion = "Accion2", Timestamp = DateTime.UtcNow };
 
-            await _repository.Log(entry1);
-            await _repository.Log(entry2);
+            await _repositorio.Log(entry1);
+            await _repositorio.Log(entry2);
 
             // Act
-            var logs = await _repository.GetLogs();
+            var logs = await _repositorio.GetLogs();
 
             // Assert
             Assert.AreEqual(2, logs.Count);
@@ -60,13 +60,13 @@ namespace ProyectoOb.Infraestructura;
         {
             // Arrange
             var entry = new AuditoriaEntry { Usuario = "Juan", Accion = "Prueba", Timestamp = DateTime.UtcNow };
-            await _repository.Log(entry);
+            await _repositorio.Log(entry);
 
             // Act
-            var logs = await _repository.GetLogs();
+            var logs = await _repositorio.GetLogs();
             logs.Clear(); 
 
-            var logsAfter = await _repository.GetLogs();
+            var logsAfter = await _repositorio.GetLogs();
 
             // Assert
             Assert.AreEqual(1, logsAfter.Count, "La lista interna no debe verse afectada por modificaciones externas");
@@ -76,7 +76,7 @@ namespace ProyectoOb.Infraestructura;
         public async Task GetLogs_SinLogs_DeberiaDevolverListaVacia()
         {
             // Act
-            var logs = await _repository.GetLogs();
+            var logs = await _repositorio.GetLogs();
 
             // Assert
             Assert.IsNotNull(logs);

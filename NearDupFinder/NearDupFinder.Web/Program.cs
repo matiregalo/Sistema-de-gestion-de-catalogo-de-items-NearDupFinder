@@ -1,98 +1,148 @@
- 
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Services;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura;
-using NearDupFinder.Infraestructura.Repositorios;
-using NearDupFinder.Web.Auth;
-using NearDupFinder.Web.Components;
-//
-
-using NearDupFinder.Aplicacion;
-using NearDupFinder.Aplicacion.Services;
-using NearDupFinder.Aplicacion.Servicios;
-using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Importacion;
-
+using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Web.Components;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
-builder.Services.AddScoped<IDeteccionService, DeteccionService>();
+// Base de datos
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")),ServiceLifetime.Scoped);
 
-builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
-builder.Services.AddScoped<IItemService, ItemService>();
-
-builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
-builder.Services.AddScoped<GestorClusters>(); 
-builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
-builder.Services.AddScoped<IClusterService, ClusterService>();
-
-builder.Services.AddSingleton<IUsuarioRepositorio, UsuariosEnMemoriaRepository>();
-builder.Services.AddScoped<IUsuarioService, UsuarioService>();
-
-builder.Services.AddSingleton<IAuditoriaRepository, AuditoriaEnMemoriaRepository>();
-builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
-
-builder.Services.AddScoped<Seguridad>();
-builder.Services.AddScoped<LoginService>();
-
-builder.Services.AddScoped<ICsvParserService, CsvParserService>();
-builder.Services.AddScoped<IExportacionService, ExportacionService>();
-
-
-
+// Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.Cookie.Name = "auth_token";
-        options.LoginPath = "/login";
-        options.LogoutPath = "/logout";  
-        options.AccessDeniedPath = "/access-denied";
-        options.Cookie.MaxAge = TimeSpan.FromMinutes(30);
+        
+        options.LogoutPath = "/logout";
+        options.LoginPath = "/login";           
+        options.AccessDeniedPath = "/acceso-denegado";
+        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+        
     });
+// Blazor Server
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
 
+//Fabrica
+builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>();
 
-builder.Services.AddScoped<ProtectedLocalStorage>();
-builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthenticationStateProvider>();
+// Autorización
 builder.Services.AddAuthorizationCore();
- 
+builder.Services.AddAuthorization();
+
+// Contexto HTTP (necesario para leer cookies y claims)
 builder.Services.AddHttpContextAccessor();
 
-//
+// Autenticación personalizada
+builder.Services.AddCascadingAuthenticationState();
+
+// ============================================================
+//  SERVICIOS DE APLICACIÓN
+// ============================================================
+
+// Login y seguridad 
+builder.Services.AddScoped<ILoginService, LoginService>();
+builder.Services.AddScoped<Seguridad>();
+
+
+// Detección de duplicados
+builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
+builder.Services.AddScoped<IDeteccionService, DeteccionService>();
+
+// Items
+builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
+builder.Services.AddScoped<IItemService, ItemService>();
+
+// Clusters
+builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
+builder.Services.AddScoped<GestorClusters>();
+builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
+builder.Services.AddScoped<IClusterService, ClusterService>();
+
+// Usuarios
+builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+
+// Auditoría
+builder.Services.AddScoped<IAuditoriaRepositorio, AuditoriaRepositorio>();
+builder.Services.AddScoped<IAuditoriaService, AuditoriaService>();
+
+// CSV importación/exportación
+builder.Services.AddScoped<ICsvParserService, CsvParserService>();
+builder.Services.AddScoped<IExportacionService, ExportacionService>();
+
+// Catálogo
 builder.Services.AddSingleton<ICatalogoRepositorio, CatalogoRepositorio>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 
+// ============================================================
+//  HTTP CLIENT 
+// ============================================================
+builder.Services.AddScoped(sp => new HttpClient
+{
+    BaseAddress = new Uri(builder.Configuration["BaseAddress"] ?? "http://localhost:5047")
+});
 
+// ============================================================
+//  CONTROLADORES API
+// ============================================================
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.SuppressModelStateInvalidFilter = true; 
+    });
+builder.Services.AddRazorPages();
+ 
+
+// ============================================================
+//  CONSTRUCCIÓN DE LA APLICACIÓN
+// ============================================================
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
+
+// Manejo de errores
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+// Seguridad básica
 app.UseHttpsRedirection();
 
+// Archivos estáticos (CSS, JS, etc.)
 app.UseStaticFiles();
+
+// Protección antifalsificación
 app.UseAntiforgery();
 
-app.UseAuthentication();
-app.UseAuthorization();
+// 🔹middlewares
+app.UseAuthentication();   
+app.UseAuthorization();    
 
+// Mapear controladores API
+app.MapControllers();
+app.MapRazorPages();
+
+// Blazor Server
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+ 
 app.Run();

@@ -1,0 +1,76 @@
+ 
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
+ 
+using System.Security.Claims;
+using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Dominio.Entidades;
+
+namespace NearDupFinder.Web.Controllers;
+
+[Route("api/[controller]")]
+[ApiController]
+public class AuthController : ControllerBase
+{
+    private readonly ILoginService _authService;
+
+    public AuthController(ILoginService authService)
+    {
+        _authService = authService;
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromForm] LoginModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            var errores = ModelState.Values.SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .ToList();
+
+            var mensajeDeError = string.Join(";", errores);
+            var errorUrl = $"/login?MensajeError={Uri.EscapeDataString(mensajeDeError)}";
+            return Redirect(errorUrl);
+        }
+
+        
+        var usuario = await _authService.Autenticar(model.Email, model.Password);
+        
+     
+        if (usuario is null)
+        {
+            var errorUrl = $"/login?MensajeError={Uri.EscapeDataString("Email o contraseña incorrectos.")}";
+            return Redirect(errorUrl);
+        }
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            usuario.Principal,
+            usuario.AuthProps
+        );
+
+        return LocalRedirect("/");
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+    
+        // Eliminar solo la cookie de autenticación que existe
+       // Response.Cookies.Delete(".AspNetCore.Cookies", new CookieOptions
+        //{
+        //    Path = "/"
+       // });
+        
+
+       return Redirect("/login");
+    }
+
+    public class LoginRequest
+    {
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+}

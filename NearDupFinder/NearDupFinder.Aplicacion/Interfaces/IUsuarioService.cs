@@ -1,23 +1,26 @@
+using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio.Entidades;
  
-namespace NearDupFinder.Aplicacion.Interfaces
-{
+ 
      
-    public interface IUsuarioService
+ 
+
+    namespace NearDupFinder.Aplicacion.Interfaces
     {
-         
-        Task<IEnumerable<Usuario>> ObtenerTodos();
-        Task<Usuario?> ObtenerPorId(int id);
-        Task<Usuario?> ObtenerPorEmail(string email);
-        Task<Usuario> Agregar(Usuario usuario);
-        Task<Usuario> Actualizar(Usuario usuario);
-        Task<bool> Eliminar(int id);
-        Task<bool> ValidarEmail(string email);
-        Task<bool> ValidarEmailEdicion(string email, int idUsuario);
-        Task<IEnumerable<Usuario>> ObtenerPorRol(string rol);
-        Task<IEnumerable<Usuario>> ObtenerAdministradores();
-        Task<bool> ExisteEmail(string email);
-        Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir);
-        Task<IEnumerable<Usuario>> ObtenerRevisores();
+        public interface IUsuarioService
+        {
+            Task<IEnumerable<UsuarioDto>> ObtenerTodos();
+            Task<UsuarioDto?> ObtenerPorId(int id);
+            Task<UsuarioDto?> ObtenerPorEmail(string email);
+            Task<IEnumerable<UsuarioDto>> ObtenerPorRol(string rol);
+            Task<IEnumerable<UsuarioDto>> ObtenerAdministradores();
+            Task<IEnumerable<UsuarioDto>> ObtenerRevisores();
+            Task<UsuarioDto> Agregar(UsuarioDto nuevoUsuarioDto);
+            Task<UsuarioDto> Actualizar(int id, UsuarioDto usuarioDto);
+            Task<bool> Eliminar(int id);
+        
+            Task<bool> ExisteEmail(string email);
+            Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir);
+        }
     }
-}
+ 

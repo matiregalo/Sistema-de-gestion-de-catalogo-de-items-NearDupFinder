@@ -1,9 +1,10 @@
+using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface IExportacionService
 {
-    byte[] GenerarCsv(IEnumerable<AuditoriaEntry> datos);
-    byte[] GenerarXlsx(IEnumerable<AuditoriaEntry> datos);
+    byte[] GenerarCsv(IEnumerable<AuditoriaDto> datos);
+    byte[] GenerarXlsx(IEnumerable<AuditoriaDto> datos);
 }

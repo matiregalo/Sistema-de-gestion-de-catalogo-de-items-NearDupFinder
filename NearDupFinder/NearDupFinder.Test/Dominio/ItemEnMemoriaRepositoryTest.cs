@@ -253,9 +253,10 @@ public class ItemEnMemoriaRepositoryTest
     public async Task Add_ItemConSimilitudAlta_DebeCrearDeteccion()
     {
        
-        var mockRepo = new Mock<IAuditoriaRepository>();
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
         var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
-        
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+
         var userEmail = "usuario.logueado@test.com";
         var claims = new[] { new Claim(ClaimTypes.Email, userEmail) };
         var identity = new ClaimsIdentity(claims, "TestAuthentication");
@@ -266,7 +267,7 @@ public class ItemEnMemoriaRepositoryTest
             .Setup(x => x.GetAuthenticationStateAsync())
             .ReturnsAsync(authState);
 
-        auditoriaService = new AuditoriaService(mockRepo.Object, mockAuthStateProvider.Object);
+        auditoriaService = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
         _itemService = new ItemService(repositorio, auditoriaService, csvParserService, catalogoService, detecciones);
 
         

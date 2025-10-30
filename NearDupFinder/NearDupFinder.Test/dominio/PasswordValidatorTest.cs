@@ -12,11 +12,14 @@ public class PasswordValidatorTest
     {
         // Arrange
         string passwordNull = null;
+        var mensajeEsperado = "El password no puede ser nulo o vacío.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordNull));
-        Assert.AreEqual("El password no puede ser nulo o vacío.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordNull); // Usando la versión original del método
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
+        
     }
 
     [TestMethod]
@@ -24,11 +27,14 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordVacio = "";
+        var mensajeEsperado = "El password no puede ser nulo o vacío.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordVacio));
-        Assert.AreEqual("El password no puede ser nulo o vacío.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordVacio);  
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
+        
     }
 
     [TestMethod]
@@ -36,11 +42,14 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordEspacios = "   ";
+        var mensajeEsperado = "El password no puede ser nulo o vacío.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordEspacios));
-        Assert.AreEqual("El password no puede ser nulo o vacío.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordEspacios);
+
+        // Assert
+        Assert.IsTrue(errores.Count > 0, "Se esperaba al menos un error.");
+        Assert.AreEqual(mensajeEsperado, errores[0]);
     }
 
     [TestMethod]
@@ -48,11 +57,13 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordCorta = "1234567";
+        var mensajeEsperado = "El password debe tener al menos 8 caracteres.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordCorta));
-        Assert.AreEqual("El password debe tener al menos 8 caracteres.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordCorta);  
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
     }
     
     [TestMethod]
@@ -60,11 +71,14 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordSinMayuscula = "password123!";
+        var mensajeEsperado = "El password debe contener al menos una letra mayúscula.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordSinMayuscula));
-        Assert.AreEqual("El password debe contener al menos una letra mayúscula.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordSinMayuscula);  
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
+ 
     }
     
     [TestMethod]
@@ -72,11 +86,14 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordSinMinuscula = "PASSWORD123!";
+        var mensajeEsperado = "El password debe contener al menos una letra minúscula.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordSinMinuscula));
-        Assert.AreEqual("El password debe contener al menos una letra minúscula.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordSinMinuscula);  
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
+         
     }
     
     [TestMethod]
@@ -84,11 +101,13 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordSinNumero = "PasswordChar!";
+        var mensajeEsperado = "El password debe contener al menos un número.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordSinNumero));
-        Assert.AreEqual("El password debe contener al menos un número.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordSinNumero);  
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
     }
     
     [TestMethod]
@@ -96,11 +115,14 @@ public class PasswordValidatorTest
     {
         // Arrange
         var passwordSinEspecial = "Password123";
+        var mensajeEsperado = "El password debe contener al menos un carácter especial.";
 
-        // Act - Assert
-        var exception = Assert.ThrowsException<LoginException>(() => 
-            Validador.IsPasswordValido(passwordSinEspecial));
-        Assert.AreEqual("El password debe contener al menos un carácter especial.", exception.Message);
+        // Act
+        List<string> errores = Validador.IsPasswordValido(passwordSinEspecial);  
+
+        // Assert
+        Assert.IsTrue(errores.Contains(mensajeEsperado), "La lista de errores no contiene el mensaje esperado.");
+         
     }
     
     [TestMethod]

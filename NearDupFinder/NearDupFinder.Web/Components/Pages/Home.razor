@@ -4,6 +4,12 @@
 @attribute [Authorize]
 
  
+ 
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject AuthenticationStateProvider AuthStateProvider
+@inject HttpClient HttpClient
+
 <PageTitle>NearDupFinder</PageTitle>
 
 <div class="container py-5">
@@ -87,3 +93,5 @@
         © @DateTime.Now.Year NearDupFinder — Obligatorio I de Diseño de Aplicaciones I - ORT
     </footer>
 </div>
+
+ 
