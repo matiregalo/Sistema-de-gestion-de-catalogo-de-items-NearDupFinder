@@ -34,6 +34,15 @@ public static class DbInitializer
                 Apellido = "Revisor",
                 FechaNacimiento = new DateTime(1981, 01, 01),
                 Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO }
+            },
+            new Usuario
+            {
+            Email = "user2@gmail.com",
+            PasswordHash = PasswordHasher.Hash("1234"),
+            Nombre = "Usuario",
+            Apellido = "Operario",
+            FechaNacimiento = new DateTime(2006, 04, 06),
+            Roles = new List<string> { RolesConstantes.OPERARIO }
             }
         };
 

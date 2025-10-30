@@ -30,6 +30,17 @@ public class RolesConstantesTests
         // Ass
         Assert.AreEqual(valorEsperado, valorActual, "El valor del rol Revisor de Catálogo ha cambiado.");
     }
+    [TestMethod]
+    public void Operario_DebeTenerElValorCorrecto()
+    {
+        string valorEsperado = "Operario";
+
+        // Act
+        string valorActual = RolesConstantes.OPERARIO;
+
+        // Ass
+        Assert.AreEqual(valorEsperado, valorActual);
+    }
 
     [TestMethod]
     public void TodosLosRoles_DebeContenerLaCantidadCorrectaDeRoles()

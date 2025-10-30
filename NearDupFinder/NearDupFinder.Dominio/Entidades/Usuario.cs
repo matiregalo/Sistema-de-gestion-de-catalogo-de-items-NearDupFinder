@@ -19,6 +19,7 @@ public class Usuario
     {
         
     }
+    // cambiar constructor con muchos parametros
     public Usuario(int id,string nombre, string apellido, string email, DateTime fechaNacimiento,string passwordHash="",List<string> roles=null )
     { 
         this.Id = id;   
