@@ -15,6 +15,7 @@ namespace NearDupFinder.Infraestructura.Migrations
     [Migration("20251030130939_AgregoUsuarios")]
     partial class AgregoUsuarios
     {
+        /*
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -115,5 +116,6 @@ namespace NearDupFinder.Infraestructura.Migrations
                 });
 #pragma warning restore 612, 618
         }
+        */
     }
 }

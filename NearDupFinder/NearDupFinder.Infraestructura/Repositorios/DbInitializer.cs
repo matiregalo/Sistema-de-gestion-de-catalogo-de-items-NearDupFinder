@@ -33,7 +33,7 @@ public static class DbInitializer
                 Nombre = "Usuario",
                 Apellido = "Revisor",
                 FechaNacimiento = new DateTime(1981, 01, 01),
-                Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO }
+                Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO, RolesConstantes.OPERARIO }
             },
             new Usuario
             {
