@@ -22,7 +22,27 @@ namespace NearDupFinder.Infraestructura.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.AuditoriaEntry", b =>
+            modelBuilder.Entity("NearDupFinder.Dominio.Catalogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Catalogos");
+                });
+
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Auditoria", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -87,28 +107,6 @@ namespace NearDupFinder.Infraestructura.Migrations
                         .IsUnique();
 
                     b.ToTable("Usuarios");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Apellido = "",
-                            Email = "admin@gmail.com",
-                            FechaNacimiento = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Nombre = "Admin",
-                            PasswordHash = "A6xnQhbz4Vx2HuGl4lXwZ5U2I8iziLRFnhP5eNfIRvQ=",
-                            Roles = "[\"Administrador\"]"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Apellido = "Revisor",
-                            Email = "user@gmail.com",
-                            FechaNacimiento = new DateTime(1981, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Nombre = "Usuario",
-                            PasswordHash = "A6xnQhbz4Vx2HuGl4lXwZ5U2I8iziLRFnhP5eNfIRvQ=",
-                            Roles = "[\"Revisor de Cat\\u00E1logo\"]"
-                        });
                 });
 #pragma warning restore 612, 618
         }

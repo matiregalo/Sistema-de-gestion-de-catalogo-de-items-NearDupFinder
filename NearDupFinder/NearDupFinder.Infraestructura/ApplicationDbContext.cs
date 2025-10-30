@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Utiles;
 
@@ -13,10 +14,11 @@ public class ApplicationDbContext : DbContext
         
         }
     } 
-    
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Auditoria> Auditorias { get; set; }
     
+    public DbSet<Catalogo> Catalogos { get; set; }
+
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

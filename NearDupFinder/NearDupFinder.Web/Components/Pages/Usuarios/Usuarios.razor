@@ -245,6 +245,7 @@
         catch (Exception ex)
         {
             mensajeError = $"Error al cargar usuarios: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
         }
         finally
         {

@@ -14,6 +14,7 @@ using NearDupFinder.Infraestructura.Importacion;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Web.Components;
+using CatalogoRepositorio = NearDupFinder.Infraestructura.Repositorios.BaseDeDatos.CatalogoRepositorio;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -87,7 +88,7 @@ builder.Services.AddScoped<ICsvParserService, CsvParserService>();
 builder.Services.AddScoped<IExportacionService, ExportacionService>();
 
 // Catálogo
-builder.Services.AddSingleton<ICatalogoRepositorio, CatalogoRepositorio>();
+builder.Services.AddScoped<ICatalogoRepositorio, CatalogoRepositorio>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 
 // ============================================================
