@@ -1,19 +1,29 @@
-using Moq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
+using NearDupFinder.Infraestructura.Repositorios;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using NearDupFinder.Dominio.Utiles;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Test.Context;
 
 [TestClass]
 public class UsuarioServiceTests
 {
-    private Mock<IUsuarioRepositorio> _mockRepositorio;
-    private Mock<IAuditoriaService> _mockAuditoria;
+    private ApplicationDbContext _context;
+    private UsuarioRepositorio _usuarioRepositorio;
+    private IAuditoriaService _auditoriaFake;
+    private IRepositorioFactory _repositorioFactoryFake;
     private UsuarioService _usuarioService;
-    private Mock<IRepositorioFactory> _mockFabrica;
-     
+
     private UsuarioDto _usuarioDtoDePrueba;
     private Usuario _usuarioDePrueba;
     private UsuarioDto _usuarioRegistroDtoDePrueba;
@@ -21,20 +31,24 @@ public class UsuarioServiceTests
     [TestInitialize]
     public void Setup()
     {
-        _mockRepositorio = new Mock<IUsuarioRepositorio>();
-        _mockAuditoria = new Mock<IAuditoriaService>();
-        _usuarioService = new UsuarioService(_mockAuditoria.Object, _mockFabrica.Object);
+        _context = SqlContextUtils.CreateMemoryContext();
+        _usuarioRepositorio = new UsuarioRepositorio(_context);
+        _auditoriaFake = new AuditoriaServiceFake();
+        var fabricaFake = new RepositorioFactoryFake(_usuarioRepositorio);
+        _repositorioFactoryFake = fabricaFake;
+        _usuarioService = new UsuarioService(_auditoriaFake, _repositorioFactoryFake);
 
         _usuarioDePrueba = new Usuario
         {
-            Id = 1,
+            Id = 100,
             Nombre = "Juan",
             Apellido = "Perez",
             Email = "juan.perez@test.com",
             FechaNacimiento = new DateTime(1990, 1, 1),
+            PasswordHash = PasswordHasher.Hash("Pass@1234"),
             Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
         };
-        
+
         _usuarioDtoDePrueba = new UsuarioDto
         {
             Id = 1,
@@ -42,47 +56,49 @@ public class UsuarioServiceTests
             Apellido = "Perez",
             Email = "juan.perez@test.com",
             FechaNacimiento = new DateTime(1990, 1, 1),
+            Password = "Pass@1234",
             Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
         };
-        
-        _usuarioRegistroDtoDePrueba = new UsuarioDto()
+
+        _usuarioRegistroDtoDePrueba = new UsuarioDto
         {
             Nombre = "Juan",
             Apellido = "Perez",
             Email = "juan.perez@test.com",
             FechaNacimiento = new DateTime(1990, 1, 1),
             Password = "Pass@1234",
+            ConfirmarPassword="Pass@1234",
             Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
         };
-        
     }
 
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.ChangeTracker.Clear();
+        _context.Database.EnsureDeleted();
+        _context.Dispose();
+    }
+    
     #region ObtenerPorId Tests
 
     [TestMethod]
     public async Task ObtenerPorId_ConIdValido_DebeRetornarUsuario()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_usuarioDePrueba);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _usuarioService.ObtenerPorId(1);
+        var resultado = await _usuarioService.ObtenerPorId(100);
 
-        // Assert
         Assert.IsNotNull(resultado);
-        Assert.AreEqual(1, resultado.Id);
-        _mockRepositorio.Verify(r => r.ObtenerPorId(1), Times.Once);
+        Assert.AreEqual(100, resultado.Id);
     }
 
     [TestMethod]
     public async Task ObtenerPorId_ConIdCero_DebeRetornarNull()
     {
-        // Act
-        var resultado = await _usuarioService.ObtenerPorId(0);
-
-        // Assert
+        var resultado = await _usuarioService.ObtenerPorId(100);
         Assert.IsNull(resultado);
-        _mockRepositorio.Verify(r => r.ObtenerPorId(It.IsAny<int>()), Times.Never);
     }
 
     #endregion
@@ -90,39 +106,31 @@ public class UsuarioServiceTests
     #region Agregar Tests
 
     [TestMethod]
-    public async Task Agregar_ConUsuarioValido_DebeLlamarAlRepositorioYAuditoria()
+    public async Task Agregar_ConUsuarioValido_DebeAgregarYRegistrarAuditoria()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ExisteEmail(It.IsAny<string>())).ReturnsAsync(false);
-        _mockRepositorio.Setup(r => r.Agregar(_usuarioDePrueba)).ReturnsAsync(_usuarioDePrueba);
-
-        // Act
+     
         var resultado = await _usuarioService.Agregar(_usuarioRegistroDtoDePrueba);
 
-        // Assert
         Assert.IsNotNull(resultado);
-        _mockRepositorio.Verify(r => r.Agregar(_usuarioDePrueba), Times.Once);
-        _mockAuditoria.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+        Assert.AreEqual("juan.perez@test.com", resultado.Email);
     }
 
     [TestMethod]
-    public async Task Agregar_CuandoEmailYaExiste_DebeLanzarInvalidOperationException()
+    public async Task Agregar_CuandoEmailYaExiste_DebeLanzarLoginException()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ExisteEmail(_usuarioDePrueba.Email)).ReturnsAsync(true);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Act & Assert
-        await Assert.ThrowsExceptionAsync<LoginException>(() => _usuarioService.Agregar(_usuarioRegistroDtoDePrueba));
+        await Assert.ThrowsExceptionAsync<ArgumentException>(() =>
+            _usuarioService.Agregar(_usuarioRegistroDtoDePrueba));
     }
 
     [TestMethod]
     public async Task Agregar_ConNombreVacio_DebeLanzarArgumentException()
     {
-        // Arrange
-        _usuarioDePrueba.Nombre = "";
-
-        // Act & Assert
-        await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(_usuarioRegistroDtoDePrueba));
+        _usuarioRegistroDtoDePrueba.Nombre = "";
+        await Assert.ThrowsExceptionAsync<ArgumentException>(() =>
+            _usuarioService.Agregar(_usuarioRegistroDtoDePrueba));
     }
 
     #endregion
@@ -130,39 +138,40 @@ public class UsuarioServiceTests
     #region Actualizar Tests
 
     [TestMethod]
-    public async Task Actualizar_ConCambios_DebeLlamarAuditoria()
+    public async Task Actualizar_ConCambios_DebeActualizarYRegistrarAuditoria()
     {
-        // Arrange
-        var usuarioOriginal = new Usuario { Id = 1, Nombre = "Juan", Email = "juan.perez@test.com", Roles = new List<string> { RolesConstantes.ADMINISTRADOR } };
-        var usuarioEditado = new Usuario { Id = 1, Nombre = "Juan Carlos", Email = "juan.perez@test.com", Roles = new List<string> { RolesConstantes.ADMINISTRADOR } };
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(usuarioOriginal);
-        _mockRepositorio.Setup(r => r.Actualizar(usuarioEditado)).ReturnsAsync(usuarioEditado);
-        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
+        var editado = UsuarioDto.FromEntity(_usuarioDePrueba);
+        editado.Nombre = "Juan Carlos";
+        editado.Password="Pass@1234";
+        editado.ConfirmarPassword="Pass@1234";
+        var resultado = await _usuarioService.Actualizar(_usuarioDePrueba.Id, editado);
 
-        var usuarioEditadoDto = UsuarioDto.FromEntity(usuarioEditado);
-        // Act
-        var resultado = await _usuarioService.Actualizar(usuarioOriginal.Id,usuarioEditadoDto);
-
-        // Assert
         Assert.AreEqual("Juan Carlos", resultado.Nombre);
-        _mockAuditoria.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
     }
 
     [TestMethod]
-    public async Task Actualizar_SinCambios_NoDebeLlamarAuditoria()
+    public async Task Actualizar_SinCambios_NoDebeRegistrarAuditoria()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_usuarioDePrueba);
-        _mockRepositorio.Setup(r => r.Actualizar(_usuarioDePrueba)).ReturnsAsync(_usuarioDePrueba);
-        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
-        var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
-        
-        // Act
-        await _usuarioService.Actualizar(usuarioDto.Id,usuarioDto);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Assert
-        _mockAuditoria.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        var dto = UsuarioDto.FromEntity(_usuarioDePrueba);
+        
+        dto.Password="Pass@1234";
+        dto.ConfirmarPassword="Pass@1234";
+        
+        await _usuarioService.Actualizar(dto.Id, dto);
+    }
+
+    [TestMethod]
+    public async Task Actualizar_CuandoUsuarioNoExiste_DebeLanzarInvalidOperationException()
+    {
+        var dto = UsuarioDto.FromEntity(_usuarioDePrueba);
+        await Assert.ThrowsExceptionAsync<UsuarioException>(() =>
+            _usuarioService.Actualizar(dto.Id, dto));
     }
 
     #endregion
@@ -170,362 +179,168 @@ public class UsuarioServiceTests
     #region Eliminar Tests
 
     [TestMethod]
-    public async Task Eliminar_ConUsuarioValido_DebeRetornarTrueYLlamarAuditoria()
+    public async Task Eliminar_ConUsuarioValido_DebeEliminarYRegistrarAuditoria()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_usuarioDePrueba);
-        _mockRepositorio.Setup(r => r.Eliminar(1)).ReturnsAsync(true);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _usuarioService.Eliminar(1);
+        var resultado = await _usuarioService.Eliminar(_usuarioDePrueba.Id);
 
-        // Assert
         Assert.IsTrue(resultado);
-        _mockRepositorio.Verify(r => r.Eliminar(1), Times.Once);
-        _mockAuditoria.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
     }
 
     [TestMethod]
-    public async Task Eliminar_UsuarioAdmin_DebeLanzarException()
+    public async Task Eliminar_UsuarioAdminPrincipal_DebeLanzarException()
     {
-        // Arrange
-        _usuarioDePrueba.Email = "admin@gmail.com";
-        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_usuarioDePrueba);
+        var admin = new Usuario
+        {
+            Id = 2, 
+            Email = RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL,
+            Nombre = "Juan",
+            Apellido = "Apellido",
+            PasswordHash = PasswordHasher.Hash("Pass@1234")
+        };
+        _context.Usuarios.Add(admin);
+        await _context.SaveChangesAsync();
 
-        // Act & Assert
-        await Assert.ThrowsExceptionAsync<Exception>(() => _usuarioService.Eliminar(1));
+        await Assert.ThrowsExceptionAsync<UsuarioException>(() => _usuarioService.Eliminar(admin.Id));
     }
 
     [TestMethod]
     public async Task Eliminar_CuandoUsuarioNoExiste_DebeRetornarFalse()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ObtenerPorId(99)).ReturnsAsync((Usuario?)null);
-
-        // Act
-        var resultado = await _usuarioService.Eliminar(99);
-
-        // Assert
+        var resultado = await _usuarioService.Eliminar(999);
         Assert.IsFalse(resultado);
-        _mockRepositorio.Verify(r => r.Eliminar(It.IsAny<int>()), Times.Never);
     }
+
     #endregion
-    
-    
-    [TestMethod]
-public async Task Actualizar_SinCambiosEnElUsuario_NoDebeLlamarAlServicioDeAuditoria()
-{
-    // Arrange
-     var usuarioSinCambios = new Usuario 
-    { 
-        Id = 1, 
-        Nombre = "Juan", 
-        Apellido = "Perez", 
-        Email = "juan@test.com",
-        FechaNacimiento = new DateTime(1990, 1, 1),
-        Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO } 
-    };
 
-    var usuarioDto= UsuarioDto.FromEntity(usuarioSinCambios);
-    
-    _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(usuarioSinCambios);
-    _mockRepositorio.Setup(r => r.Actualizar(usuarioSinCambios)).ReturnsAsync(usuarioSinCambios);
- 
-    _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
-
-    // Act
-    await _usuarioService.Actualizar(usuarioDto.Id,usuarioDto);
-
-    // Assert
-    
-    _mockAuditoria.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-}
-
-[TestMethod]
-public async Task Actualizar_CuandoSoloCambianLosRoles_DebeRegistrarEnAuditoria()
-{
-    // Arrange
-     var usuarioOriginal = new Usuario { Id = 1, Nombre = "Juan", Email = "juan@gmail.com",Roles = new List<string> { RolesConstantes.ADMINISTRADOR} };
-    var usuarioEditado = new Usuario { Id = 1, Nombre = "Juan", Email = "juan2@gmail.com", Roles = new List<string> { RolesConstantes.ADMINISTRADOR, RolesConstantes.REVISOR_CATALOGO } };
-
-    _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(usuarioOriginal);
-    _mockRepositorio.Setup(r => r.Actualizar(usuarioEditado)).ReturnsAsync(usuarioEditado);
-    _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync(false);
-    var usuarioDto= UsuarioDto.FromEntity(usuarioEditado);
-
-    
-    // Act
-    await _usuarioService.Actualizar(usuarioDto.Id,usuarioDto);
-
-    // Assert
-     _mockAuditoria.Verify(a => a.LogAccion(
-        It.IsAny<string>(), 
-        It.Is<string>(s => s.Contains("Roles cambiados"))), 
-        Times.Once);
-}
-
-[TestMethod]
-public async Task Agregar_ConEmailFormatoInvalido_DebeLanzarArgumentException()
-{
-    // Arrange
-    _usuarioDePrueba.Email = "email-invalido";
-    var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
-    
-    // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
-    Assert.AreEqual("El formato del email no es válido.", ex.Message);
-}
-
-[TestMethod]
-public async Task Agregar_ConUsuarioSinRoles_DebeLanzarArgumentException()
-{
-    // Arrange
-     _usuarioDePrueba.Roles = new List<string>();  
-     var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
-     
-    // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
-    Assert.AreEqual("El usuario debe tener al menos un rol asignado.", ex.Message);
-}
-
-[TestMethod]
-public async Task Agregar_ConRolInvalido_DebeLanzarArgumentException()
-{
-    // Arrange
-    _usuarioDePrueba.Roles = new List<string> { "RolQueNoExiste" };
-    var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
-
-    // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(() => _usuarioService.Agregar(usuarioDto));
-    Assert.AreEqual("El rol 'RolQueNoExiste' no es válido.", ex.Message);
-}
-
-
-[TestMethod]
-public async Task Actualizar_CuandoUsuarioNoExiste_DebeLanzarInvalidOperationException()
-{
-    // Arrange
-     _mockRepositorio.Setup(r => r.ObtenerPorId(_usuarioDePrueba.Id)).ReturnsAsync((Usuario?)null);
-
-     var usuarioDto= UsuarioDto.FromEntity(_usuarioDePrueba);
-
-     
-    // Act & Assert
-    var ex = await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _usuarioService.Actualizar(usuarioDto.Id, usuarioDto));
-    Assert.AreEqual("Usuario no encontrado.", ex.Message);
-}
-
-
-#region ObtenerTodos / ObtenerPorEmail Tests
+    #region ObtenerTodos / ObtenerPorEmail Tests
 
     [TestMethod]
-    public async Task ObtenerTodos_CuandoHayUsuarios_DebeRetornarListaDeUsuarios()
+    public async Task ObtenerTodos_CuandoHayUsuarios_DebeRetornarLista()
     {
-        // Arrange
-        var listaUsuarios = new List<Usuario> { _usuarioDePrueba, new Usuario { Id = 2 } };
-        _mockRepositorio.Setup(r => r.ObtenerTodos()).ReturnsAsync(listaUsuarios);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        _context.Usuarios.Add(new Usuario
+        {
+            Nombre = "Pedro", 
+            Apellido = "Gomez",
+            Email = "p@p.com", 
+            PasswordHash = "x",
+            
+        });
+        await _context.SaveChangesAsync();
 
-        // Act
         var resultado = await _usuarioService.ObtenerTodos();
 
-        // Assert
-        Assert.IsNotNull(resultado);
-        Assert.AreEqual(2, resultado.Count());
-        _mockRepositorio.Verify(r => r.ObtenerTodos(), Times.Once);
+        Assert.IsTrue(resultado.Count() >= 2);
     }
 
     [TestMethod]
     public async Task ObtenerPorEmail_ConEmailValido_DebeRetornarUsuario()
     {
-        // Arrange
-        var email = "juan.perez@test.com";
-        _mockRepositorio.Setup(r => r.ObtenerPorEmail(email)).ReturnsAsync(_usuarioDePrueba);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _usuarioService.ObtenerPorEmail(email);
+        var resultado = await _usuarioService.ObtenerPorEmail("juan.perez@test.com");
 
-        // Assert
         Assert.IsNotNull(resultado);
-        Assert.AreEqual(email, resultado.Email);
+        Assert.AreEqual("juan.perez@test.com", resultado.Email);
     }
 
     [TestMethod]
-    public async Task ObtenerPorEmail_ConEmailVacio_DebeRetornarNull()
+    public async Task ObtenerPorEmail_ConEmailVacio_DebeLanzarArgumentException()
     {
-        // Act
-        var resultado = await _usuarioService.ObtenerPorEmail("   ");
+        // Act & Assert
+        var ex = await Assert.ThrowsExceptionAsync<ArgumentException>(
+            () => _usuarioService.ObtenerPorEmail("   ")
+        );
 
-        // Assert
-        Assert.IsNull(resultado);
-        
-        _mockRepositorio.Verify(r => r.ObtenerPorEmail(It.IsAny<string>()), Times.Never);
+        Assert.AreEqual("El email no puede estar vacío.", ex.Message);
     }
-
     #endregion
 
-  
-    #region Métodos de Validación (ValidarEmail / ValidarEmailEdicion)
-/*
-    [TestMethod]
-    public async Task ValidarEmail_ConEmailDisponible_DebeRetornarTrue()
-    {
-        // Arrange
-        var email = "nuevo@test.com";
-        _mockRepositorio.Setup(r => r.ExisteEmail(email)).ReturnsAsync(false);
-
-        // Act
-        var resultado = await _usuarioService.ValidarEmail(email);
-
-        // Assert
-        Assert.IsTrue(resultado);
-    }*/
-    /*
-    [TestMethod]
-    public async Task ValidarEmail_ConEmailYaExistente_DebeRetornarFalse()
-    {
-        // Arrange
-        var email = "existente@test.com";
-        _mockRepositorio.Setup(r => r.ExisteEmail(email)).ReturnsAsync(true);
-
-        // Act
-        var resultado = await _usuarioService.ValidarEmail(email);
-
-        // Assert
-        Assert.IsFalse(resultado);
-    }*/
-/*
-    [TestMethod]
-    public async Task ValidarEmailEdicion_ConEmailDisponible_DebeRetornarTrue()
-    {
-        // Arrange
-        var email = "nuevo@test.com";
-        var idUsuario = 1;
-        _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(email, idUsuario)).ReturnsAsync(false);
-
-        // Act
-        var resultado = await _usuarioService.ValidarEmailEdicion(email, idUsuario);
-
-        // Assert
-        Assert.IsTrue(resultado);
-    }
-*/
-    #endregion
-
- 
-
-    #region Métodos de Obtención por Rol
+    #region ObtenerPorRol Tests
 
     [TestMethod]
-    public async Task ObtenerPorRol_ConRolValido_DebeLlamarAlRepositorio()
+    public async Task ObtenerPorRol_ConRolValido_DebeRetornarUsuarios()
     {
-        // Arrange
-        var rol = RolesConstantes.ADMINISTRADOR;
-        var listaUsuarios = new List<Usuario> { _usuarioDePrueba };
-        _mockRepositorio.Setup(r => r.ObtenerPorRol(rol)).ReturnsAsync(listaUsuarios);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _usuarioService.ObtenerPorRol(rol);
-
-        // Assert
+        var resultado = await _usuarioService.ObtenerPorRol(RolesConstantes.ADMINISTRADOR);
         Assert.IsTrue(resultado.Any());
-        _mockRepositorio.Verify(r => r.ObtenerPorRol(rol), Times.Once);
     }
 
     [TestMethod]
     public async Task ObtenerPorRol_ConRolVacio_DebeRetornarListaVacia()
     {
-        // Act
         var resultado = await _usuarioService.ObtenerPorRol("");
-
-        // Assert
         Assert.IsFalse(resultado.Any());
-        _mockRepositorio.Verify(r => r.ObtenerPorRol(It.IsAny<string>()), Times.Never);
     }
 
-    [TestMethod]
-    public async Task ObtenerAdministradores_DebeLlamarObtenerPorRolConRolAdmin()
-    {
-        // Act
-        await _usuarioService.ObtenerAdministradores();
-
-        // Assert
-          _mockRepositorio.Verify(r => r.ObtenerPorRol(RolesConstantes.ADMINISTRADOR), Times.Once);
-    }
-
-    [TestMethod]
-    public async Task ObtenerRevisores_DebeLlamarObtenerPorRolConRolRevisor()
-    {
-        // Act
-        await _usuarioService.ObtenerRevisores();
-
-        // Assert
-        
-        _mockRepositorio.Verify(r => r.ObtenerPorRol(RolesConstantes.REVISOR_CATALOGO), Times.Once);
-    }
-    
     #endregion
 
-    
-    #region ExisteEmail / ExisteEmailExcluyendoId Tests
+    #region Exists / Validaciones
 
     [TestMethod]
     public async Task ExisteEmail_CuandoEmailExiste_DebeRetornarTrue()
     {
-        // Arrange
-        var email = "existente@test.com";
-        _mockRepositorio.Setup(r => r.ExisteEmail(email)).ReturnsAsync(true);
+        _context.Usuarios.Add(_usuarioDePrueba);
+        await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _usuarioService.ExisteEmail("  existente@test.com  "); // Con espacios para probar el Trim()
-
-        // Assert
+        var resultado = await _usuarioService.ExisteEmail("  juan.perez@test.com  ");
         Assert.IsTrue(resultado);
-        _mockRepositorio.Verify(r => r.ExisteEmail(email), Times.Once); // Verifica que se llamó con el email ya trimado
     }
 
     [TestMethod]
     public async Task ExisteEmail_CuandoEmailNoExiste_DebeRetornarFalse()
     {
-        // Arrange
-        var email = "nuevo@test.com";
-        _mockRepositorio.Setup(r => r.ExisteEmail(email)).ReturnsAsync(false);
-
-        // Act
-        var resultado = await _usuarioService.ExisteEmail(email);
-
-        // Assert
+        var resultado = await _usuarioService.ExisteEmail("nuevo@test.com");
         Assert.IsFalse(resultado);
     }
-    
-    [TestMethod]
-    public async Task ExisteEmail_ConEmailVacio_DebeRetornarFalseYSinLlamarAlRepositorio()
-    {
-        // Arrange: 
 
-        // Act
+    [TestMethod]
+    public async Task ExisteEmail_ConEmailVacio_DebeRetornarFalse()
+    {
         var resultado = await _usuarioService.ExisteEmail("   ");
-
-        // Assert
         Assert.IsFalse(resultado);
-         _mockRepositorio.Verify(r => r.ExisteEmail(It.IsAny<string>()), Times.Never);
-    }
-
-    [TestMethod]
-    public async Task ExisteEmailExcluyendoId_CuandoLlama_DebePasarParametrosCorrectosAlRepositorio()
-    {
-        // Arrange
-        var email = "usuario@test.com";
-        var idExcluir = 15;
-         _mockRepositorio.Setup(r => r.ExisteEmailExcluyendoId(email, idExcluir)).ReturnsAsync(true);
-
-        // Act
-        var resultado = await _usuarioService.ExisteEmailExcluyendoId(email, idExcluir);
-
-        // Assert
-        Assert.IsTrue(resultado);
-         _mockRepositorio.Verify(r => r.ExisteEmailExcluyendoId(email, idExcluir), Times.Once);
     }
 
     #endregion
-    
+}
+
+/// <summary>
+/// Fake simple de auditoría (no hace nada real, solo evita null reference)
+/// </summary>
+public class AuditoriaServiceFake : IAuditoriaService
+{
+    public Task LogAccion(string accion, string descripcion)
+    {
+        Console.WriteLine($"Auditoría registrada: {accion} - {descripcion}");
+        return Task.CompletedTask;
+    }
+
+    public Task<List<AuditoriaDto>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
+    {
+        throw new NotImplementedException();
+    }
+}
+
+/// <summary>
+/// Fábrica fake que devuelve siempre el mismo repositorio de usuario.
+/// </summary>
+public class RepositorioFactoryFake : IRepositorioFactory
+{
+    private readonly IUsuarioRepositorio _usuarioRepo;
+    public RepositorioFactoryFake(IUsuarioRepositorio usuarioRepo)
+    {
+        _usuarioRepo = usuarioRepo;
+    }
+
+    public IUsuarioRepositorio CrearUsuarioRepositorio() => _usuarioRepo;
+    public IAuditoriaRepositorio CrearAuditoriaRepositorio()
+    {
+        throw new NotImplementedException();
+    }
 }

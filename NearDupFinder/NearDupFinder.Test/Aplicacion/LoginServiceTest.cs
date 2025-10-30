@@ -5,69 +5,63 @@ using Moq;
 using Microsoft.AspNetCore.Http;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Utiles;
+using NearDupFinder.Infraestructura;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Test.Context;
 
 [TestClass]
-public class LoginServiceTests 
+public class LoginServiceTests
 {
-    private Mock<IUsuarioRepositorio> _mockRepositorio;
-    private Mock<Seguridad> _seguridad;
-    private Mock<LoginService> _loginService;
+    private ApplicationDbContext _context;
+    private UsuarioRepositorio _repo;
+    private Seguridad _seguridad;
+    private LoginService _loginService;
 
     [TestInitialize]
     public void Setup()
     {
-        _mockRepositorio = new Mock<IUsuarioRepositorio>();
-        _seguridad = new Mock<Seguridad>(_mockRepositorio.Object);
-        _loginService = new Mock<LoginService>(_seguridad); 
+        _context = SqlContextUtils.CreateMemoryContext();
+        _repo = new UsuarioRepositorio(_context);
+        _seguridad = new Seguridad(_repo);
+        _loginService = new LoginService(_seguridad);
     }
 
     [TestMethod]
-    public async Task Autenticar_ConCredencialesValidas_DebeRetornarUsuario()
+    public async Task Autenticar_ConUsuarioEnBD_DebeRetornarUsuario()
     {
         // Arrange
-        var email = "test@example.com";
-        var password = "password123";
-        var hashedPassword = PasswordHasher.Hash(password);
-        var usuarioExistente = new Usuario { Id = 1, Email = email, PasswordHash = hashedPassword };
-        
-        _mockRepositorio.Setup(r => r.ObtenerPorEmail(email)).ReturnsAsync(usuarioExistente);
+        var email = "test@ejemplo.com";
+        var password = "clave123";
+        var apellido = "Gomez";
+        var nombre = "Juan";
+        var hash = PasswordHasher.Hash(password);
+
+        _context.Usuarios.Add(new Usuario { Nombre=nombre,Apellido =apellido,Email = email, PasswordHash = hash });
+        await _context.SaveChangesAsync();
 
         // Act
-        var resultado = await _loginService.Object.Autenticar(email, hashedPassword);
+        var resultado = await _loginService.Autenticar(email, password);
 
         // Assert
         Assert.IsNotNull(resultado);
-        Assert.AreEqual(usuarioExistente.Id, resultado.Usuario.Id);
+        Assert.AreEqual(email, resultado.Usuario.Email);
     }
 
     [TestMethod]
     public async Task Autenticar_ConPasswordIncorrecto_DebeRetornarNull()
     {
         // Arrange
-        var email = "test@example.com";
-        var passwordCorrecto = "password123";
-        var passwordIncorrecto = "malpassword";
-        var hashedPassword = PasswordHasher.Hash(passwordCorrecto);
-        var usuarioExistente = new Usuario { Id = 1, Email = email, PasswordHash = hashedPassword };
+        var email = "test@ejemplo.com";
+        var password = "clave123";
+        var apellido = "Gomez";
+        var nombre = "Juan";
+        var hash = PasswordHasher.Hash(password);
 
-        _mockRepositorio.Setup(r => r.ObtenerPorEmail(email)).ReturnsAsync(usuarioExistente);
-
-        // Act
-        var resultado = await _loginService.Object.Autenticar(email, passwordIncorrecto);
-
-        // Assert
-        Assert.IsNull(resultado);
-    }
-    
-    [TestMethod]
-    public async Task Autenticar_CuandoUsuarioNoExiste_DebeRetornarNull()
-    {
-        // Arrange
-        var email = "noexiste@gmail.com";
-        _mockRepositorio.Setup(r => r.ObtenerPorEmail(email)).ReturnsAsync((Usuario?)null);
+        _context.Usuarios.Add(new Usuario {Nombre=nombre,Apellido =apellido, Email = email, PasswordHash = hash });
+        await _context.SaveChangesAsync();
 
         // Act
-        var resultado = await _loginService.Object.Autenticar(email, "password123");
+        var resultado = await _loginService.Autenticar(email, "incorrecta");
 
         // Assert
         Assert.IsNull(resultado);

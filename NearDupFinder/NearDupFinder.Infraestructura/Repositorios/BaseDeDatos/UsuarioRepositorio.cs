@@ -130,10 +130,9 @@ public async Task<Usuario?> ObtenerPorEmail(string email)
     {
         try
         {
-            return await _context.Usuarios
-                                 .AsNoTracking()
-                                 .Where(x => x.TieneRol(rol))
-                                 .ToListAsync();
+            return await _context.Usuarios .AsNoTracking()
+                .Where(u => u.Roles.Contains(rol))
+                .ToListAsync();
         }
         catch (Exception ex)
         {

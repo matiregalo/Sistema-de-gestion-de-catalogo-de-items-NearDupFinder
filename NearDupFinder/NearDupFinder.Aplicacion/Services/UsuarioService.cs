@@ -183,6 +183,9 @@ public class UsuarioService : IUsuarioService
     }
     public async Task<IEnumerable<UsuarioDto>> ObtenerPorRol(string rol)
     {
+        if (string.IsNullOrWhiteSpace(rol))
+            return Enumerable.Empty<UsuarioDto>();
+        
         try
         {
             var usuarios = await _repositorio.ObtenerPorRol(rol);

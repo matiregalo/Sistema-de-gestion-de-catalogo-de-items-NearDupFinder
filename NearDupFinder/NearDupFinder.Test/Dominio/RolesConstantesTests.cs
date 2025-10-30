@@ -35,7 +35,7 @@ public class RolesConstantesTests
     public void TodosLosRoles_DebeContenerLaCantidadCorrectaDeRoles()
     {
         // Arrange
-        int cantidadEsperada = 2;
+        int cantidadEsperada = 3;
 
         // Act
         int cantidadActual = RolesConstantes.TodosLosRoles.Count;
