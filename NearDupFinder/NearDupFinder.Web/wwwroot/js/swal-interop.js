@@ -19,7 +19,7 @@
         Swal.fire({
             icon: 'error',
             title: title,
-            text: text
+            html: text
         });
     },
     showConfirm: (title, text, confirmButtonText) => {

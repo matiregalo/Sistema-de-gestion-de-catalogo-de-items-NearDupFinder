@@ -15,7 +15,7 @@ using NearDupFinder.Dominio.Entidades;
             Task<IEnumerable<UsuarioDto>> ObtenerPorRol(string rol);
             Task<IEnumerable<UsuarioDto>> ObtenerAdministradores();
             Task<IEnumerable<UsuarioDto>> ObtenerRevisores();
-            Task<UsuarioDto> Agregar(UsuarioRegistroDto nuevoUsuarioDto);
+            Task<UsuarioDto> Agregar(UsuarioDto nuevoUsuarioDto);
             Task<UsuarioDto> Actualizar(int id, UsuarioDto usuarioDto);
             Task<bool> Eliminar(int id);
         

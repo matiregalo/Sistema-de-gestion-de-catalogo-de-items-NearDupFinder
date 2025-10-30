@@ -24,36 +24,32 @@ public class Validador
 
     }
     
-    public static void IsPasswordValido(string password)
+    public static List<string> IsPasswordValido(string password)
     {
-       
+        var errores = new List<string>();
+        
         if (string.IsNullOrWhiteSpace(password))
-            throw new LoginException("El password no puede ser nulo o vacío.");
-        
-        if (password.Length < 8)
+            errores.Add("El password no puede ser nulo o vacío.");
+
+        if (!string.IsNullOrWhiteSpace(password))
         {
-            throw new LoginException("El password debe tener al menos 8 caracteres.");
+            if (password.Length < 8)
+                errores.Add("El password debe tener al menos 8 caracteres.");
+
+            if (!password.Any(char.IsUpper))
+                errores.Add("El password debe contener al menos una letra mayúscula.");
+
+            if (!password.Any(char.IsLower))
+                errores.Add("El password debe contener al menos una letra minúscula.");
+
+            if (!password.Any(char.IsDigit))
+                errores.Add("El password debe contener al menos un número.");
+
+            if (password.All(char.IsLetterOrDigit))
+                errores.Add("El password debe contener al menos un carácter especial.");
         }
-        
-        if (!password.Any(char.IsUpper))
-        {
-            throw new LoginException("El password debe contener al menos una letra mayúscula.");
-        }
-        
-        if (!password.Any(char.IsLower))
-        {
-            throw new LoginException("El password debe contener al menos una letra minúscula.");
-        }
-        
-        if (!password.Any(char.IsDigit))
-        {
-            throw new LoginException("El password debe contener al menos un número.");
-        }
-        
-        if (password.All(char.IsLetterOrDigit))
-        {
-            throw new LoginException("El password debe contener al menos un carácter especial.");
-        }
+
+        return errores;
     }
     
 }

@@ -7,6 +7,7 @@
 @using NearDupFinder.Aplicacion.Interfaces
  
 @using NearDupFinder.Dominio.Entidades
+@using NearDupFinder.Dominio.Exceptions
 @using NearDupFinder.Dominio.Utiles
 @inject IUsuarioService UsuarioService
 @inject NavigationManager Nav
@@ -16,21 +17,26 @@
 
 <AuthorizeView Roles="@RolesConstantes.ADMINISTRADOR" Context="authContext">
 <Authorized>
-    <div class="container-fluid">
-        <div class="row mb-4">
-            <div class="col">
-                <h2>
-                    <span class="oi oi-people me-2"></span>
-                    Gestión de Usuarios
-                </h2>
-            </div>
-            <div class="col-auto">
-                <button class="btn btn-primary" @onclick="NuevoUsuario">
-                    <span class="oi oi-plus me-1"></span>
-                    Nuevo Usuario
-                </button>
+    
+    <div class="card shadow-sm">
+        <div class="card-header bg-light">
+            <div class="row">
+                <div class="col">
+                    <h2>
+                        <span class="oi oi-people me-2"></span>
+                        Gestión de Usuarios
+                    </h2>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary" @onclick="NuevoUsuario">
+                        <span class="oi oi-plus me-1"></span>
+                        Nuevo Usuario
+                    </button>
+                </div>
             </div>
         </div>
+        
+    
 
         @if (mostrarFormulario)
         {
@@ -70,7 +76,7 @@
                         </div>
                          <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Contraseña @(esNuevoUsuario ? "" : "(dejar vacío para no cambiar)")</label>
+                                <label class="form-label">Contraseña</label>
                                 <InputText @bind-Value="usuarioEditando.Password" class="form-control" type="password" />
                                 <ValidationMessage For="() => usuarioEditando.Password" />
                             </div>
@@ -130,7 +136,7 @@
                                     <td>@usuario.Nombre @usuario.Apellido</td>
                                     <td>@usuario.Email</td>
                                     <td>
-                                        @foreach (var rol in usuario.RolesSeleccionados)
+                                        @foreach (var rol in usuario.Roles)
                                         {
                                             <span class="badge bg-primary me-1">@rol</span>
                                         }
@@ -207,10 +213,10 @@
     private void NuevoUsuario()
     {
         usuarioEditando = new UsuarioFormModel(); 
+        usuarioEditando.FechaNacimiento = DateTime.Today.AddYears(-18);
         mostrarFormulario = true;
         LimpiarMensajes();
     }
-
    
     private void EditarUsuario(UsuarioDto usuario)
     {
@@ -221,7 +227,7 @@
             Apellido = usuario.Apellido,
             Email = usuario.Email,
             FechaNacimiento = usuario.FechaNacimiento,
-            Roles = new List<string>(usuario.RolesSeleccionados)
+            Roles = new List<string>(usuario.Roles)
         };
         mostrarFormulario = true;
         LimpiarMensajes();
@@ -245,19 +251,19 @@
           
             if (usuarioEditando.Password != usuarioEditando.ConfirmarPassword)
             {
-                mensajeError = "Las contraseñas no coinciden.";
-                return;
+                throw new ArgumentException("Las contraseñas no coinciden.");
             }
 
             if (esNuevoUsuario)
             {
-                var registroDto = new UsuarioRegistroDto
+                var registroDto = new UsuarioDto
                 {
                     Nombre = usuarioEditando.Nombre,
                     Apellido = usuarioEditando.Apellido,
                     Email = usuarioEditando.Email,
                     FechaNacimiento = usuarioEditando.FechaNacimiento,
                     Password = usuarioEditando.Password,
+                    ConfirmarPassword = usuarioEditando.ConfirmarPassword,
                     Roles = usuarioEditando.Roles
                 };
                 
@@ -271,12 +277,14 @@
             {
                 var updateDto = new UsuarioDto()
                 {
+                    Id = usuarioEditando.Id,
                     Nombre = usuarioEditando.Nombre,
                     Apellido = usuarioEditando.Apellido,
                     Email = usuarioEditando.Email,
                     FechaNacimiento = usuarioEditando.FechaNacimiento,
                     Password = usuarioEditando.Password, 
-                    RolesSeleccionados = usuarioEditando.Roles
+                    ConfirmarPassword = usuarioEditando.ConfirmarPassword,
+                    Roles = usuarioEditando.Roles
                 };
                 await UsuarioService.Actualizar(usuarioEditando.Id, updateDto);
                 
@@ -288,6 +296,11 @@
             mostrarFormulario = false;
             
             await CargarUsuarios();
+        }
+        catch (ArgumentException ex)
+        {
+            mensajeError = "<ul><li>" + ex.Message.Replace("\n", "</li><li>") + "</li></ul>";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
         }
         catch (Exception ex)
         {
@@ -335,13 +348,6 @@
         }
     }
     
-    private void FiltrarUsuarios(ChangeEventArgs e)
-    {
-        filtro = e.Value?.ToString() ?? "";
-        AplicarFiltro();
-    }
-    
-    
     private async Task ConfirmarEliminar(UsuarioDto usuario)
     {
         var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
@@ -361,6 +367,10 @@
                 await JS.InvokeVoidAsync("swalInterop.showSuccess", "Eliminar usuario", "Usuario eliminado correctamente.");
 
                 await CargarUsuarios(); 
+            }
+            catch (UsuarioException ex)
+            {
+                await JS.InvokeVoidAsync("swalInterop.showError", "Error",  ex.InnerException.Message);
             }
             catch (Exception ex)
             {

@@ -18,10 +18,8 @@ public class UsuarioService : IUsuarioService
         _auditoriaService = auditoriaService;
         _repositorio = fabrica.CrearUsuarioRepositorio();
     }
-   
-   
 
-    #region Métodos Públicos (Consumidos por la capa Web/API)
+    #region Métodos Públicos 
 
     public async Task<IEnumerable<UsuarioDto>> ObtenerTodos()
     {
@@ -35,7 +33,6 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error al obtener la lista de usuarios.", ex);
         }
     }
-
     public async Task<UsuarioDto?> ObtenerPorId(int id)
     {
         try
@@ -51,7 +48,6 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error al buscar el usuario por ID.", ex);
         }
     }
-
     public async Task<UsuarioDto?> ObtenerPorEmail(string email)
     {
         try
@@ -67,32 +63,35 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error al buscar el usuario por email.", ex);
         }
     }
-
-    public async Task<UsuarioDto> Agregar(UsuarioRegistroDto dto)
+    public async Task<UsuarioDto> Agregar(UsuarioDto dto)
     {
         try
         {
+            await ValidarUsuario(dto);
             var nuevoUsuario = new Usuario(0, dto.Nombre, dto.Apellido, dto.Email.Trim(), dto.FechaNacimiento);
+
             nuevoUsuario.PasswordHash = PasswordHasher.Hash(dto.Password);
             nuevoUsuario.Roles = dto.Roles;
 
-            await ValidarUsuarioParaCreacion(nuevoUsuario);
-
             var usuarioCreado = await _repositorio.Agregar(nuevoUsuario);
+            
             await AuditarCreacion(usuarioCreado);
 
             return UsuarioToUsuarioDTO(usuarioCreado);
         }
+        catch (ArgumentException ex)
+        {
+            throw;
+        }
         catch (RepositorioException ex)
         {
             throw new UsuarioException("No se pudo crear el usuario debido a un error de base de datos.", ex);
-        }
+        } 
         catch (Exception ex)
         {
             throw new UsuarioException("Error inesperado al crear el usuario.", ex);
         }
     }
-
     public async Task<UsuarioDto> Actualizar(int id, UsuarioDto dto)
     {
         try
@@ -103,13 +102,20 @@ public class UsuarioService : IUsuarioService
                 throw new UsuarioException("Usuario no encontrado.",null);
 
             var estadoPrevioLog = UsuarioToUsuarioDTO(usuarioOriginal);
-            AplicarCambiosDesdeDto(usuarioOriginal, dto);
-
-            await ValidarUsuarioParaActualizacion(usuarioOriginal);
+            
+            await ValidarUsuario(dto);
+            
+            AplicarCambiosDesdeDto(usuarioOriginal, dto); 
+            
             var usuarioEditado = await _repositorio.Actualizar(usuarioOriginal);
+            
             await AuditarActualizacion(estadoPrevioLog, usuarioEditado);
 
             return UsuarioToUsuarioDTO(usuarioEditado);
+        }
+        catch (ArgumentException ex)
+        {
+            throw;
         }
         catch (RepositorioException ex)
         {
@@ -120,7 +126,6 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error inesperado al actualizar el usuario.", ex);
         }
     }
-
     public async Task<bool> Eliminar(int id)
     {
         try
@@ -151,7 +156,6 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error inesperado al eliminar el usuario.", ex);
         }
     }
-
     public async Task<bool> ExisteEmail(string email)
     {
         try
@@ -166,7 +170,6 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error al verificar la existencia del email.", ex);
         }
     }
-
     public async Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir)
     {
         try
@@ -178,7 +181,6 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error al verificar el email en la actualización.", ex);
         }
     }
-
     public async Task<IEnumerable<UsuarioDto>> ObtenerPorRol(string rol)
     {
         try
@@ -191,12 +193,10 @@ public class UsuarioService : IUsuarioService
             throw new UsuarioException("Error al obtener los usuarios por rol.", ex);
         }
     }
-    
     public async Task<IEnumerable<UsuarioDto>> ObtenerAdministradores()
     {
         return await ObtenerPorRol(RolesConstantes.ADMINISTRADOR);
     }
-    
     public async Task<IEnumerable<UsuarioDto>> ObtenerRevisores()
     {
         return await ObtenerPorRol(RolesConstantes.REVISOR_CATALOGO);
@@ -215,7 +215,7 @@ public class UsuarioService : IUsuarioService
             Apellido = usuario.Apellido,
             Email = usuario.Email,
             FechaNacimiento = usuario.FechaNacimiento,
-            RolesSeleccionados = usuario.Roles
+            Roles = usuario.Roles
         };
     }
 
@@ -223,9 +223,14 @@ public class UsuarioService : IUsuarioService
     {
         if (entidad.Email.Equals(RolesConstantes.ADMINISTRADOR_PRINCIPAL_EMAIL, StringComparison.OrdinalIgnoreCase))
         {
-            if (entidad.Nombre != dto.Nombre || entidad.Apellido != dto.Apellido || !entidad.Email.Equals(dto.Email, StringComparison.OrdinalIgnoreCase))
+            if (entidad.Nombre != dto.Nombre || !entidad.Email.Equals(dto.Email, StringComparison.OrdinalIgnoreCase))
             {
-                throw new UsuarioException("No se puede modificar el nombre, apellido o email del usuario administrador principal.", null);
+                throw new ArgumentException("No se puede modificar el nombre o email del usuario administrador principal.");
+            }
+            
+            if (dto.Roles == null || !dto.Roles.Contains(RolesConstantes.ADMINISTRADOR))
+            {
+                throw new ArgumentException("No se puede quitar el rol de Administrador al usuario administrador principal.");
             }
         }
 
@@ -233,7 +238,7 @@ public class UsuarioService : IUsuarioService
         entidad.Apellido = dto.Apellido;
         entidad.Email = dto.Email.Trim();
         entidad.FechaNacimiento = dto.FechaNacimiento;
-        entidad.Roles = dto.RolesSeleccionados;
+        entidad.Roles = dto.Roles;
 
         if (!string.IsNullOrWhiteSpace(dto.Password))
         {
@@ -264,7 +269,7 @@ public class UsuarioService : IUsuarioService
         if (original.FechaNacimiento.Date != actualizado.FechaNacimiento.Date) 
             detallesLog.AppendLine($"  - Fecha de Nacimiento cambiada de '{original.FechaNacimiento:dd/MM/yyyy}' a '{actualizado.FechaNacimiento:dd/MM/yyyy}'.");
 
-        var rolesOriginales = string.Join(", ", original.RolesSeleccionados.OrderBy(r => r));
+        var rolesOriginales = string.Join(", ", original.Roles.OrderBy(r => r));
         var rolesNuevos = string.Join(", ", actualizado.Roles.OrderBy(r => r));
       
         if (rolesOriginales != rolesNuevos) 
@@ -286,56 +291,64 @@ public class UsuarioService : IUsuarioService
             detalles: $"Se eliminó al usuario: {usuario.Nombre} {usuario.Apellido} (ID: {usuario.Id}) con roles [{rolesDelUsuario}]."
         );
     } 
-
-    private async Task ValidarUsuarioParaCreacion(Usuario usuario)
+    private async Task ValidarUsuario(UsuarioDto usuario)
     {
-        ValidarDatosBasicos(usuario);
+        var errores = new List<string>();
         
-        if (string.IsNullOrWhiteSpace(usuario.PasswordHash)) 
-            throw new ArgumentException("La contraseña es obligatoria.");
-        
-        if (await _repositorio.ExisteEmail(usuario.Email)) 
-            throw new InvalidOperationException("Ya existe un usuario con ese email.");
-        
-        ValidarRoles(usuario);
-    }
-
-    private async Task ValidarUsuarioParaActualizacion(Usuario usuario)
-    {
-        ValidarDatosBasicos(usuario);
-        
-        if (await _repositorio.ExisteEmailExcluyendoId(usuario.Email, usuario.Id)) 
-            throw new InvalidOperationException("Ya existe otro usuario con ese email.");
-        
-        ValidarRoles(usuario);
-    }
-
-    private static void ValidarDatosBasicos(Usuario usuario)
-    {
         if (string.IsNullOrWhiteSpace(usuario.Nombre)) 
-            throw new ArgumentException("El nombre es obligatorio.");
+            errores.Add("El nombre es obligatorio.");
         
         if (string.IsNullOrWhiteSpace(usuario.Apellido)) 
-            throw new ArgumentException("El apellido es obligatorio.");
+            errores.Add("El apellido es obligatorio.");
         
         if (string.IsNullOrWhiteSpace(usuario.Email)) 
-            throw new ArgumentException("El email es obligatorio.");
+            errores.Add("El email es obligatorio.");
         
         if (!Validador.IsEmailValido(usuario.Email)) 
-            throw new ArgumentException("El formato del email no es válido.");
-    }
-    
-    private static void ValidarRoles(Usuario usuario)
-    {
+            errores.Add("El formato del email no es válido.");
+        
+        if (string.IsNullOrWhiteSpace(usuario.Password)) 
+            errores.Add("La contraseña es obligatoria.");
+
+        if (string.IsNullOrWhiteSpace(usuario.ConfirmarPassword))
+            errores.Add("La confirmación de la contraseña es obligatoria.");
+ 
+        if (!string.IsNullOrWhiteSpace(usuario.Password) && 
+            !string.IsNullOrWhiteSpace(usuario.ConfirmarPassword) && 
+            usuario.Password != usuario.ConfirmarPassword)
+        {
+            errores.Add("Las contraseñas no coinciden.");
+        }
+          
+        
+        if (!string.IsNullOrWhiteSpace(usuario.Password))
+            errores.AddRange(Validador.IsPasswordValido(usuario.Password));
+        
+        if (usuario.Id == 0)
+        {
+            if (await _repositorio.ExisteEmail(usuario.Email)) 
+                errores.Add("Ya existe un usuario con ese email.");
+        }
+        else
+        {
+            if (await _repositorio.ExisteEmailExcluyendoId(usuario.Email,usuario.Id)) 
+                errores.Add("Ya existe un usuario con ese email.");
+        }
+      
+        
         if (usuario.Roles?.Any() != true) 
-            throw new ArgumentException("El usuario debe tener al menos un rol asignado.");
+            errores.Add("El usuario debe tener al menos un rol asignado.");
         
         foreach (var rol in usuario.Roles)
         {
             if (!RolesConstantes.TodosLosRoles.Contains(rol)) 
-                throw new ArgumentException($"El rol '{rol}' no es válido.");
+                errores.Add($"El rol '{rol}' no es válido.");
         }
+        
+        if (errores.Any())
+            throw new ArgumentException(string.Join("\n", errores));
     }
 
+ 
     #endregion
 }

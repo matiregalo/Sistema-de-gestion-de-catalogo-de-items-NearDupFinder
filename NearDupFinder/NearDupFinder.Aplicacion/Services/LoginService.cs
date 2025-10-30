@@ -47,7 +47,7 @@ public class LoginService:ILoginService
             new Claim(ClaimTypes.Email, usuarioDto.Email),
             new Claim(ClaimTypes.NameIdentifier, usuarioDto.Id.ToString()), 
         };
-        claims.AddRange(usuarioDto.RolesSeleccionados.Select(rol => new Claim(ClaimTypes.Role, rol)));
+        claims.AddRange(usuarioDto.Roles.Select(rol => new Claim(ClaimTypes.Role, rol)));
 
         var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
@@ -74,7 +74,7 @@ public class LoginService:ILoginService
             new(ClaimTypes.Email, usuario.Email)
         };
        
-        claims.AddRange(usuario.RolesSeleccionados.Select(r => new Claim(ClaimTypes.Role, r)));
+        claims.AddRange(usuario.Roles.Select(r => new Claim(ClaimTypes.Role, r)));
 
         var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
