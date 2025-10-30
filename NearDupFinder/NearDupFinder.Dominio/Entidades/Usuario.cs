@@ -15,6 +15,7 @@ public class Usuario
     public bool TieneRol(string rol) => Roles.Contains(rol);
     public bool EsAdministrador => TieneRol(RolesConstantes.ADMINISTRADOR);
     public bool EsRevisor => TieneRol(RolesConstantes.REVISOR_CATALOGO);
+    public bool EsOperario => TieneRol(RolesConstantes.OPERARIO);
     public Usuario()
     {
         
