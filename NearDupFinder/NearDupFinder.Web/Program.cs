@@ -21,18 +21,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Base de datos
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")),ServiceLifetime.Scoped);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")), ServiceLifetime.Scoped);
 
 // Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        
         options.LogoutPath = "/logout";
-        options.LoginPath = "/login";           
+        options.LoginPath = "/login";
         options.AccessDeniedPath = "/acceso-denegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(1);
-        
     });
 // Blazor Server
 builder.Services.AddRazorComponents()
@@ -74,6 +72,8 @@ builder.Services.AddScoped<GestorClusters>();
 builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
+//Reserva
+builder.Services.AddScoped<IReservaService, ReservaService>();
 // Usuarios
 builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
@@ -102,12 +102,9 @@ builder.Services.AddScoped(sp => new HttpClient
 //  CONTROLADORES API
 // ============================================================
 builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options =>
-    {
-        options.SuppressModelStateInvalidFilter = true; 
-    });
+    .ConfigureApiBehaviorOptions(options => { options.SuppressModelStateInvalidFilter = true; });
 builder.Services.AddRazorPages();
- 
+
 
 // ============================================================
 //  CONSTRUCCIÓN DE LA APLICACIÓN
@@ -146,8 +143,8 @@ app.UseStaticFiles();
 app.UseAntiforgery();
 
 // 🔹middlewares
-app.UseAuthentication();   
-app.UseAuthorization();    
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Mapear controladores API
 app.MapControllers();
@@ -157,5 +154,5 @@ app.MapRazorPages();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
- 
+
 app.Run();

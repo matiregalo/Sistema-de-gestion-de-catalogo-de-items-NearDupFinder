@@ -3,126 +3,171 @@
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Entidades
 @inject IClusterService ClusterService
+@inject IReservaService ReservaService
 @inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>Reserva de stock</PageTitle>
 
 <AuthorizeView Roles="@RolesConstantes.OPERARIO" Context="authContext">
     <Authorized>
-        <div class="container-fluid">
-            <div class="row mb-4">
-                <div class="col">
-                    <h2>
-                        <span class="oi oi-cart"></span>
-                        Reserva de stock
-                    </h2>
-                </div>
-            </div>
-
-            @if (!clusters.Any())
-            {
-                <div class="text-center py-5">
-                    <span class="oi oi-info me-2"></span>
-                    No hay catálogos para mostrar
-                </div>
-            }
-            else
-            {
-                <div class="row">
-                    @foreach (var cluster in clusters)
-                    {
-                        <div class="col-xl-6 col-xxl-4 col-md-6 mb-4">
-                            <div class="card shadow-sm border-0 h-100">
-
-                                <div class="card-header bg-light text-center border-0 py-3">
-                                    <h6 class="text-primary mb-1 fw-semibold">Ítem Canónico</h6>
-                                    <div class="small text-muted">
-                                        <div><strong>Título:</strong> @cluster.Canonico?.Titulo</div>
-                                        <div><strong>Descripción:</strong> @cluster.Canonico?.Descripcion</div>
-                                    </div>
-                                </div>
-
-                                <div class="card-body text-center">
-                                    <img src="@cluster.Canonico.ImagenBase64"
-                                         class="img-fluid rounded mb-3"
-                                         style="max-height: 200px; object-fit: contain;"
-                                         alt="@cluster.Canonico.Titulo"/>
-
-                                    <div class="stock-info">
-                                        <div class="mb-2">
-                                            <strong>Precio:</strong>
-                                            <span class="badge bg-success fs-6">@cluster.Canonico.Precio
-                                            </span>
-                                        </div>
-                                        <div class="mb-2">
-                                            <strong>Stock total:</strong>
-                                            <span
-                                                class="text-success fw-semibold"> @stockTotales.GetValueOrDefault(cluster.Id, 0)</span>
-                                        </div>
-                                    </div>
+        <div class="bg-light min-vh-100">
+            <div class=" shadow-sm mb-4">
+                <div class="container-fluid py-4">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="d-flex align-items-center">
+                                <span class="oi oi-cart display-6 me-3"></span>
+                                <div>
+                                    <h1 class="h2 mb-1 fw-bold">Reserva de Stock</h1>
                                 </div>
                             </div>
-                            <div class="reserva-section">
-                                <button class="btn btn-primary w-100"
-                                        @onclick="(() => MostrarPopupReserva(cluster))">
-                                    <span class="oi oi-cart me-2"></span>
-                                    Reservar Stock
-                                </button>
-                            </div>
-                            <div class="card-footer bg-transparent">
-                                <small class="text-muted">
-                                    Catálogo: @ObtenerTituloCatalogo(cluster.CatalogoId) |
-                                    Items similares: @(cluster.Miembros.Count - 1)
-                                </small>
-                            </div>
                         </div>
-                    }
-                </div>
-            }
-        </div>
-        <!-- Popup de Reserva -->
-        @if (mostrarReservaPopup)
-        {
-            <div class="modal show d-block" style="background-color: rgba(0,0,0,0.5);">
-                <div class="modal-dialog">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Reservar Stock</h5>
-                            <button type="button" class="btn-close" @onclick="CerrarPopup"></button>
-                        </div>
-                        <div class="modal-body">
-                        @if (clusterSeleccionado != null)
-                        {
-                            <div class="mb-3">
-                                    <h6>@clusterSeleccionado.Canonico?.Titulo</h6>
-                                    <p class="text-muted small">@clusterSeleccionado.Canonico?.Descripcion</p>
-                                </div>
-                                
-                                <div class="mb-3">
-                                    <label class="form-label">Cantidad a reservar:</label>
-                                    <input type="number" class="form-control"
-                                           @bind="cantidadReserva"
-                                           min="1"
-                                           max="@stockTotal" />
-                                    <div class="form-text">
-                                        Stock disponible: <strong>@stockTotal</strong> unidades
-                                    </div>
-                                </div>
-                        }
-                            
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" @onclick="CerrarPopup">
-                                Cancelar
-                            </button>
-                            <button type="button" class="btn btn-primary" @onclick="ConfirmarReserva">
-                                Confirmar Reserva
-                            </button>
+                        <div class="col-auto">
+                            <NotificationComponent @ref="notificationComponent"/>
                         </div>
                     </div>
                 </div>
             </div>
-        }
+            <div class="container-fluid">
+                @if (!clusters.Any())
+                {
+                    <div class="text-center py-5 my-5">
+                        <div class="mb-4">
+                            <span class="oi oi-info display-1 text-muted"></span>
+                        </div>
+                        <h3 class="h4 text-muted mb-3">No hay catálogos para mostrar</h3>
+                        <p class="text-muted mb-0">No se encontraron productos disponibles para reservar.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-4">
+                        @foreach (var cluster in clusters)
+                        {
+                            <div class="col-xl-6 col-xxl-4 col-md-6">
+                                <div class="card h-100 shadow-sm border-0 hover-shadow transition-all">
+
+                                    <div class="card-header bg-light bg-gradient border-bottom-0 py-3">
+
+                                        <div class="text-center">
+                                            <h6 class="card-title mb-2 fw-semibold">
+                                                <span class="oi oi-book me-2"></span>
+                                                Ítem Canónico
+                                            </h6>
+                                            <div class="small text-muted">
+                                                <div class="mb-1">
+                                                    <strong class="text-dark">Título:</strong>
+                                                    <span class="ms-1">@cluster.Canonico?.Titulo</span>
+                                                </div>
+                                                <div>
+                                                    <strong class="text-dark">Descripción:</strong>
+                                                    <span class="ms-1">@cluster.Canonico?.Descripcion</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="card-body text-center d-flex flex-column">
+                                            <div class="mb-3 flex-grow-0">
+                                                <img src="@cluster.Canonico.ImagenBase64"
+                                                     class="img-fluid rounded border"
+                                                     style="max-height: 180px; object-fit: contain;"
+                                                     alt="@cluster.Canonico.Titulo"/>
+
+                                                <div class="stock-info bg-light rounded p-3 mb-3">
+                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                        <span class="fw-semibold text-dark">Precio:</span>
+                                                        <span
+                                                            class=" bg-gradient fs-5">@cluster.Canonico.Precio
+                                                    </span>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="fw-semibold text-dark">Stock total:</span>
+                                                        <span class="fs-5">
+                                                        @stockTotales.GetValueOrDefault(cluster.Id, 0)
+                                                    </span>
+                                                    </div>
+                                                </div>
+                                                <button class="btn btn-primary btn-gradient w-100 fw-semibold py-2"
+                                                        @onclick="(() => MostrarPopupReserva(cluster))">
+                                                    <span class="oi oi-cart me-2"></span>
+                                                    Reservar Stock
+                                                </button>
+                                            </div>
+                                            <div class="card-footer bg-transparent border-top-0 pt-0">
+                                                <div class="text-center">
+                                                    <small class="text-muted">
+                                                        <span class="fw-semibold">Catálogo:</span>
+                                                        @ObtenerTituloCatalogo(cluster.CatalogoId) |
+                                                        <span class="fw-semibold">Items similares:</span>
+                                                        @(cluster.Miembros.Count - 1)
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+
+                @if (mostrarReservaPopup)
+                {
+                    <div class="modal show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content shadow-lg border-0">
+                                <!-- Modal Header -->
+                                <div class="modal-header bg-primary bg-gradient text-white border-bottom-0 rounded-top">
+                                    <h5 class="modal-title fw-bold">
+                                        <span class="oi oi-cart me-2"></span>
+                                        Reservar Stock
+                                    </h5>
+                                    <button type="button" class="btn-close btn-close-white"
+                                            @onclick="CerrarPopup" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body py-4">
+                                    @if (clusterSeleccionado != null)
+                                    {
+                                        <div class="mb-4 p-3 bg-light rounded">
+                                            <h6 class="fw-bold text-dark mb-2">@clusterSeleccionado.Canonico?.Titulo</h6>
+                                            <p class="text-muted small mb-0">@clusterSeleccionado.Canonico?.Descripcion</p>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label fw-semibold text-dark mb-2">
+                                                Cantidad a reservar:
+                                            </label>
+                                            <input type="number"
+                                                   class="form-control form-control-lg border-secondary"
+                                                   @bind="cantidadReserva"
+                                                   min="1"
+                                                   max="@stockTotal"/>
+                                            <div class="form-text mt-2">
+                                                <span class="text-muted">Stock disponible:</span>
+                                                <span class="fw-bold text-success ms-1">@stockTotal unidades </span>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="modal-footer border-top-0 bg-light rounded-bottom">
+                                    <button type="button"
+                                            class="btn btn-outline-secondary fw-semibold px-4"
+                                            @onclick="CerrarPopup">
+                                        Cancelar
+                                    </button>
+                                    <button type="button"
+                                            class="btn btn-primary bg-gradient fw-semibold px-4"
+                                            @onclick="ConfirmarReserva">
+                                        <span class="oi oi-check me-2"></span>
+                                        Confirmar Reserva
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
     </Authorized>
     <NotAuthorized>
         <p>No tiene permisos para acceder a los catálogos.</p>
@@ -137,6 +182,7 @@
     private int cantidadReserva = 1;
     private Cluster? clusterSeleccionado;
     private int stockTotal = 0;
+    private NotificationComponent notificationComponent;
 
 
     protected override async Task OnInitializedAsync()
@@ -192,15 +238,27 @@
         stockTotal = stockTotales.GetValueOrDefault(cluster.Id, 0);
         cantidadReserva = 1;
         mostrarReservaPopup = true;
-      
+
         StateHasChanged();
     }
 
-  
 
     private async Task ConfirmarReserva()
     {
-      
+        try
+        {
+            var reservaExitosa = await ReservaService.ReservarItemsDesdeCluster(clusterSeleccionado.Id, cantidadReserva);
+            if (reservaExitosa)
+            {
+                await CargarStocks();
+                CerrarPopup();
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            notificationComponent.ShowError($"Error al reservar: {ex.Message}");
+        }
     }
 
     private void CerrarPopup()
