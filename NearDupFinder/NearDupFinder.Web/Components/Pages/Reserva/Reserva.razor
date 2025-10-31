@@ -56,12 +56,19 @@
                                         </div>
                                         <div class="mb-2">
                                             <strong>Stock total:</strong>
-                                            <span class="text-success fw-semibold">@cluster.Canonico.Stock</span>
+                                            <span
+                                                class="text-success fw-semibold"> @stockTotales.GetValueOrDefault(cluster.Id, 0)</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-
+                            <div class="reserva-section">
+                                <button class="btn btn-primary w-100"
+                                        @onclick="(() => MostrarPopupReserva(cluster))">
+                                    <span class="oi oi-cart me-2"></span>
+                                    Reservar Stock
+                                </button>
+                            </div>
                             <div class="card-footer bg-transparent">
                                 <small class="text-muted">
                                     Catálogo: @ObtenerTituloCatalogo(cluster.CatalogoId) |
@@ -73,7 +80,49 @@
                 </div>
             }
         </div>
-
+        <!-- Popup de Reserva -->
+        @if (mostrarReservaPopup)
+        {
+            <div class="modal show d-block" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Reservar Stock</h5>
+                            <button type="button" class="btn-close" @onclick="CerrarPopup"></button>
+                        </div>
+                        <div class="modal-body">
+                        @if (clusterSeleccionado != null)
+                        {
+                            <div class="mb-3">
+                                    <h6>@clusterSeleccionado.Canonico?.Titulo</h6>
+                                    <p class="text-muted small">@clusterSeleccionado.Canonico?.Descripcion</p>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Cantidad a reservar:</label>
+                                    <input type="number" class="form-control"
+                                           @bind="cantidadReserva"
+                                           min="1"
+                                           max="@stockTotal" />
+                                    <div class="form-text">
+                                        Stock disponible: <strong>@stockTotal</strong> unidades
+                                    </div>
+                                </div>
+                        }
+                            
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" @onclick="CerrarPopup">
+                                Cancelar
+                            </button>
+                            <button type="button" class="btn btn-primary" @onclick="ConfirmarReserva">
+                                Confirmar Reserva
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     </Authorized>
     <NotAuthorized>
         <p>No tiene permisos para acceder a los catálogos.</p>
@@ -83,11 +132,18 @@
 @code {
     private List<Cluster> clusters = new();
     private Dictionary<int, string> titulosCatalogosCache = new();
+    private Dictionary<int, int> stockTotales = new();
+    private bool mostrarReservaPopup = false;
+    private int cantidadReserva = 1;
+    private Cluster? clusterSeleccionado;
+    private int stockTotal = 0;
+
 
     protected override async Task OnInitializedAsync()
     {
         await CargarClusters();
         await CargarTitulosCatalogos();
+        await CargarStocks();
     }
 
     private async Task CargarClusters()
@@ -117,5 +173,41 @@
             : "Cargando...";
     }
 
+    private async Task CargarStocks()
+    {
+        stockTotales.Clear();
+
+        foreach (var cluster in clusters)
+        {
+            var stock = await ClusterService.ObtenerStockTotalPorCluster(cluster.Id);
+            stockTotales[cluster.Id] = stock;
+        }
+
+        StateHasChanged();
+    }
+
+    private void MostrarPopupReserva(Cluster cluster)
+    {
+        clusterSeleccionado = cluster;
+        stockTotal = stockTotales.GetValueOrDefault(cluster.Id, 0);
+        cantidadReserva = 1;
+        mostrarReservaPopup = true;
+      
+        StateHasChanged();
+    }
+
+  
+
+    private async Task ConfirmarReserva()
+    {
+      
+    }
+
+    private void CerrarPopup()
+    {
+        mostrarReservaPopup = false;
+        clusterSeleccionado = null;
+        StateHasChanged();
+    }
 
 }
