@@ -17,4 +17,6 @@ public interface IItemService
     
     Task<bool> ExisteItemConCatalogo(int catalogoId);
 
+    Task ReducirStock(int itemId, int cantidad);
+
 }

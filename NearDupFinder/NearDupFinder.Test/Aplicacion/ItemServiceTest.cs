@@ -53,7 +53,8 @@ public class ItemServiceTests
             Marca = "TechCorp",
             Modelo = "X1",
             Categoria = "Electronica",
-            Catalogo = _catalogoDePrueba
+            Catalogo = _catalogoDePrueba,
+            Stock=0
         };
     }
 
@@ -388,6 +389,38 @@ public class ItemServiceTests
         Assert.IsTrue(resultado);
         _mockRepositorio.Verify(r => r.ExisteItemConCatalogo(1), Times.Once);
     }
-
     #endregion
+
+
+    [TestMethod]
+    public async Task ReducirStock_CuandoCantidadValida_DecrementaStockYLlamaRepositorio()
+    {
+        _itemDePrueba.Stock = 10;
+        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_itemDePrueba);
+        _mockRepositorio.Setup(r => r.Actualizar(It.IsAny<Item>())).Returns(Task.CompletedTask);
+
+        await _itemService.ReducirStock(1, 3);
+
+        Assert.AreEqual(7, _itemDePrueba.Stock);
+        _mockRepositorio.Verify(r => r.Actualizar(_itemDePrueba), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ReducirStock_CuandoCantidadEsCeroOLess_DebeLanzarArgumentException()
+    {
+        _itemDePrueba.Stock = 10;
+        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_itemDePrueba);
+
+        await Assert.ThrowsExceptionAsync<ArgumentException>(() => _itemService.ReducirStock(1, -5));
+    }
+
+    [TestMethod]
+    public async Task ReducirStock_CuandoStockInsuficiente_DebeLanzarInvalidOperationException()
+    {
+        _itemDePrueba.Stock = 2;
+        _mockRepositorio.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(_itemDePrueba);
+
+        await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => _itemService.ReducirStock(1, 5));
+    }
+    
 }
