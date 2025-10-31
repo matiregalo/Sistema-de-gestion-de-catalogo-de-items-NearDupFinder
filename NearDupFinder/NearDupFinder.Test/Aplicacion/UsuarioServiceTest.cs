@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Utiles;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Test.Context;
@@ -21,8 +22,9 @@ public class UsuarioServiceTests
     private ApplicationDbContext _context;
     private UsuarioRepositorio _usuarioRepositorio;
     private IAuditoriaService _auditoriaFake;
-    private IRepositorioFactory _repositorioFactoryFake;
+    private IRepositorioFactory _repositorioFactory;
     private UsuarioService _usuarioService;
+    private IDbContextFactory<ApplicationDbContext> _contextFactory;
 
     private UsuarioDto _usuarioDtoDePrueba;
     private Usuario _usuarioDePrueba;
@@ -34,9 +36,8 @@ public class UsuarioServiceTests
         _context = SqlContextUtils.CreateMemoryContext();
         _usuarioRepositorio = new UsuarioRepositorio(_context);
         _auditoriaFake = new AuditoriaServiceFake();
-        var fabricaFake = new RepositorioFactoryFake(_usuarioRepositorio);
-        _repositorioFactoryFake = fabricaFake;
-        _usuarioService = new UsuarioService(_auditoriaFake, _repositorioFactoryFake);
+        _repositorioFactory = new RepositorioFactory(_context, _contextFactory);
+        _usuarioService = new UsuarioService(_auditoriaFake, _repositorioFactory);
 
         _usuarioDePrueba = new Usuario
         {
@@ -326,21 +327,4 @@ public class AuditoriaServiceFake : IAuditoriaService
         throw new NotImplementedException();
     }
 }
-
-/// <summary>
-/// Fábrica fake que devuelve siempre el mismo repositorio de usuario.
-/// </summary>
-public class RepositorioFactoryFake : IRepositorioFactory
-{
-    private readonly IUsuarioRepositorio _usuarioRepo;
-    public RepositorioFactoryFake(IUsuarioRepositorio usuarioRepo)
-    {
-        _usuarioRepo = usuarioRepo;
-    }
-
-    public IUsuarioRepositorio CrearUsuarioRepositorio() => _usuarioRepo;
-    public IAuditoriaRepositorio CrearAuditoriaRepositorio()
-    {
-        throw new NotImplementedException();
-    }
-}
+ 

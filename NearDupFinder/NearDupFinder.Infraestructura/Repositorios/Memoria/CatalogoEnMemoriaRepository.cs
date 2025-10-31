@@ -4,12 +4,12 @@ using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Infraestructura.Repositorios;
 
-public class CatalogoRepositorio : ICatalogoRepositorio
+public class CatalogoEnMemoriaRepositorio : ICatalogoRepositorio
 {
     private readonly List<Catalogo> _catalogos;
     private int _nextId = 1;
         
-    public CatalogoRepositorio()
+    public CatalogoEnMemoriaRepositorio()
     {
         _catalogos = new List<Catalogo>();
     }

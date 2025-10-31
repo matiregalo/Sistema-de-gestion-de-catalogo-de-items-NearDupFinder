@@ -9,7 +9,7 @@ public class CatalogoRepositorioTest
     [TestMethod]
     public async Task crearCatalogo()
     {
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
         Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
         await catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
         var lista = await catalogoRepositorio.GetAll();
@@ -21,7 +21,7 @@ public class CatalogoRepositorioTest
     [TestMethod]
     public void AgregaCatalogoNull_ArgumentNullException()
     {
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
         ArgumentNullException exception = Assert.ThrowsException<ArgumentNullException>(() =>
         {
             catalogoRepositorio.AddCatalogo(null);
@@ -31,7 +31,7 @@ public class CatalogoRepositorioTest
     [TestMethod]
     public void RemoveCatalogoNoExiste_CatalogoProductosException()
     {
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
         Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
         CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
         {
@@ -42,7 +42,7 @@ public class CatalogoRepositorioTest
     [TestMethod]
     public async Task RemoveCatalogoExiste()
     {
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
         Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
         await catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
         await catalogoRepositorio.Remove(nuevoCatalogoProducto);
@@ -52,7 +52,7 @@ public class CatalogoRepositorioTest
     [TestMethod]
     public async Task UpdateCatalogo_ValoresValidos_DeberiaActualizar()
     {
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
         Catalogo catalogo = new Catalogo("titulo", "descripcion");
         
         await catalogoRepositorio.AddCatalogo(catalogo);
@@ -70,7 +70,7 @@ public class CatalogoRepositorioTest
     public async Task ObtenerPorTitulo_CuandoElTituloExiste_DebeRetornarElCatalogo()
     {
         // Arrange
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
         var catalogoExistente = new Catalogo { Titulo = "Catálogo de Electrónica", Descripcion = "Test" };
         await catalogoRepositorio.AddCatalogo(catalogoExistente);
 
@@ -89,7 +89,7 @@ public class CatalogoRepositorioTest
     {
         // Arrange
         var tituloInexistente = "Título que no existe";
-        CatalogoRepositorio catalogoRepositorio = new CatalogoRepositorio();
+        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
 
         // Act
         var resultado = await catalogoRepositorio.ObtenerPorTitulo(tituloInexistente);

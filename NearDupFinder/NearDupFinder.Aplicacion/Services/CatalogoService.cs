@@ -9,9 +9,10 @@ public class CatalogoService: ICatalogoService
 {
     private readonly ICatalogoRepositorio _repositorio;
 
-        public CatalogoService(ICatalogoRepositorio repositorio)
+        public CatalogoService(IRepositorioFactory fabrica)
         {
-            _repositorio = repositorio ?? throw new ArgumentNullException(nameof(repositorio));
+            _repositorio = fabrica.CrearCatalogoRepositorio();
+           
         }
 
         public async Task<List<Catalogo>> ObtenerTodos()

@@ -5,5 +5,6 @@ namespace NearDupFinder.Dominio.Interfaces;
     {
         IUsuarioRepositorio CrearUsuarioRepositorio();
         IAuditoriaRepositorio CrearAuditoriaRepositorio();
+        ICatalogoRepositorio CrearCatalogoRepositorio();
     }
  

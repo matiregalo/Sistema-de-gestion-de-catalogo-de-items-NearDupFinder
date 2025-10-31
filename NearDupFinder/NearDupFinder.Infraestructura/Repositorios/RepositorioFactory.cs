@@ -25,5 +25,10 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         {
             return new AuditoriaRepositorio(_contextFactory);
         }
+        
+        public ICatalogoRepositorio CrearCatalogoRepositorio()
+        {
+            return new CatalogoRepositorio(_context);
+        }
     }
  
