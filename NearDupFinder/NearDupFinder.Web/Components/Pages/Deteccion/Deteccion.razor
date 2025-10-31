@@ -1,5 +1,6 @@
 ﻿@page "/Deteccion"
 @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion.DTOs
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Entidades
@@ -336,8 +337,8 @@
     private Dictionary<int, string> titulosItems = new();
     private bool mostrarModalComparar = false;
     private NearDupFinder.Dominio.Entidades.Deteccion? deteccionComparar = null;
-    private Dominio.Item? itemAComparar = null;
-    private Dominio.Item? itemBComparar = null;
+    private ItemDto? itemAComparar = null;
+    private ItemDto? itemBComparar = null;
 
 
     protected override async Task OnInitializedAsync()

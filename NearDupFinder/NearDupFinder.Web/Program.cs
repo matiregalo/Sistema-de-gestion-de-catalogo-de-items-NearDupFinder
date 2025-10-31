@@ -70,8 +70,9 @@ builder.Services.AddScoped<IItemRepositorio, ItemRepositorio>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
 // Clusters
-builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
+builder.Services.AddScoped<IClusterRepositorio, ClusterRepositorio>();
 builder.Services.AddScoped<GestorClusters>();
+
 builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 

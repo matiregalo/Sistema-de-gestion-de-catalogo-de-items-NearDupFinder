@@ -17,12 +17,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         public async Task AgregarDeteccion(Deteccion deteccion)
         {
             try
-            {
-                if (deteccion.Id == 0)
-                {
-                    int maxId = await _context.Detecciones.MaxAsync(d => (int?)d.Id) ?? 0;
-                    deteccion.Id = maxId + 1;
-                }
+            { 
 
                 await _context.Detecciones.AddAsync(deteccion);
                 await _context.SaveChangesAsync();
@@ -40,8 +35,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 return await _context.Detecciones
                     .Where(d => d.Estado == "Pendiente")
                     .OrderByDescending(d => d.Score)
-                    .ThenBy(d => d.IdMenor)
-                    .ThenBy(d => d.IdMayor)
+                    .ThenBy(d => d.ItemAId < d.ItemBId ? d.ItemAId : d.ItemBId)
+                    .ThenBy(d => d.ItemAId > d.ItemBId ? d.ItemAId : d.ItemBId)
                     .ToListAsync();
             }
             catch (Exception ex)

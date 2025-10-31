@@ -20,13 +20,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         {
             try
             {
+                item.Id = 0;
                 item.Validar();
-
-                if (item.Id == 0)
-                {
-                    item.Id = await ObtenerSiguienteId();
-                }
-
                 await _context.Items.AddAsync(item);
                 await _context.SaveChangesAsync();
             }

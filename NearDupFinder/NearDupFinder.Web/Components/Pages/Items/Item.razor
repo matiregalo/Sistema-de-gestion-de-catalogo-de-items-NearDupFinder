@@ -1,15 +1,16 @@
 ﻿@page "/Item"
 @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion.DTOs
 @using NearDupFinder.Aplicacion.Interfaces
-@using NearDupFinder.Dominio.Entidades
  
+@using NearDupFinder.Dominio.Entidades
 @rendermode InteractiveServer
 
-@using NearDupFinder.Dominio.Interfaces
+ 
 
 @inject IItemService ItemService
 @inject AuthenticationStateProvider AuthStateProvider
-
+@inject IJSRuntime JS
 @inject IEstadosDuplicacionService EstadosDuplicacionService
 
 
@@ -34,96 +35,103 @@
                 </div>
             </div>
 
-            <div class="card">
-                <div class="card-header">
-                    <div class="row">
-                        <div class="col">
-                            <h5 class="mb-0">Lista de Items</h5>
-                        </div>
-                        <div class="col-auto">
-                            <div class="d-flex gap-2">
-                                <div class="input-group input-group-sm" style="width: 160px;">
-                                    <span class="input-group-text">
-                                        <span class="oi oi-cog"></span>
-                                    </span>
-                                    <select class="form-select" id="categoria"
-                                            @bind="FiltroCategoria" @bind:event="onchange">
-                                        <option value="">Categoría</option>
-                                        @foreach (var cat in categoriasDisponibles)
-                                        {
-                                            <option value="@cat">@cat</option>
-                                        }
-                                    </select>
-                                </div>
+            @if (cargando)
+            {
+                <p class="text-center p-5">Cargando información...</p>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col">
+                                <h5 class="mb-0">Lista de Items</h5>
+                            </div>
+                            <div class="col-auto">
+                                <div class="d-flex gap-2">
+                                    <div class="input-group input-group-sm" style="width: 160px;">
+                                        <span class="input-group-text">
+                                            <span class="oi oi-cog"></span>
+                                        </span>
+                                        <select class="form-select" id="categoria"
+                                                @bind="FiltroCategoria" @bind:event="onchange">
+                                            <option value="">Categoría</option>
+                                            @foreach (var cat in categoriasDisponibles)
+                                            {
+                                                <option value="@cat">@cat</option>
+                                            }
+                                        </select>
+                                    </div>
 
-                                <div class="input-group input-group-sm" style="width: 200px;">
-                                    <span class="input-group-text">
-                                        <span class="oi oi-magnifying-glass"></span>
-                                    </span>
-                                    <input type="text" class="form-control" placeholder="Buscar..."
-                                           @bind="FiltroTexto" @bind:event="oninput" />
+                                    <div class="input-group input-group-sm" style="width: 200px;">
+                                        <span class="input-group-text">
+                                            <span class="oi oi-magnifying-glass"></span>
+                                        </span>
+                                        <input type="text" class="form-control" placeholder="Buscar..."
+                                               @bind="FiltroTexto" @bind:event="oninput" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="table-light">
-                            <tr>
-                                <th>Producto (Título)</th>
-                                <th>Descripcion</th>
-                                <th>Marca</th>
-                                <th>Modelo</th>
-                                <th>Categoria</th>
-                                <th>Catalogo</th>
-                                <th>Precio</th>
-                                <th>Stock</th>
-                                <th>Estado de duplicación</th>
-                                <th width="120">Acciones</th>    
-                            </tr>
-                            </thead>
-                            <tbody>
-                            @foreach (var item in itemsFiltrados) 
-                            {
-                                <tr class="">
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <span class="oi oi-box me-2 text-muted"></span>
-                                            <div>
-                                                <div class="fw-semibold">@item.Titulo</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>@item.Descripcion</td>
-                                    <td>@item.Marca</td>
-                                    <td>@item.Modelo</td>
-                                    <td>@item.Categoria</td>
-                                    <td>@item.Catalogo?.Titulo</td>
-                                    <td>@item.Precio</td>
-                                    <td>@item.Stock</td>
-                                    
-                                    <td>  <span class="badge @GetBadgeClass(ObtenerEstadoItem(item))">
-                                        @ObtenerEstadoItem(item)
-                                    </span></td>
-                                    <td>
-                                        <div class="btn-group btn-group-sm">
-                                            <a class="btn btn-outline-primary" href="/items/@item.Id/edit" title="Editar">
-                                                <span class="oi oi-pencil"></span>
-                                            </a>
-                                            <button class="btn btn-outline-danger" title="Eliminar" @onclick="(() => DeleteItem(item.Id))">
-                                                <span class="oi oi-trash"></span>
-                                            </button>
-                                        </div>
-                                    </td>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Producto (Título)</th>
+                                    <th>Descripcion</th>
+                                    <th>Marca</th>
+                                    <th>Modelo</th>
+                                    <th>Categoria</th>
+                                    <th>Catalogo</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Estado de duplicación</th>
+                                    <th width="120">Acciones</th>    
                                 </tr>
-                            }
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in itemsFiltrados) 
+                                {
+                                    <tr class="">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="oi oi-box me-2 text-muted"></span>
+                                                <div>
+                                                    <div class="fw-semibold">@item.Titulo</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@item.Descripcion</td>
+                                        <td>@item.Marca</td>
+                                        <td>@item.Modelo</td>
+                                        <td>@item.Categoria</td>
+                                        <td>@item.Catalogo?.Titulo</td>
+                                        <td>@item.Precio</td>
+                                        <td>@item.Stock</td>
+                                    
+                                        <td>  <span class="badge @GetBadgeClass(item.Estado)">
+                                            @item.Estado
+                                        </span></td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a class="btn btn-outline-primary" href="/items/@item.Id/edit" title="Editar">
+                                                    <span class="oi oi-pencil"></span>
+                                                </a>
+                                                <button class="btn btn-outline-danger" title="Eliminar" @onclick="(() => DeleteItem(item.Id))">
+                                                    <span class="oi oi-trash"></span>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-            </div>
+            }
         </div>
 
     </Authorized>
@@ -136,22 +144,46 @@
 </AuthorizeView>
 
 @code {
-    private List<Dominio.Item> items = new List<Dominio.Item>();
-    private List<Dominio.Item> itemsFiltrados = new();
+    private List<ItemDto> items = new List<ItemDto>();
+    private List<ItemDto> itemsFiltrados = new();
     private List<string> categoriasDisponibles = new();
     private string filtroTexto = "";
     private string filtroCategoria = "";
-
+    public bool cargando = true;
 
     
-    protected override async Task OnInitializedAsync()  
+    protected override async Task OnInitializedAsync()
     {
-        items = (await ItemService.ObtenerTodos()).ToList();
-        itemsFiltrados = items;
-        
-        categoriasDisponibles = items.Where(i => !string.IsNullOrEmpty(i.Categoria)).Select(i => i.Categoria!).Distinct().OrderBy(c => c).ToList();
+        await CargarItems();
     }
-    
+
+    private async Task CargarItems()
+    {
+        try
+        {
+            cargando = true;
+            items = (await ItemService.ObtenerTodos()).ToList();
+          
+            foreach (var item in items)
+            {
+                item.Estado = await EstadosDuplicacionService.ObtenerEstadoItem(item);
+            }
+        
+            itemsFiltrados = items;
+            categoriasDisponibles = items.Where(i => !string.IsNullOrEmpty(i.Categoria)).Select(i => i.Categoria!).Distinct().OrderBy(c => c).ToList();
+            AplicarFiltros();
+            StateHasChanged(); 
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("swalInterop.showError", "Editar de item", ex.Message);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
     private string FiltroTexto
     {
         get => filtroTexto;
@@ -178,13 +210,13 @@
         }
     }
 
-    private bool CoincideConFiltroTexto(Dominio.Item item)
+    private bool CoincideConFiltroTexto(ItemDto item)
     {
         return string.IsNullOrEmpty(filtroTexto) || (item.Titulo != null && item.Titulo.Contains(filtroTexto, StringComparison.OrdinalIgnoreCase)) ||
                (item.Descripcion != null && item.Descripcion.Contains(filtroTexto, StringComparison.OrdinalIgnoreCase));
     }
     
-    private bool CoincideConFiltroCategoria(Dominio.Item item)
+    private bool CoincideConFiltroCategoria(ItemDto item)
     {
         return string.IsNullOrEmpty(filtroCategoria) || item.Categoria == filtroCategoria;
     }
@@ -193,14 +225,25 @@
     {
         itemsFiltrados = items.Where(item => CoincideConFiltroTexto(item)  && CoincideConFiltroCategoria(item))
             .ToList();
+        StateHasChanged(); 
     }
 
    
     private async Task DeleteItem(int id)
     {
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Eliminar Item?",
+            $"¿Esta seguro de eliminar al item?",
+            "Sí, eliminar");
+
+        if (!confirmado)
+        {
+            return;
+        }
+        
         await ItemService.Eliminar(id);
-        items = (await ItemService.ObtenerTodos()).ToList();
-            AplicarFiltros();
+        await CargarItems();
+
     }
     private string GetBadgeClass(string estado)
     {
@@ -212,11 +255,7 @@
             _ => "bg-secondary"
         };
     }
-    private  string ObtenerEstadoItem(Dominio.Item item)
-    {
-        var estado = EstadosDuplicacionService.ObtenerEstadoItem(item);
-        return estado.Result;
-    }
+ 
 }
 
 

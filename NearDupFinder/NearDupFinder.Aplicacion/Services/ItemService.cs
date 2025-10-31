@@ -1,5 +1,6 @@
 
 using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Aplicacion.DTOs;
 using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
@@ -8,7 +9,7 @@ using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Aplicacion.Services;
 
-     public class ItemService :IItemService
+   public class ItemService :IItemService
    {
        private readonly IItemRepositorio _repositorio;
        private readonly IAuditoriaService _auditoriaService; 
@@ -25,10 +26,13 @@ namespace NearDupFinder.Aplicacion.Services;
            _deteccion = deteccion;
        } 
 
-       public async Task Agregar(Item item)
+       public async Task Agregar(ItemDto itemDto)
        {
+           var item = ItemDto.ToEntity(itemDto);
+           
             await _repositorio.Agregar(item);
-            await EjecutarDeteccionAutomatica(item);
+            itemDto.Id = item.Id;
+            await EjecutarDeteccionAutomatica(itemDto);
             
             var detalles = $@"
             Se registraron los siguientes datos para el nuevo ítem:
@@ -49,26 +53,34 @@ namespace NearDupFinder.Aplicacion.Services;
             );
        }
 
-       public async Task<Item?> ObtenerPorId(int id)
+       public async Task<ItemDto?> ObtenerPorId(int id)
        {
-          return await _repositorio.ObtenerPorId(id);
+           var item = await _repositorio.ObtenerPorId(id);
+           var itemDto = ItemDto.FromEntity(item);
+           return itemDto;
        }
 
-       public async Task<IEnumerable<Item>> ObtenerTodos()
+       public async Task<IEnumerable<ItemDto>> ObtenerTodos()
        {
-           return await _repositorio.ObtenerTodos();
+           var items = await _repositorio.ObtenerTodos();
+           var itemsDto = items.Select(ItemDto.FromEntity);
+           return itemsDto;
        }
 
-       public async Task Actualizar(Item item)
+       public async Task Actualizar(ItemDto itemDto)
        {
-           var itemOriginal = await _repositorio.ObtenerPorId(item.Id);
+           var itemOriginal = await _repositorio.ObtenerPorId(itemDto.Id);
 
            if (itemOriginal == null)
            {
-               throw new ItemNotFoundException($"Item con ID {item.Id} no encontrado.");
+               throw new ItemNotFoundException($"Item con ID {itemDto.Id} no encontrado.");
            }
+           
+           var item = ItemDto.ToEntity(itemDto);
+           
            await _repositorio.Actualizar(item);
-           await EjecutarDeteccionAutomatica(item);
+           
+           await EjecutarDeteccionAutomatica(itemDto);
            
            var detallesLog = new System.Text.StringBuilder();
 
@@ -267,9 +279,11 @@ namespace NearDupFinder.Aplicacion.Services;
                 ImagenBase64 = imagenBase64
             };
 
-            nuevoItem.Validar();  
+            nuevoItem.Validar();
+
+            var itemDto = ItemDto.FromEntity(nuevoItem);
             
-            await Agregar(nuevoItem);
+            await Agregar(itemDto);
             
             resultado.ItemsImportados++; 
         }
@@ -283,12 +297,14 @@ namespace NearDupFinder.Aplicacion.Services;
     
     return resultado;
 }
-       
-       public async Task EjecutarDeteccionAutomatica(Item itemNuevo)
+ 
+
+public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
        {
            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
            int deteccionesGeneradas = 0;
 
+           Item itemNuevo = ItemDto.ToEntity(itemNuevoDto);
            
            var items = await _repositorio.ObtenerTodos();
            

@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Aplicacion
 @using NearDupFinder.Aplicacion.Dtos
+@using NearDupFinder.Aplicacion.DTOs
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio
 @using NearDupFinder.Dominio.Exceptions
@@ -11,7 +12,7 @@
 @inject IItemService ItemService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject ICatalogoService CatalogoService;
-
+@inject IJSRuntime JS
 
 <PageTitle>Create Item</PageTitle>
 
@@ -20,104 +21,113 @@
         <h5 class="mb-0">Crear Item</h5>
         <NotificationComponent @ref="notificationComponent" />
     </div>
-    <div class="card-body">
-        <form>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="title" class="form-label">Título</label>
-                        <input type="text" class="form-control" id="title" @bind="currentItem.Titulo" />
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="descripcion"  class="form-label">Descripción</label>
-                        <input type="text" class="form-control" id="descripcion" @bind="currentItem.Descripcion" />
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="marca" class="form-label">Marca</label>
-                        <input type="text" class="form-control" id="marca" @bind="currentItem.Marca" />
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="modelo" class="form-label">Modelo</label>
-                        <input type="text" class="form-control" id="modelo" @bind="currentItem.Modelo"/>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="categoria" class="form-label">Categoría</label>
-                        <input type="text" class="form-control" id="categoria" @bind="currentItem.Categoria" />
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="catalogo" class="form-label">Catálogo</label>
-
-                        <select id="catalogo" class="form-control" @bind="selectedCatalogoId">
-                            <option value="0" disabled>Seleccione un catálogo...</option>
-                            @foreach (var catalogo in catalogosDisponibles)
-                            {
-                                <option value="@catalogo.Id">@catalogo.Titulo</option>
-                            }
-                        </select>
-                    </div>
-                </div>
-            </div>
-    
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="precio" class="form-label">Precio</label>
-                        <InputNumber class="form-control" id="precio" @bind-Value="currentItem.Precio" />
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="mb-3">
-                        <label for="stock" class="form-label">Stock</label>
-                        <InputNumber class="form-control" id="stock" @bind-Value="currentItem.Stock" />
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="mb-3">
-                        <label for="imagen" class="form-label">Imagen del Item</label>
-                        <InputFile id="imagen" class="form-control" OnChange="HandleFileSelected" accept="image/*" />
-                    </div>
-                    
-                    @if (!string.IsNullOrEmpty(currentItem.ImagenBase64))
-                    {
+@if (cargando)
+{
+    <p class="text-center p-5">Cargando información...</p>
+}
+    else
+    {
+        <div class="card-body">
+            <form>
+                <div class="row">
+                    <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="form-label">Vista Previa:</label>
-                            <img src="@currentItem.ImagenBase64" class="img-fluid rounded" style="max-height: 200px;" alt="Vista previa de la imagen" />
+                            <label for="title" class="form-label">Título</label>
+                            <input type="text" class="form-control" id="title" @bind="currentItem.Titulo"/>
                         </div>
-                    }
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción</label>
+                            <input type="text" class="form-control" id="descripcion" @bind="currentItem.Descripcion"/>
+                        </div>
+                    </div>
                 </div>
-            </div>
-            <button type="button" class="btn btn-primary" @onclick="SaveChanges">
-                <span class="oi oi-check me-1"></span>
-                Guardar
-            </button>
-            <a href="/Item" class="btn btn-secondary">
-                <span class="oi oi-x me-1"></span>
-                Cancelar
-            </a>
-        </form>
-    </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="marca" class="form-label">Marca</label>
+                            <input type="text" class="form-control" id="marca" @bind="currentItem.Marca"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="modelo" class="form-label">Modelo</label>
+                            <input type="text" class="form-control" id="modelo" @bind="currentItem.Modelo"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="categoria" class="form-label">Categoría</label>
+                            <input type="text" class="form-control" id="categoria" @bind="currentItem.Categoria"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="catalogo" class="form-label">Catálogo</label>
+
+                            <select id="catalogo" class="form-control" @bind="selectedCatalogoId">
+                                <option value="0" disabled>Seleccione un catálogo...</option>
+                                @foreach (var catalogo in catalogosDisponibles)
+                                {
+                                    <option value="@catalogo.Id">@catalogo.Titulo</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="precio" class="form-label">Precio</label>
+                            <InputNumber class="form-control" id="precio" @bind-Value="currentItem.Precio"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="stock" class="form-label">Stock</label>
+                            <InputNumber class="form-control" id="stock" @bind-Value="currentItem.Stock"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label for="imagen" class="form-label">Imagen del Item</label>
+                            <InputFile id="imagen" class="form-control" OnChange="HandleFileSelected" accept="image/*"/>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(currentItem.ImagenBase64))
+                        {
+                            <div class="mb-3">
+                                <label class="form-label">Vista Previa:</label>
+                                <img src="@currentItem.ImagenBase64" class="img-fluid rounded" style="max-height: 200px;" alt="Vista previa de la imagen"/>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" @onclick="SaveChanges">
+                    <span class="oi oi-check me-1"></span>
+                    Guardar
+                </button>
+                <a href="/Item" class="btn btn-secondary">
+                    <span class="oi oi-x me-1"></span>
+                    Cancelar
+                </a>
+            </form>
+        </div>
+
+    }
 </div>
 
 
 @code {
-    private Dominio.Item currentItem;
+    public bool cargando = true;
+    private ItemDto currentItem;
     private Dominio.Catalogo catalogoMock;
     private NotificationComponent notificationComponent;
     private List<Catalogo> catalogosDisponibles = new();
@@ -125,29 +135,40 @@
     
     protected override async Task OnInitializedAsync()
     {
-        catalogosDisponibles = (await CatalogoService.ObtenerTodos()).ToList();
-       
-        if (!catalogosDisponibles.Any())
+        try
         {
-            var catalogoPrincipal = new CrearCatalogoDto(
-                "Catálogo Principal",
-               "Catálogo por defecto"
-            );
+            catalogosDisponibles = (await CatalogoService.ObtenerTodos()).ToList();
+       
+            if (!catalogosDisponibles.Any())
+            {
+                var catalogoPrincipal = new CrearCatalogoDto(
+                    "Catálogo Principal",
+                    "Catálogo por defecto"
+                );
             
-            var catalogoCreado = await CatalogoService.Crear(catalogoPrincipal);
-            catalogosDisponibles.Add(catalogoCreado);
-        }
+                var catalogoCreado = await CatalogoService.Crear(catalogoPrincipal);
+                catalogosDisponibles.Add(catalogoCreado);
+            }
         
-        currentItem = new Dominio.Item
-        {
-            Catalogo = catalogosDisponibles.FirstOrDefault(),
-            Precio = 0,  
-            Stock = 0  
-        };
+            currentItem = new ItemDto()
+            {
+                Catalogo = catalogosDisponibles.FirstOrDefault(),
+                Precio = 0,  
+                Stock = 0  
+            };
        
-        if (currentItem.Catalogo != null)
+            if (currentItem.Catalogo != null)
+            {
+                selectedCatalogoId = currentItem.Catalogo.Id;
+            }
+        }
+        catch (Exception ex)
         {
-            selectedCatalogoId = currentItem.Catalogo.Id;
+            await JS.InvokeVoidAsync("swalInterop.showError", "Editar de item", ex.Message);
+        }
+        finally
+        {
+            cargando = false;
         }
     }
     
@@ -170,13 +191,14 @@
 
         try
         {
-            var buffer = new byte[file.Size];
-            await file.OpenReadStream(maxFileSize).ReadAsync(buffer);
-            currentItem.ImagenBase64 = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+            await using var memoryStream = new MemoryStream();
+            await file.OpenReadStream(maxFileSize).CopyToAsync(memoryStream); 
+            currentItem.ImagenBase64 = $"data:{file.ContentType};base64,{Convert.ToBase64String(memoryStream.ToArray())}";
         }
         catch (Exception ex)
         {
             notificationComponent.ShowError($"Error al procesar la imagen: {ex.Message}");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Editar de item", "Error al procesar la imagen: "+ex.Message);
         }
     }
 
@@ -188,18 +210,34 @@
     {
         try
         {
+            
+            var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+                "¿Guardar Item?",
+                $"¿Esta seguro de guardar al item?",
+                "Sí, guardar");
+
+            if (!confirmado)
+            {
+                return;
+            } 
+            
+            
             currentItem.Catalogo = catalogosDisponibles.FirstOrDefault(c => c.Id == selectedCatalogoId);
 
             await ItemService.Agregar(currentItem);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Guardar Item", "Item guardado correctamente.");
+
             NavigationManager.NavigateTo("/Item");
         }
         catch (InvalidItemException ex)
         {
             notificationComponent.ShowError($"Error de validación: {ex.Message}");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error de validación", ex.Message);
         }
         catch (Exception ex)
         {
             notificationComponent.ShowError($"Error al crear el item: {ex.Message}");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", "Error al crear el item: "+ex.Message);
 
         }
     }

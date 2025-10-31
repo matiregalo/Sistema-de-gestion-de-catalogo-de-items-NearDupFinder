@@ -127,12 +127,13 @@ public class GestorClusters
             var cluster = _repositorio.ObtenerClusterPorId(clusterId.Value);
             if (cluster == null) return;
             
-            cluster.Miembros.Remove(item);
+           // cluster.Miembros.Remove(item);
             _repositorio.RemoverItemDeCluster(item.Id);
             
             if (cluster.Miembros.Count < 2)
             {
-                foreach (var miembro in cluster.Miembros)
+                var miembros = cluster.Miembros.ToList();;
+                foreach (var miembro in miembros)
                 {
                     _repositorio.RemoverItemDeCluster(miembro.Id);
                 }
