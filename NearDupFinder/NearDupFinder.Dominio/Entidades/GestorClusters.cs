@@ -168,5 +168,12 @@ public class GestorClusters
             return _repositorio.ObtenerClustersPorCatalogo(catalogoId);
         }
         
+        public int ObtenerStockTotalPorCluster(int clusterId)
+        {
+            var cluster = _repositorio.ObtenerClusterPorId(clusterId);
+    
+            return cluster.Miembros.Sum(item => item.Stock);
+        }
+        
     }
 
