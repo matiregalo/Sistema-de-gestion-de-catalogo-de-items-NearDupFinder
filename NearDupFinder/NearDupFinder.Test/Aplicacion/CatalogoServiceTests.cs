@@ -17,13 +17,14 @@ using NearDupFinder.Infraestructura.Repositorios;
 public class CatalogoServiceTests
 {
     private Mock<ICatalogoRepositorio> _mockRepositorio;
+    private IRepositorioFactory _repositorioFactory;
     private CatalogoService _service;
 
     [TestInitialize]
     public void Setup()
     {
         _mockRepositorio = new Mock<ICatalogoRepositorio>();
-        _service = new CatalogoService(_mockRepositorio.Object);
+        _service = new CatalogoService(_repositorioFactory);
     }
 
     #region Constructor Tests
