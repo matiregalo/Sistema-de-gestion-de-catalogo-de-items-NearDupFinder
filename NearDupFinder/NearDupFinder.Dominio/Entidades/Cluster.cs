@@ -6,7 +6,11 @@ public class Cluster
     public Item Canonico { get; private set; }
     public List<Item> Miembros { get; private set; }
     public int CatalogoId { get; private set; }
+
+    public Cluster()
+    {
         
+    }
     public Cluster(List<Item> items)
     {
         if (items == null || items.Count < 2)

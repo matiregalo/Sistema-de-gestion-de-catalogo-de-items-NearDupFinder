@@ -9,12 +9,11 @@ public class DeteccionService:IDeteccionService
     private readonly IAuditoriaService _auditoriaService; 
     private readonly IDeteccionRepositorio _deteccion;
 
-    public DeteccionService(IAuditoriaService auditoriaService, IDeteccionRepositorio deteccion)
+    public DeteccionService(IAuditoriaService auditoriaService, IRepositorioFactory fabrica)
     {
         _auditoriaService = auditoriaService;
-        _deteccion = deteccion;
-    }
-    
+        _deteccion = fabrica.CrearDeteccionRepositorio();
+    } 
     public async Task AgregarDeteccion(Deteccion deteccion)
     {
         await _deteccion.AgregarDeteccion(deteccion);

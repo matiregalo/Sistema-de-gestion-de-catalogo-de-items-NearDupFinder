@@ -17,15 +17,17 @@ public class ClusterService : IClusterService
         
         public ClusterService(
             GestorClusters gestorClusters,
-            IItemRepositorio itemRepositorio,
+            IRepositorioFactory fabrica,
             IAuditoriaService auditoriaService,
                 ICatalogoService catalogoService)
         {
             _gestorClusters = gestorClusters;
-            _itemRepositorio = itemRepositorio;
+            _itemRepositorio = fabrica.CrearItemRepositorio();
             _auditoriaService = auditoriaService;
             _catalogoService = catalogoService; 
         }
+        
+      
         
         public async Task ConfirmarDuplicados(int itemAId, int itemBId)
         {
