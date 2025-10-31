@@ -16,15 +16,14 @@ namespace NearDupFinder.Aplicacion.Services;
        private readonly ICsvParserService _csvParserService;
        private readonly IDeteccionRepositorio _deteccion;
        private const int LIMITE_ITEMS_POR__ARCHIVO = 15;
-       public ItemService(IItemRepositorio repositorio, IAuditoriaService auditoriaService, ICsvParserService csvParserService, ICatalogoService catalogoService,IDeteccionRepositorio deteccion)
+       public ItemService(IRepositorioFactory fabrica, IAuditoriaService auditoriaService, ICsvParserService csvParserService, ICatalogoService catalogoService,IDeteccionRepositorio deteccion)
        {
-           _repositorio = repositorio;
+           _repositorio = fabrica.CrearItemRepositorio();
            _auditoriaService = auditoriaService; 
            _csvParserService = csvParserService;
            _catalogoService=catalogoService;
            _deteccion = deteccion;
-       }
-
+       } 
 
        public async Task Agregar(Item item)
        {

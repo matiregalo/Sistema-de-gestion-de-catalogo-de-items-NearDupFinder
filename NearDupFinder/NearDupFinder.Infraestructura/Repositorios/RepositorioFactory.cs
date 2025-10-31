@@ -30,5 +30,21 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         {
             return new CatalogoRepositorio(_context);
         }
+        
+        public IDeteccionRepositorio CrearDeteccionRepositorio()
+        {
+            return new DeteccionRepositorio(_context);
+        }
+        
+        public IItemRepositorio CrearItemRepositorio()
+        { 
+            return new ItemRepositorio(_context, CrearDeteccionRepositorio());
+        }
+        
+        public IClusterRepositorio CrearClusterRepositorio()
+        { 
+            return new ClusterRepositorio(_context);
+        }
+        
     }
  

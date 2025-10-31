@@ -62,11 +62,11 @@ builder.Services.AddScoped<Seguridad>();
 
 
 // Detección de duplicados
-builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
+builder.Services.AddScoped<IDeteccionRepositorio, DeteccionRepositorio>();
 builder.Services.AddScoped<IDeteccionService, DeteccionService>();
 
 // Items
-builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
+builder.Services.AddScoped<IItemRepositorio, ItemRepositorio>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
 // Clusters

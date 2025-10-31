@@ -12,7 +12,6 @@ public class CatalogoService: ICatalogoService
         public CatalogoService(IRepositorioFactory fabrica)
         {
             _repositorio = fabrica.CrearCatalogoRepositorio();
-           
         }
 
         public async Task<List<Catalogo>> ObtenerTodos()
