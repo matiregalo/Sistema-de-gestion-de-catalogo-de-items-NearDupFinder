@@ -4,6 +4,6 @@ namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface IReservaService
 {
-    List<(Item Item, int Cantidad)> CalcularYAplicarReserva(IEnumerable<Item> items, int cantidadRequerida);
-
+    Task<List<(Item item, int cantidad)>> CalcularYAplicarReserva(IEnumerable<Item> items, int cantidadRequerida);
+    Task<bool> ReservarItemsDesdeCluster(int clusterId, int cantidadRequerida);
 }

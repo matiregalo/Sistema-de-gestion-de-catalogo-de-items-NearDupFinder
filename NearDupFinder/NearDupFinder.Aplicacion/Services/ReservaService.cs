@@ -7,12 +7,27 @@ namespace NearDupFinder.Aplicacion.Services;
 public class ReservaService : IReservaService
 {
     private IItemService _itemService;
+    private IClusterRepositorio _clusterRepository;
 
-    public ReservaService(IItemService itemService)
+
+    public ReservaService(IItemService itemService, IClusterRepositorio clusterRepository)
     {
         _itemService = itemService;
+        _clusterRepository = clusterRepository;
     }
-    public List<(Item Item, int Cantidad)> CalcularYAplicarReserva(IEnumerable<Item> items, int cantidadRequerida)
+
+    public async Task<bool> ReservarItemsDesdeCluster(int clusterId, int cantidadRequerida)
+    {
+        var cluster = _clusterRepository.ObtenerClusterPorId(clusterId);
+
+        var reservas = await CalcularYAplicarReserva(cluster.Miembros, cantidadRequerida);
+
+
+        var totalReservado = reservas.Sum(r => r.cantidad);
+        return totalReservado >= cantidadRequerida;
+    }
+
+    public async Task<List<(Item item, int cantidad)>> CalcularYAplicarReserva(IEnumerable<Item> items, int cantidadRequerida)
     {
         var itemsConStock = items
             .Where(item => item.Stock > 0)
@@ -29,9 +44,10 @@ public class ReservaService : IReservaService
             reservas.Add((item, cantidadAReservar));
             cantidadRestante -= cantidadAReservar;
         }
+
         foreach (var (item, cantidad) in reservas)
         {
-            _itemService.ReducirStock(item.Id,cantidad);
+           await _itemService.ReducirStock(item.Id, cantidad);
         }
 
         return reservas;
