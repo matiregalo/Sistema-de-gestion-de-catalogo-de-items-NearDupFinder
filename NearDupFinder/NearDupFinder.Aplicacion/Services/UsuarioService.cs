@@ -68,8 +68,16 @@ public class UsuarioService : IUsuarioService
         try
         {
             await ValidarUsuario(dto);
-            var nuevoUsuario = new Usuario(0, dto.Nombre, dto.Apellido, dto.Email.Trim(), dto.FechaNacimiento);
-
+            
+            var nuevoUsuario = new Usuario
+            {
+                Id = 0,
+                Nombre = dto.Nombre,
+                Apellido = dto.Apellido,
+                Email = dto.Email.Trim(),
+                FechaNacimiento = dto.FechaNacimiento
+            };
+            
             nuevoUsuario.PasswordHash = PasswordHasher.Hash(dto.Password);
             nuevoUsuario.Roles = dto.Roles;
 

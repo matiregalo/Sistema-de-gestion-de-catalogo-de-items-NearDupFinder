@@ -15,18 +15,5 @@ public class Usuario
     public bool TieneRol(string rol) => Roles.Contains(rol);
     public bool EsAdministrador => TieneRol(RolesConstantes.ADMINISTRADOR);
     public bool EsRevisor => TieneRol(RolesConstantes.REVISOR_CATALOGO);
-    public Usuario()
-    {
-        
-    }
-    public Usuario(int id,string nombre, string apellido, string email, DateTime fechaNacimiento,string passwordHash="",List<string> roles=null )
-    { 
-        this.Id = id;   
-        this.Nombre = nombre;
-        this.Apellido = apellido;
-        this.Email = email;
-        this.FechaNacimiento = fechaNacimiento;
-        this.PasswordHash = passwordHash;
-        this.Roles = roles;
-    }
+   
 }
