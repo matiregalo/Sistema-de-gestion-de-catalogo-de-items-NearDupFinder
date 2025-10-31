@@ -116,6 +116,12 @@ public class ClusterService : IClusterService
                 await _auditoriaService.LogAccion("FusionarMiembros", detallesJson); 
                 
             }
+            public async Task<int> ObtenerStockTotalPorCluster(int clusterId)
+            {
+                var stockTotal = _gestorClusters.ObtenerStockTotalPorCluster(clusterId);
+    
+                return stockTotal;
+            }
         
         }
     

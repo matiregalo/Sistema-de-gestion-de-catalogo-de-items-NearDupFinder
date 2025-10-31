@@ -11,5 +11,7 @@ public interface IClusterService
     Task<List<Cluster>> ObtenerTodosClusters();
     Task<string?> ObtenerTituloCatalogoPorId(int catalogoId);
     Task FusionarMiembros(int miembroId, int canonicoId);
+    Task<int> ObtenerStockTotalPorCluster(int clusterId);
+
 
 }
