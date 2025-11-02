@@ -117,10 +117,10 @@ public class StopWordsRemoverTests
         var resultado2 = remover.RemoverStopWords(tokens2, "es");
     
         // Assert
-        Assert.AreEqual(2, resultado1.Count); // "auto", "rojo"
-        Assert.AreEqual(2, resultado2.Count); // "casa", "grande"
+        Assert.AreEqual(2, resultado1.Count); 
+        Assert.AreEqual(2, resultado2.Count); 
     
-        // Verificar que el caché realmente se usó (ambas llamadas funcionan)
+        // Verificar que el caché realmente se usó 
         CollectionAssert.Contains(resultado1, "auto");
         CollectionAssert.Contains(resultado2, "casa");
     }

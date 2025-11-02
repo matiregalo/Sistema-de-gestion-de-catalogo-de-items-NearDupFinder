@@ -1,4 +1,5 @@
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Infraestructura.Services;
 
 namespace NearDupFinder.Test.Dominio;
 
@@ -46,6 +47,27 @@ public class TokenizerTest
 
         // Assert
         CollectionAssert.AreEqual(esperado, resultado);
+    }
+    
+    [TestMethod]
+    public void Tokenize_ConStopWordsRemover_DebeRemoverStopWords()
+    {
+        // Arrange
+        var stopWordsRemover = new StopWordsRemover();
+        var tokenizer = new Tokenizer(stopWordsRemover);
+        var texto = "el auto de juan es rojo";
+        
+        // Act
+        var resultado = tokenizer.Tokenize(texto);
+        
+        // Assert
+        Assert.AreEqual(3, resultado.Count);
+        CollectionAssert.Contains(resultado, "auto");
+        CollectionAssert.Contains(resultado, "juan");
+        CollectionAssert.Contains(resultado, "rojo");
+        CollectionAssert.DoesNotContain(resultado, "el");
+        CollectionAssert.DoesNotContain(resultado, "de");
+        CollectionAssert.DoesNotContain(resultado, "es");
     }
     
 }
