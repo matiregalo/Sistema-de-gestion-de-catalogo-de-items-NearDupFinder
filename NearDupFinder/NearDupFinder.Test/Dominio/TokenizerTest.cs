@@ -69,5 +69,45 @@ public class TokenizerTest
         CollectionAssert.DoesNotContain(resultado, "de");
         CollectionAssert.DoesNotContain(resultado, "es");
     }
+    [TestMethod]
+    public void Tokenize_SinStopWordsRemover_NoDebeRemoverNada()
+    {
+        // Arrange
+        var tokenizer = new Tokenizer(); // Sin remover stopwords
+        var texto = "el auto de juan";
     
+        // Act
+        var resultado = tokenizer.Tokenize(texto);
+    
+        // Assert
+        Assert.AreEqual(4, resultado.Count);
+        CollectionAssert.Contains(resultado, "el");
+        CollectionAssert.Contains(resultado, "auto");
+        CollectionAssert.Contains(resultado, "de");
+        CollectionAssert.Contains(resultado, "juan");
+    }
+    [TestMethod]
+    public void Tokenize_ConTextoCompleto_DebeNormalizarYRemoverStopWords()
+    {
+        // Arrange
+        var stopWordsRemover = new StopWordsRemover();
+        var tokenizer = new Tokenizer(stopWordsRemover);
+    
+        
+        var textoOriginal = "Los autos de Juan son muy rápidos";
+        var textoNormalizado = Normalizador.Normalizar(textoOriginal);
+    
+        // Act
+        var resultado = tokenizer.Tokenize(textoNormalizado);
+    
+        // Assert 
+        CollectionAssert.DoesNotContain(resultado, "los");
+        CollectionAssert.DoesNotContain(resultado, "de");
+        CollectionAssert.DoesNotContain(resultado, "son");
+        
+        CollectionAssert.Contains(resultado, "autos");
+        CollectionAssert.Contains(resultado, "juan");
+        CollectionAssert.Contains(resultado, "muy");
+        CollectionAssert.Contains(resultado, "rapidos");
+    }
 }
