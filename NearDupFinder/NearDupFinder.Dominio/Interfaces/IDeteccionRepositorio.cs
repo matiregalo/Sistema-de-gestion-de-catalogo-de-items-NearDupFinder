@@ -4,11 +4,11 @@ namespace NearDupFinder.Dominio.Interfaces;
 
 public interface IDeteccionRepositorio
 {
-        Task AgregarDeteccion(Deteccion deteccion);
-        Task<List<Deteccion>> ObtenerDeteccionesPendientes();
-        Task<Deteccion> ObtenerDeteccionPorId(int deteccionId);
-        Task ConfirmarDeteccion(int deteccionId);
-        Task DescartarDeteccion(int deteccionId);
+        Task Agregar(Deteccion deteccion);
+        Task<List<Deteccion>> ObtenerPendientes();
+        Task<Deteccion> ObtenerPorId(int deteccionId);
+        Task Confirmar(int deteccionId);
+        Task Descartar(int deteccionId);
         Task<bool> TieneDeteccionesPendientes(int itemId);
         Task EliminarDeteccionesPorItemId(int itemId);
 

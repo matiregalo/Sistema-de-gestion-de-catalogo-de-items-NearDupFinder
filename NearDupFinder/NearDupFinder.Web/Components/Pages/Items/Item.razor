@@ -35,6 +35,12 @@
                 </div>
             </div>
 
+            @if (!string.IsNullOrEmpty(mensajeError))
+            {
+                <div class="alert alert-danger">@mensajeError</div>
+            }
+
+            
             @if (cargando)
             {
                 <p class="text-center p-5">Cargando información...</p>
@@ -150,7 +156,7 @@
     private string filtroTexto = "";
     private string filtroCategoria = "";
     public bool cargando = true;
-
+    private string? mensajeError;
     
     protected override async Task OnInitializedAsync()
     {
@@ -161,7 +167,9 @@
     {
         try
         {
+            mensajeError = null;
             cargando = true;
+            
             items = (await ItemService.ObtenerTodos()).ToList();
           
             foreach (var item in items)
@@ -176,7 +184,8 @@
         }
         catch (Exception ex)
         {
-            await JS.InvokeVoidAsync("swalInterop.showError", "Editar de item", ex.Message);
+            mensajeError = $"Error al cargar items: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error al cargar", ex.Message);
         }
         finally
         {
@@ -229,6 +238,7 @@
     }
 
    
+ 
     private async Task DeleteItem(int id)
     {
         var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
@@ -240,11 +250,23 @@
         {
             return;
         }
-        
-        await ItemService.Eliminar(id);
-        await CargarItems();
 
+        try
+        {
+            mensajeError = null;
+            await ItemService.Eliminar(id);
+          
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Eliminado", "El item ha sido eliminado correctamente.");
+       
+            await CargarItems();
+        }
+        catch (Exception ex)
+        {  
+            mensajeError = $"Error al eliminar el item: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
+    
     private string GetBadgeClass(string estado)
     {
         return estado switch

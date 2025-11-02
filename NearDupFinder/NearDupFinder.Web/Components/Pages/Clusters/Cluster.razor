@@ -1,12 +1,17 @@
 ﻿@page "/Cluster"
 
+
+@using NearDupFinder.Aplicacion.Services
+@using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
+ 
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Entidades
-@using NearDupFinder.Dominio
-@using NearDupFinder.Dominio.Interfaces
 @inject IClusterService ClusterService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject IJSRuntime JS
 
 <PageTitle>Gestión de Clusters</PageTitle>
 
@@ -22,12 +27,21 @@
                 </div>
             </div>
 
+            @if (!string.IsNullOrEmpty(mensajeError))
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <span class="oi oi-warning me-2"></span>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
+                </div>
+            }
+            
             @if (!clusters.Any())
             {
                 <div class="text-center py-5">
-                        <span class="oi oi-info me-2"></span>
-                        No hay clusters para mostrar
-                    </div>
+                    <span class="oi oi-info me-2"></span>
+                    No hay clusters para mostrar
+                </div>
 
             }
             else
@@ -106,21 +120,31 @@
         </div>
     </Authorized>
     <NotAuthorized>
-            <p>No tiene permisos para acceder a la gestión de clusters.</p>
+        <p>No tiene permisos para acceder a la gestión de clusters.</p>
     </NotAuthorized>
     <Authorizing>
-            <p class="mt-2">Cargando clusters...</p>
+        <p class="mt-2">Cargando clusters...</p>
     </Authorizing>
 </AuthorizeView>
+
 
 @code {
     private List<NearDupFinder.Dominio.Entidades.Cluster> clusters = new();
     private Dictionary<int, string> titulosCatalogosCache = new();
-
+    private string? mensajeError;
+    
     protected override async Task OnInitializedAsync()
     {
-        await CargarClusters();
-        await CargarTitulosCatalogos();
+        try
+        {
+            await CargarClusters();
+            await CargarTitulosCatalogos();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al cargar los clusters: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error al Cargar", ex.Message);
+        }
     }
 
     private async Task CargarClusters()
@@ -131,14 +155,20 @@
     private async Task CargarTitulosCatalogos()
     {
         titulosCatalogosCache.Clear();
-        
         var catalogoIds = clusters.Select(c => c.CatalogoId).Distinct();
         
         foreach (var catalogoId in catalogoIds)
         {
+            try
+            {
                 var titulo = await ClusterService.ObtenerTituloCatalogoPorId(catalogoId);
                 titulosCatalogosCache[catalogoId] = titulo ?? "Sin título";
-          
+            }
+            catch (Exception ex)
+            {
+                titulosCatalogosCache[catalogoId] = "Error";
+                mensajeError = $"Error al cargar título del catálogo {catalogoId}: {ex.Message}";
+            }
         }
         
         StateHasChanged();
@@ -151,26 +181,64 @@
             : "Cargando...";
     }
 
+
     private async Task ExcluirDelCluster(int itemId)
     {
-        
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Excluir Item?",
+            $"¿Está seguro de excluir el item {itemId} de este cluster?",
+            "Sí, excluir");
+
+        if (!confirmado) return;
+
+        try
+        {
+            mensajeError = null; 
             await ClusterService.ExcluirItemDeCluster(itemId);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Excluido", "El item fue excluido del cluster.");
+            
             await CargarClusters();
             await CargarTitulosCatalogos();
             StateHasChanged();
-      
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al excluir el item {itemId}: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
-
+    
     private async Task FusionarMiembro(int miembroId, int clusterId)
     {
-            var cluster = clusters.FirstOrDefault(c => c.Id == clusterId);
-            if (cluster?.Canonico != null)
-            {
-                await ClusterService.FusionarMiembros(miembroId, cluster.Canonico.Id);
-            
-                await CargarClusters();
-                await CargarTitulosCatalogos();
-                StateHasChanged();
-            }
+        var cluster = clusters.FirstOrDefault(c => c.Id == clusterId);
+        if (cluster?.Canonico == null)
+        {
+            mensajeError = "Error: No se encontró el ítem canónico para la fusión.";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
+            return;
+        }
+
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Fusionar Item?",
+            $"¿Fusionar item {miembroId} con el canónico {cluster.Canonico.Id}?",
+            "Sí, fusionar");
+
+        if (!confirmado) return;
+
+        try
+        {
+            mensajeError = null; 
+            await ClusterService.FusionarMiembros(miembroId, cluster.Canonico.Id);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Fusionado", "Los items fueron fusionados.");
+
+            await CargarClusters();
+            await CargarTitulosCatalogos();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al fusionar el item {miembroId}: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
 }

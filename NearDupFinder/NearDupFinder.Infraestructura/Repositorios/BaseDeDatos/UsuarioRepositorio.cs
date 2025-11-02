@@ -1,6 +1,7 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Exceptions;
+using NearDupFinder.Dominio.Exceptions;  
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
@@ -24,12 +25,9 @@ public class UsuarioRepositorio : IUsuarioRepositorio
         }
         catch (DbUpdateException ex)
         {
-            throw new RepositorioException("Error al guardar el usuario en la base de datos. El email ya podría existir.", ex);
+            throw new RepositorioException("Error al guardar el usuario. Es posible que el email ya exista.", ex);
         }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error inesperado al guardar el usuario.", ex);
-        }
+       
     }
 
     public async Task<Usuario> Actualizar(Usuario usuario)
@@ -38,7 +36,7 @@ public class UsuarioRepositorio : IUsuarioRepositorio
         
         if (usuarioOriginal is null)
         {
-            throw new RepositorioException($"No se encontró un usuario con el Id {usuario.Id}.", null);
+            throw new ItemNotFoundException($"No se encontró un usuario con el Id {usuario.Id}.");
         }
         
         _context.Entry(usuarioOriginal).CurrentValues.SetValues(usuario);
@@ -50,15 +48,11 @@ public class UsuarioRepositorio : IUsuarioRepositorio
         }
         catch (DbUpdateConcurrencyException ex)
         {
-             throw new RepositorioException("Los datos del usuario fueron modificados por otro proceso. Intente de nuevo.", ex);
+             throw new RepositorioException("Error de concurrencia. Los datos del usuario fueron modificados por otro proceso.", ex);
         }
         catch (DbUpdateException ex)
         {
              throw new RepositorioException("Error al actualizar el usuario en la base de datos.", ex);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error inesperado al guardar el usuario.", ex);
         }
     }
 
@@ -68,7 +62,7 @@ public class UsuarioRepositorio : IUsuarioRepositorio
        
         if (usuario == null)
         {
-            throw new RepositorioException($"Usuario con ID {id} no encontrado", null);
+            throw new ItemNotFoundException($"Usuario con ID {id} no encontrado. No se puede eliminar.");
         }
 
         _context.Usuarios.Remove(usuario);
@@ -81,86 +75,44 @@ public class UsuarioRepositorio : IUsuarioRepositorio
         {
               throw new RepositorioException("Error al eliminar el usuario. Es posible que tenga datos relacionados.", ex);
         }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error inesperado al eliminar el usuario.", ex);
-        }
     }
-public async Task<Usuario?> ObtenerPorEmail(string email)
+
+   
+
+    public async Task<Usuario?> ObtenerPorEmail(string email)
     {
-        try
-        {
-            return await _context.Usuarios
-                                 .AsNoTracking()
-                                 .FirstOrDefaultAsync(u => u.Email == email);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error al obtener el usuario por email.", ex);
-        }
+        return await _context.Usuarios
+                             .AsNoTracking()
+                             .FirstOrDefaultAsync(u => u.Email == email);
     }
 
     public async Task<Usuario?> ObtenerPorId(int id)
     {
-        try
-        {
-            return await _context.Usuarios
-                                 .AsNoTracking()
-                                 .FirstOrDefaultAsync(u => u.Id == id);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error al obtener el usuario por ID.", ex);
-        }
+        return await _context.Usuarios
+                             .AsNoTracking()
+                             .FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public async Task<IEnumerable<Usuario>> ObtenerTodos()
     {
-        try
-        {
-            return await _context.Usuarios.AsNoTracking().ToListAsync();
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error al obtener la lista de usuarios.", ex);
-        }
+        var listaUsuarios= _context.Usuarios.AsNoTracking();
+        return await listaUsuarios.ToListAsync();
     }
 
     public async Task<IEnumerable<Usuario>> ObtenerPorRol(string rol)
     {
-        try
-        {
-            return await _context.Usuarios .AsNoTracking()
-                .Where(u => u.Roles.Contains(rol))
-                .ToListAsync();
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException($"Error al obtener usuarios con el rol '{rol}'.", ex);
-        }
+        return await _context.Usuarios .AsNoTracking()
+            .Where(u => u.Roles.Contains(rol))
+            .ToListAsync();
     }
 
     public async Task<bool> ExisteEmail(string email)
     {
-        try
-        {
-            return await _context.Usuarios.AnyAsync(u => u.Email == email);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error al verificar la existencia del email.", ex);
-        }
+        return await _context.Usuarios.AnyAsync(u => u.Email == email);
     }
 
     public async Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir)
     {
-        try
-        {
-            return await _context.Usuarios.AnyAsync(u => u.Email == email && u.Id != idExcluir);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Error al verificar si el email ya existe (excluyendo ID).", ex);
-        }
+        return await _context.Usuarios.AnyAsync(u => u.Email == email && u.Id != idExcluir);
     }
 }

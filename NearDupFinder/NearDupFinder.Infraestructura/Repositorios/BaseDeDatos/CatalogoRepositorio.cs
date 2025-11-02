@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
- 
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
@@ -15,7 +14,7 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         _context = context;
     }
 
-    public async Task AddCatalogo(Catalogo catalogo)
+    public async Task Agregar(Catalogo catalogo)
     {
         if (catalogo == null)
             throw new ArgumentNullException(nameof(catalogo));
@@ -31,11 +30,19 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         }
     }
     
-    public async Task Update(Catalogo catalogo)
+    public async Task Actualizar(Catalogo catalogo)
     {
+        var catalogoOriginal = await _context.Catalogos.FindAsync(catalogo.Id);
+      
+        if (catalogoOriginal == null)
+        {
+            throw new ItemNotFoundException($"No se encontró el catálogo con ID {catalogo.Id} para actualizar.");
+        }
+      
+        _context.Entry(catalogoOriginal).CurrentValues.SetValues(catalogo);
+        
         try
         {
-            _context.Catalogos.Update(catalogo);
             await _context.SaveChangesAsync();
         }
         catch (DbUpdateConcurrencyException ex) 
@@ -44,12 +51,20 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         }
         catch (DbUpdateException ex)
         {
-            throw new RepositorioException("Ocurrió un error al actualizar el catálogo en la base de datos.", ex);
+            throw new RepositorioException("Ocurrió un error al actualizar el catálogo. Posiblemente el título ya existe.", ex);
         }
     }
+    
 
-    public async Task Remove(Catalogo catalogo)
+    public async Task Eliminar(int id)
     {
+        var catalogo = await _context.Catalogos.FindAsync(id);
+       
+        if (catalogo == null)
+        {
+            throw new ItemNotFoundException($"No se encontró el catálogo con ID {id} para eliminar.");
+        }
+        
         try
         {
             _context.Catalogos.Remove(catalogo);
@@ -61,18 +76,21 @@ public class CatalogoRepositorio : ICatalogoRepositorio
         }
     }
 
-    public async Task<List<Catalogo>> GetAll()
+
+    public async Task<List<Catalogo>> ObtenerTodos()
     {
-        return await _context.Catalogos.ToListAsync();
+        return await _context.Catalogos.AsNoTracking().ToListAsync();
     }
 
-    public async Task<Catalogo?> GetById(int id)
+    public async Task<Catalogo?> ObtenerPorId(int id)
     {
         return await _context.Catalogos.FindAsync(id);
     }
 
     public async Task<Catalogo?> ObtenerPorTitulo(string titulo)
     {
-        return await _context.Catalogos.FirstOrDefaultAsync(c => c.Titulo == titulo);
+        return await _context.Catalogos
+            .AsNoTracking() 
+            .FirstOrDefaultAsync(c => c.Titulo == titulo);
     }
 }

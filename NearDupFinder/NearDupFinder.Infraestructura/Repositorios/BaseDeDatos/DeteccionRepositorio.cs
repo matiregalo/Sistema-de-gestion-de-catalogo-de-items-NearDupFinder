@@ -14,11 +14,11 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             _context = context;
         }
 
-        public async Task AgregarDeteccion(Deteccion deteccion)
+      
+        public async Task Agregar(Deteccion deteccion)
         {
             try
             { 
-
                 await _context.Detecciones.AddAsync(deteccion);
                 await _context.SaveChangesAsync();
             }
@@ -27,116 +27,88 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 throw new RepositorioException("Error al agregar la detección a la base de datos.", ex);
             }
         }
-
-        public async Task<List<Deteccion>> ObtenerDeteccionesPendientes()
+ 
+        public async Task<List<Deteccion>> ObtenerPendientes()
         {
-            try
-            {
-                return await _context.Detecciones
-                    .Where(d => d.Estado == "Pendiente")
-                    .OrderByDescending(d => d.Score)
-                    .ThenBy(d => d.ItemAId < d.ItemBId ? d.ItemAId : d.ItemBId)
-                    .ThenBy(d => d.ItemAId > d.ItemBId ? d.ItemAId : d.ItemBId)
-                    .ToListAsync();
-            }
-            catch (Exception ex)
-            {
-                throw new RepositorioException("Error al obtener las detecciones pendientes.", ex);
-            }
+           
+            return await _context.Detecciones
+                .Where(d => d.Estado == "Pendiente")
+                .AsNoTracking()  
+                .OrderByDescending(d => d.Score)
+                .ThenBy(d => d.ItemAId < d.ItemBId ? d.ItemAId : d.ItemBId)
+                .ThenBy(d => d.ItemAId > d.ItemBId ? d.ItemAId : d.ItemBId)
+                .ToListAsync();
         }
 
-        public async Task<Deteccion> ObtenerDeteccionPorId(int deteccionId)
+      
+        public async Task<Deteccion> ObtenerPorId(int deteccionId)
         {
-            try
-            {
-                var deteccion = await _context.Detecciones.FirstOrDefaultAsync(d => d.Id == deteccionId);
+            var deteccion = await _context.Detecciones.FirstOrDefaultAsync(d => d.Id == deteccionId);
+        
+            if (deteccion == null)
+                throw new ItemNotFoundException($"No se encontró una detección con el ID {deteccionId}.");
 
-                if (deteccion == null)
-                    throw new ItemNotFoundException($"No se encontró una detección con el ID {deteccionId}.");
-
-                return deteccion;
-            }
-            catch (ItemNotFoundException)
-            {
-                throw;  
-            }
-            catch (Exception ex)
-            {
-                throw new RepositorioException($"Error al obtener la detección con ID {deteccionId}.", ex);
-            }
+            return deteccion;
         }
 
-        public async Task ConfirmarDeteccion(int deteccionId)
+      
+        public async Task Confirmar(int deteccionId)
         {
+            var deteccion = await ObtenerPorId(deteccionId);
+          
+            deteccion.Confirmar();
+            
             try
             {
-                var deteccion = await ObtenerDeteccionPorId(deteccionId);
-                deteccion.Confirmar();
-
-                _context.Detecciones.Update(deteccion);
                 await _context.SaveChangesAsync();
-            }
-            catch (ItemNotFoundException)
-            {
-                throw;
             }
             catch (DbUpdateException ex)
             {
                 throw new RepositorioException($"Error al confirmar la detección con ID {deteccionId}.", ex);
             }
         }
-
-        public async Task DescartarDeteccion(int deteccionId)
+       
+        public async Task Descartar(int deteccionId)
         {
+            var deteccion = await ObtenerPorId(deteccionId);
+          
+            deteccion.Descartar();
+
             try
             {
-                var deteccion = await ObtenerDeteccionPorId(deteccionId);
-                deteccion.Descartar();
-
-                _context.Detecciones.Update(deteccion);
                 await _context.SaveChangesAsync();
-            }
-            catch (ItemNotFoundException)
-            {
-                throw;
             }
             catch (DbUpdateException ex)
             {
                 throw new RepositorioException($"Error al descartar la detección con ID {deteccionId}.", ex);
             }
         }
-
+    
         public async Task<bool> TieneDeteccionesPendientes(int itemId)
         {
-            try
-            {
-                return await _context.Detecciones
-                    .AnyAsync(d => d.Estado == "Pendiente" &&
-                                   (d.ItemAId == itemId || d.ItemBId == itemId));
-            }
-            catch (Exception ex)
-            {
-                throw new RepositorioException("Error al verificar detecciones pendientes para el item.", ex);
-            }
+            return await _context.Detecciones
+                .AnyAsync(d => d.Estado == "Pendiente" &&
+                               (d.ItemAId == itemId || d.ItemBId == itemId));
         }
-
+    
         public async Task EliminarDeteccionesPorItemId(int itemId)
         {
-            try
-            {
-                var deteccionesAEliminar = await _context.Detecciones
-                    .Where(d => d.ItemAId == itemId || d.ItemBId == itemId)
-                    .ToListAsync();
+            var deteccionesAEliminar = await _context.Detecciones
+                .Where(d => d.ItemAId == itemId || d.ItemBId == itemId)
+                .ToListAsync();
 
-                if (deteccionesAEliminar.Any())
+            if (deteccionesAEliminar.Any())
+            {
+                _context.Detecciones.RemoveRange(deteccionesAEliminar);
+               
+                try
                 {
-                    _context.Detecciones.RemoveRange(deteccionesAEliminar);
                     await _context.SaveChangesAsync();
                 }
-            }
-            catch (DbUpdateException ex)
-            {
-                throw new RepositorioException($"Error al eliminar detecciones asociadas al item {itemId}.", ex);
+                catch (DbUpdateException ex)
+                {
+                    throw new RepositorioException($"Error al eliminar detecciones asociadas al item {itemId}.", ex);
+                }
             }
         }
     }

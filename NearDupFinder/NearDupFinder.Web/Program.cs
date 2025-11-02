@@ -132,9 +132,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Manejo de errores
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseDeveloperExceptionPage(); 
+}
+else
+{
+    app.UseExceptionHandler("/Error"); 
     app.UseHsts();
 }
 

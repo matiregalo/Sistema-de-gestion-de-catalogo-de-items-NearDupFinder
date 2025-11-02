@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
@@ -8,7 +9,6 @@ namespace NearDupFinder.Infraestructura.Repositorios;
  public class AuditoriaRepositorio : IAuditoriaRepositorio
 {  
     private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
-
     public AuditoriaRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
         _contextFactory = contextFactory;
@@ -18,32 +18,23 @@ namespace NearDupFinder.Infraestructura.Repositorios;
     {
         try
         {
-        await using var context = await _contextFactory.CreateDbContextAsync();
-        context.Auditorias.Add(entry);
-        await context.SaveChangesAsync();
+            await using var context = await _contextFactory.CreateDbContextAsync();
+            context.Auditorias.Add(entry);
+            await context.SaveChangesAsync();
         }
         catch (DbUpdateException ex)
         {
-            throw new RepositorioException("Error al intentar guardar registro de auditoría en la base de datos.", ex);
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new RepositorioException("Error al ejecutar la consulta de auditoría.", ex);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Ocurrió un error inesperado al obtener los registros de auditoría.", ex);
+            throw new RepositorioException("Error al intentar guardar el registro de auditoría.", ex);
         }
     }
 
     public async Task<List<Auditoria>> GetLogs(DateTime? fechaDesde = null, DateTime? fechaHasta = null)
     {
-        try
-        {
- 
         await using var context = await _contextFactory.CreateDbContextAsync();
     
-        var query = context.Auditorias.AsQueryable();
+        var query = context.Auditorias
+                           .AsNoTracking() 
+                           .AsQueryable();
     
         if (fechaDesde.HasValue)
         {
@@ -56,19 +47,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
             query = query.Where(log => log.Timestamp < fechaHastaFinal);
         }
     
-        return await query.OrderByDescending(log => log.Timestamp).ToListAsync();
-        }
-        catch (DbUpdateException ex)
-        {
-            throw new RepositorioException("Error al consultar los registros de auditoría en la base de datos.", ex);
-        }
-        catch (InvalidOperationException ex)
-        {
-            throw new RepositorioException("Error al ejecutar la consulta de auditoría.", ex);
-        }
-        catch (Exception ex)
-        {
-            throw new RepositorioException("Ocurrió un error inesperado al obtener los registros de auditoría.", ex);
-        }
+        query = query.OrderByDescending(log => log.Timestamp);
+        return await query.ToListAsync();
     }
 }
