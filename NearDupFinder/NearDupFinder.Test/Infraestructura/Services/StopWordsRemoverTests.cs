@@ -59,4 +59,19 @@ public class StopWordsRemoverTests
         CollectionAssert.DoesNotContain(resultado, "de");
         CollectionAssert.DoesNotContain(resultado, "es");
     }
+    
+    [TestMethod]
+    public void RemoverStopWords_SinStopWords_DebeRetornarTodosLosTokens()
+    {
+        // Arrange
+        var remover = new StopWordsRemover();
+        var tokens = new List<string> { "perro", "gato", "casa", "ventana" };
+    
+        // Act
+        var resultado = remover.RemoverStopWords(tokens, "es");
+    
+        // Assert
+        Assert.AreEqual(4, resultado.Count);
+        CollectionAssert.AreEqual(tokens, resultado);
+    }
 }
