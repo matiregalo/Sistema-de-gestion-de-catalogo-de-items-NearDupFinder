@@ -6,11 +6,14 @@ namespace NearDupFinder.Aplicacion.Services;
 public class ComparadorService
 {
     private readonly IStopWordsRemover _stopWordsRemover;
+    private readonly IStemmers _stemmers;
     
-    public ComparadorService(IStopWordsRemover stopWordsRemover)
+    public ComparadorService(IStopWordsRemover stopWordsRemover,IStemmers stemmers)
     {
         _stopWordsRemover = stopWordsRemover ?? 
                             throw new ArgumentNullException(nameof(stopWordsRemover));
+        _stemmers = stemmers ?? 
+                    throw new ArgumentNullException(nameof(stemmers));
     }
     
    

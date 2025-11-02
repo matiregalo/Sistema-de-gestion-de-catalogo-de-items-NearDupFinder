@@ -5,11 +5,12 @@ namespace NearDupFinder.Dominio.Entidades;
 public class Tokenizer
 {
     private readonly IStopWordsRemover? _stopWordsRemover;
+    private readonly IStemmers? _stemmers;
     
-    
-    public Tokenizer(IStopWordsRemover? stopWordsRemover = null)
+    public Tokenizer(IStopWordsRemover? stopWordsRemover = null, IStemmers? stemmers = null)
     {
         _stopWordsRemover = stopWordsRemover;
+        _stemmers = stemmers;
     }
     
     public List<string> Tokenize(string textoNormalizado)
@@ -28,6 +29,11 @@ public class Tokenizer
         if (_stopWordsRemover != null)
         {
             tokens = _stopWordsRemover.RemoverStopWords(tokens, "es");
+        }
+        
+        if (_stemmers != null)
+        {
+            tokens = _stemmers.AplicarStemming(tokens, "es");
         }
         
         return tokens;

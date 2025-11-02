@@ -1,5 +1,7 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura.Services;
 
 namespace NearDupFinder.Test.Dominio;
 
@@ -138,5 +140,43 @@ public class CalculadoraScoreTest
         Assert.IsTrue(score > 0.3 && score < 0.8);
         
     }
-    
+    [TestMethod]
+    public void CalcularScoreEntreItems_ConStemming_DeberiaMejorarScore()
+    {
+        // Arrange
+        var catalogo = new Catalogo { Id = 1, Titulo = "Tecnología" };
+        
+        var itemA = new Item 
+        { 
+            Id = 1, 
+            Titulo = "Vendiendo celular Samsung A54", 
+            Descripcion = "Celular nuevo en caja sellada",
+            Marca = "Samsung",
+            Modelo = "A54",
+            Catalogo = catalogo
+        };
+        
+        var itemB = new Item 
+        { 
+            Id = 2, 
+            Titulo = "Vendo celulares Samsung A54", 
+            Descripcion = "Celulares nuevos con garantia oficial",
+            Marca = "Samsung",
+            Modelo = "A54",
+            Catalogo = catalogo
+        };
+        
+        // Sin stemming
+        var scoreSinStemming = CalculadoraScore.CalcularScoreEntreItems(itemA, itemB);
+        
+        // Con stemming
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var scoreConStemming = CalculadoraScore.CalcularScoreEntreItems(
+            itemA, itemB, stopWordsRemover, stemmers);
+        
+        // Assert
+        Assert.IsTrue(scoreConStemming > scoreSinStemming,
+            $"Score con stemming ({scoreConStemming:F2}) debería ser > sin stemming ({scoreSinStemming:F2})");
+    }
 }

@@ -24,14 +24,14 @@ public class CalculadoraScore
     public static double CalcularScoreEntreItems(
         Item itemA, 
         Item itemB, 
-        IStopWordsRemover? stopWordsRemover = null)
+        IStopWordsRemover? stopWordsRemover = null,
+        IStemmers? stemmers = null)  
     {
         if (itemA == null || itemB == null)
             return 0.0;
         
         // Crear instancia de ComparadorDeItems
-        var comparador = new ComparadorDeItems(stopWordsRemover);
-        
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);        
         var jaccardTitulo = comparador.CalcularJaccardTitulo(
             itemA.Titulo, itemB.Titulo);
         
