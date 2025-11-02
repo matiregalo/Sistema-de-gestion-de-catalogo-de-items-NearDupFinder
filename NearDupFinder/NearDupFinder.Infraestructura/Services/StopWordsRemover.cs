@@ -7,6 +7,11 @@ public class StopWordsRemover : IStopWordsRemover
 {
     public List<string> RemoverStopWords(List<string> tokens, string idioma = "es")
     {
-        throw new NotImplementedException();
+
+        if (tokens == null || !tokens.Any())
+            return new List<string>();
+            
+        return new List<string>();
+    
     }
 }

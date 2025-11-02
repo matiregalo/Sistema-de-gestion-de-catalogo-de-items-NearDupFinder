@@ -18,4 +18,18 @@ public class StopWordsRemoverTests
         // Assert
         Assert.AreEqual(0, resultado.Count);
     }
+    
+    [TestMethod]
+    public void RemoverStopWords_ConNull_DebeRetornarListaVacia()
+    {
+        // Arrange
+        var remover = new StopWordsRemover();
+    
+        // Act
+        var resultado = remover.RemoverStopWords(null);
+    
+        // Assert
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual(0, resultado.Count);
+    }
 }
