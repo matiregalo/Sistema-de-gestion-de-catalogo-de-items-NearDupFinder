@@ -21,8 +21,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 // Base de datos
+ 
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")),ServiceLifetime.Scoped);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -40,7 +41,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 //Fabrica
-builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>();
+builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>(); 
 
 // Autorización
 builder.Services.AddAuthorizationCore();

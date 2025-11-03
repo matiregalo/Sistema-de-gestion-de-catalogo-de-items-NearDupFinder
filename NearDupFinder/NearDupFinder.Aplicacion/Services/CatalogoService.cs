@@ -42,7 +42,7 @@ public class CatalogoService: ICatalogoService
 
             try
             {
-                var catalogo = new Catalogo(dto.Titulo, dto.Descripcion);
+                var catalogo = new Catalogo(0,dto.Titulo, dto.Descripcion);
                 await _repositorio.Agregar(catalogo);
                 return catalogo;
             }

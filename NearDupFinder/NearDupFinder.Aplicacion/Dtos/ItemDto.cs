@@ -51,7 +51,9 @@ namespace NearDupFinder.Aplicacion.DTOs
                 Marca = item.Marca,
                 Modelo = item.Modelo,
                 Categoria = item.Categoria,
-                Catalogo = item.Catalogo,
+                Catalogo = item.Catalogo != null
+                    ? new Catalogo { Id = item.Catalogo.Id, Descripcion = item.Catalogo.Descripcion }
+                    : null,
                 ImagenBase64 = item.ImagenBase64,
                 Precio = item.Precio,
                 Stock = item.Stock

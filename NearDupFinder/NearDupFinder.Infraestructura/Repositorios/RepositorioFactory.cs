@@ -1,53 +1,54 @@
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 
-namespace NearDupFinder.Infraestructura.Repositorios;
-
- 
+namespace NearDupFinder.Infraestructura.Repositorios
+{
     public class RepositorioFactory : IRepositorioFactory
     {
-        private readonly ApplicationDbContext _context;
         private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
-        private readonly IClusterRepositorio _clusterRepositorio;
-        
-        public RepositorioFactory(ApplicationDbContext context, IDbContextFactory<ApplicationDbContext> contextFactory)
+
+        public RepositorioFactory(IDbContextFactory<ApplicationDbContext> contextFactory)
         {
-            _context = context;
             _contextFactory = contextFactory;
-            _clusterRepositorio = new ClusterRepositorio(_context);
         }
-        
+
         public IUsuarioRepositorio CrearUsuarioRepositorio()
         {
-            return new UsuarioRepositorio(_context);
+            var context = _contextFactory.CreateDbContext();
+            return new UsuarioRepositorio(context);
         }
 
         public IAuditoriaRepositorio CrearAuditoriaRepositorio()
         {
             return new AuditoriaRepositorio(_contextFactory);
         }
-        
+
         public ICatalogoRepositorio CrearCatalogoRepositorio()
         {
-            return new CatalogoRepositorio(_context);
+            var context = _contextFactory.CreateDbContext();
+            return new CatalogoRepositorio(context);
         }
-        
+
         public IDeteccionRepositorio CrearDeteccionRepositorio()
         {
-            return new DeteccionRepositorio(_context);
+            var context = _contextFactory.CreateDbContext();
+            return new DeteccionRepositorio(context);
         }
-        
+
         public IItemRepositorio CrearItemRepositorio()
-        { 
-            return new ItemRepositorio(_context, CrearDeteccionRepositorio(),_clusterRepositorio);
+        {
+            var context = _contextFactory.CreateDbContext();
+            var deteccionRepo = new DeteccionRepositorio(_contextFactory.CreateDbContext());
+            var clusterRepo = new ClusterRepositorio(_contextFactory.CreateDbContext());
+
+            return new ItemRepositorio(context, deteccionRepo, clusterRepo);
         }
-        
+
         public IClusterRepositorio CrearClusterRepositorio()
-        { 
-            return new ClusterRepositorio(_context);
+        {
+            var context = _contextFactory.CreateDbContext();
+            return new ClusterRepositorio(context);
         }
-        
     }
- 
+}

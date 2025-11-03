@@ -25,7 +25,10 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             {
                 item.Id = 0;
                 item.Validar();
-                _context.Entry(item.Catalogo).State = EntityState.Unchanged;
+               
+                var catalogoReal = await _context.Catalogos.FindAsync(item.Catalogo.Id);
+                item.Catalogo = catalogoReal;
+                
                 await _context.Items.AddAsync(item);
                 await _context.SaveChangesAsync();
             }
@@ -113,6 +116,7 @@ public async Task Eliminar(int id)
         public async Task<IEnumerable<Item>> ObtenerTodos()
         {
             return await _context.Items
+                .AsNoTracking()
                 .Include(i => i.Catalogo)
                 .ToListAsync();
         }

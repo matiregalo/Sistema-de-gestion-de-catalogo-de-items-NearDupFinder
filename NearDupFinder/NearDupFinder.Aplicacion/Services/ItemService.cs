@@ -306,19 +306,30 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
 
            Item itemNuevo = ItemDto.ToEntity(itemNuevoDto);
            
+           int catalogoId = itemNuevo.Catalogo.Id;
+           var catalogo = await _catalogoService.ObtenerPorId(catalogoId);
+           
+           itemNuevo.Catalogo = null;
+          // itemNuevo.Categoria = null; 
+           
            var items = await _repositorio.ObtenerTodos();
            
-           var itemsMismoCatalogo = items.Where(i => i.Id != itemNuevo.Id &&  i.Catalogo?.Id == itemNuevo.Catalogo?.Id
-           );
+           var itemsMismoCatalogo = items
+               .Where(i => i.Id != itemNuevo.Id && i.Catalogo?.Id == catalogoId)
+               .ToList();
 
            foreach (var itemExistente in itemsMismoCatalogo)
            {
+               itemExistente.Catalogo = catalogo;
+               itemNuevo.Catalogo =  catalogo;
+              // itemExistente.Categoria = null;
+               
                var score = CalculadoraScore.CalcularScoreEntreItems(itemNuevo, itemExistente);
                var estadoUmbral = Umbrales.Evaluar(score);
 
                if (estadoUmbral != "NO DUPLICADO")
                {
-                   var deteccion = new Deteccion(itemNuevo, itemExistente);
+                   var deteccion = new Deteccion(itemNuevo, itemExistente); 
                    deteccionesGeneradas++;
                    await _deteccion.Agregar(deteccion); 
                    

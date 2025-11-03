@@ -17,6 +17,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
       
         public async Task Agregar(Deteccion deteccion)
         {
+          
             try
             { 
                 await _context.Detecciones.AddAsync(deteccion);

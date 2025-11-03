@@ -29,7 +29,8 @@ public class CatalogoRepositorio : ICatalogoRepositorio
             throw new RepositorioException("No se pudo guardar el catálogo. Posiblemente el título ya existe.", ex);
         }
     }
-    
+
+ 
     public async Task Actualizar(Catalogo catalogo)
     {
         var catalogoOriginal = await _context.Catalogos.FindAsync(catalogo.Id);
