@@ -111,6 +111,27 @@
             </div>
         }
 
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="alert alert-danger">@mensajeError</div>
+        }
+        
+        @if (todosLosUsuarios == null)
+        {
+            <div class="d-flex justify-content-center align-items-center my-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <strong class="ms-3">Cargando registros...</strong>
+            </div>
+        }
+        else if (!todosLosUsuarios.Any())
+        {
+            <div class="alert alert-warning text-center" role="alert">
+                No se han encontrado registros para los filtros seleccionados.
+            </div>
+        }
+        else
+        {
+
         <div class="card">
             <div class="card-header">
                 <div class="row align-items-center">
@@ -130,7 +151,7 @@
                             </span>
                             <input type="text" class="form-control" placeholder="Buscar..." @bind="filtro" @oninput="FiltrarUsuarios" />
 
-                            />
+                             
                         </div>
                     </div>
                 </div>
@@ -181,6 +202,8 @@
                 </div>
             </div>
         </div>
+                
+        }
     </div>
 </Authorized>
 <NotAuthorized>
@@ -244,8 +267,9 @@
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar usuarios: {ex.Message}";
-            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
+            mensajeError = $"Error al cargar usuarios: {ex.InnerException.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error",  mensajeError);
+
         }
         finally
         {
@@ -413,10 +437,12 @@
             }
             catch (UsuarioException ex)
             {
+                mensajeError = $"Error: {ex.Message}";
                 await JS.InvokeVoidAsync("swalInterop.showError", "Error",  ex.InnerException.Message);
             }
             catch (Exception ex)
             {
+                mensajeError = $"Error: {ex.Message}";
                 await JS.InvokeVoidAsync("swalInterop.showError", "Error",  ex.Message);
             }
         

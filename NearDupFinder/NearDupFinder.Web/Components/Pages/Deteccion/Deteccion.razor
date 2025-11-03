@@ -1,5 +1,6 @@
 ﻿@page "/Deteccion"
 @using Microsoft.AspNetCore.Components.Authorization
+@using NearDupFinder.Aplicacion.DTOs
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Entidades
@@ -8,6 +9,8 @@
 @inject IItemService ItemService
 @inject IClusterService ClusterService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject IJSRuntime JS
+
 
 <PageTitle>Detección de Duplicados</PageTitle>
 
@@ -336,32 +339,36 @@
     private Dictionary<int, string> titulosItems = new();
     private bool mostrarModalComparar = false;
     private NearDupFinder.Dominio.Entidades.Deteccion? deteccionComparar = null;
-    private Dominio.Item? itemAComparar = null;
-    private Dominio.Item? itemBComparar = null;
-
+    private ItemDto? itemAComparar = null;
+    private ItemDto? itemBComparar = null;
+    private string? mensajeError;  
 
     protected override async Task OnInitializedAsync()
     {
-        await CargarDetecciones();
-        var items = await ItemService.ObtenerTodos();
-        detecciones = await DeteccionService.ObtenerDeteccionesPendientes();
-
-        foreach (var item in items)
+        try
         {
-            titulosItems[item.Id] = item.Titulo;
+            await CargarDetecciones(); 
+          
+            var items = await ItemService.ObtenerTodos();
+            titulosItems.Clear(); 
+            foreach (var item in items)
+            {
+                titulosItems[item.Id] = item.Titulo;
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al inicializar la página: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error al Cargar", ex.Message);
         }
     }
     
-        
-
     private async Task CargarDetecciones()
     {
         detecciones = await DeteccionService.ObtenerDeteccionesPendientes();
         deteccionesFiltradas = detecciones;
     }
     
-
-
     private void MostrarDetalle(NearDupFinder.Dominio.Entidades.Deteccion deteccion)
     {
         deteccionSeleccionada = deteccion;
@@ -376,16 +383,54 @@
 
     private async Task ConfirmarDuplicado(int deteccionId)
     {
-        var deteccion = await DeteccionService.ObtenerDeteccionPorId(deteccionId);
-        await DeteccionService.ConfirmarDeteccion(deteccionId);
-        await ClusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId);
-        await CargarDetecciones();
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Confirmar Duplicado?",
+            "Esta acción marcará los items como duplicados y los agrupará.",
+            "Sí, confirmar");
+        
+        if (!confirmado) return;
+
+        try
+        {
+            mensajeError = null;
+            var deteccion = await DeteccionService.ObtenerDeteccionPorId(deteccionId);
+            await DeteccionService.ConfirmarDeteccion(deteccionId);
+            await ClusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId);
+            
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Confirmado", "La detección fue confirmada y los items agrupados.");
+            
+            await CargarDetecciones(); 
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al confirmar la detección: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
 
-    private async Task  DescartarDuplicado(int deteccionId)
+    
+    private async Task DescartarDuplicado(int deteccionId)
     {
-        await DeteccionService.DescartarDeteccion(deteccionId);
-        await CargarDetecciones();
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Descartar Duplicado?",
+            "Esta acción marcará la detección como 'No es un duplicado'.",
+            "Sí, descartar");
+
+        if (!confirmado) return;
+
+        try
+        {
+            mensajeError = null;
+            await DeteccionService.DescartarDeteccion(deteccionId);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Descartado", "La detección fue descartada.");
+            
+            await CargarDetecciones(); 
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al descartar la detección: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
 
     private string GetItemTitulo(int itemId)
@@ -440,12 +485,22 @@
         return textoCodificado;
     }
 
+
     private async Task CompararItemsUI(NearDupFinder.Dominio.Entidades.Deteccion deteccion)
     {
-        deteccionComparar = deteccion;
-        itemAComparar = await ItemService.ObtenerPorId(deteccion.ItemAId);
-        itemBComparar = await ItemService.ObtenerPorId(deteccion.ItemBId);
-        mostrarModalComparar = true;
+        try
+        {
+            mensajeError = null;
+            deteccionComparar = deteccion;
+            itemAComparar = await ItemService.ObtenerPorId(deteccion.ItemAId);
+            itemBComparar = await ItemService.ObtenerPorId(deteccion.ItemBId);
+            mostrarModalComparar = true;
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al cargar los items para comparar: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
 
     private void CerrarModalComparar()

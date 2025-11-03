@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
@@ -9,7 +10,7 @@ namespace NearDupFinder.Aplicacion.Services;
 
 public class ClusterService : IClusterService
 {
-     private readonly GestorClusters _gestorClusters;
+        private readonly GestorClusters _gestorClusters;
         private readonly IItemRepositorio _itemRepositorio;
         private readonly IAuditoriaService _auditoriaService;
         private readonly ICatalogoService _catalogoService; 
@@ -66,17 +67,17 @@ public class ClusterService : IClusterService
             var item = await _itemRepositorio.ObtenerPorId(itemId); // <-- CAMBIO
             if (item == null) return null;
             
-            return _gestorClusters.ObtenerCluster(item);
+            return await _gestorClusters.ObtenerCluster(item);
         }
         
         public async Task<List<Cluster>> ObtenerClustersPorCatalogo(int catalogoId)
         {
-            return _gestorClusters.ObtenerClustersPorCatalogo(catalogoId);
+            return await _gestorClusters.ObtenerClustersPorCatalogo(catalogoId);
         }
         
         public async Task<List<Cluster>> ObtenerTodosClusters()
         {
-            return _gestorClusters.ObtenerTodosClusters();
+            return await _gestorClusters.ObtenerTodosClusters();
         }
         public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
         {
@@ -96,10 +97,10 @@ public class ClusterService : IClusterService
             
                 FusionadorItems.Fusionar(canonico, new List<Item> { miembro });
         
-                var clusterMiembro = _gestorClusters.ObtenerCluster(miembro);
+                var clusterMiembro =await  _gestorClusters.ObtenerCluster(miembro);
                 if (clusterMiembro != null)
                 {
-                    _gestorClusters.ExcluirItem(miembro);
+                    await _gestorClusters.ExcluirItem(miembro);
                 }
         
                 await _itemRepositorio.Eliminar(miembroId);

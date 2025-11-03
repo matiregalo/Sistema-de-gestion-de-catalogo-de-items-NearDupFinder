@@ -21,8 +21,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 // Base de datos
+ 
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")),ServiceLifetime.Scoped);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -40,7 +41,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 //Fabrica
-builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>();
+builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>(); 
 
 // Autorización
 builder.Services.AddAuthorizationCore();
@@ -70,8 +71,9 @@ builder.Services.AddScoped<IItemRepositorio, ItemRepositorio>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
 // Clusters
-builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
+builder.Services.AddScoped<IClusterRepositorio, ClusterRepositorio>();
 builder.Services.AddScoped<GestorClusters>();
+
 builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
@@ -131,9 +133,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Manejo de errores
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseDeveloperExceptionPage(); 
+}
+else
+{
+    app.UseExceptionHandler("/Error"); 
     app.UseHsts();
 }
 

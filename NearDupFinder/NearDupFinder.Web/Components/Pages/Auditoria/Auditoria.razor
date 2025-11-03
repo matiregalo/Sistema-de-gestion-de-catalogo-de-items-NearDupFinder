@@ -9,6 +9,7 @@
 @using ClosedXML.Excel
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Aplicacion.Dtos
+@using NearDupFinder.Dominio.Exceptions
 @using System.IO
 
 @inject IAuditoriaService AuditoriaService
@@ -46,9 +47,6 @@
                     <button class="btn btn-info w-100 text-white" @onclick="Filtrar">
                         <span class="oi oi-magnifying-glass"></span> Filtrar
                     </button>
-                    <button class="btn btn-secondary w-100" @onclick="LimpiarFiltro">
-                        <span class="oi oi-reload"></span> Mostrar Todos
-                    </button>
                 </div>
             </div>
             <div class="col-md-4">
@@ -75,13 +73,19 @@
     </div>
 </div>
 
-            @if (logsTodos == null)
+@if (!string.IsNullOrEmpty(mensajeError))
+{
+    <div class="alert alert-danger">@mensajeError</div>
+}
+
+@if (logsTodos == null)
             {
                 <div class="d-flex justify-content-center align-items-center my-5">
                     <div class="spinner-border text-primary" role="status"></div>
                     <strong class="ms-3">Cargando registros...</strong>
                 </div>
             }
+            
             else if (!logsMostrados.Any())
             {
                 <div class="alert alert-warning text-center" role="alert">
@@ -124,50 +128,86 @@
 </NotAuthorized>
 </AuthorizeView>
 
-
 @code {
-    
-    private List<AuditoriaDto> logsTodos;
- 
-    private List<AuditoriaDto> logsMostrados;
-
+    private List<AuditoriaDto> logsTodos = null;
+    private List<AuditoriaDto> logsMostrados = null;
     private DateTime fechaInicio = DateTime.Now.Date.AddDays(-7);
     private DateTime fechaFin = DateTime.Now.Date.AddDays(1).AddTicks(-1);
-    private bool isExporting = false;
+    private bool isExporting;
+    private string mensajeError;
 
     protected override async Task OnInitializedAsync()
     {
-        //Aca hay que pasarla la fecha despues cuando pongamos EF
-        var rawLogs = await AuditoriaService.GetLogs(fechaInicio,fechaFin);
-        logsTodos = rawLogs.OrderByDescending(l => l.Timestamp).ToList(); 
-        logsMostrados = new List<AuditoriaDto>(logsTodos);
+        await CargarLogsAsync();
+    }
+
+    private async Task CargarLogsAsync()
+    {
+        try
+        {
+            logsTodos= null;
+            logsMostrados= null;
+            mensajeError = null;
+            var rawLogs = await AuditoriaService.GetLogs(fechaInicio, fechaFin);
+            logsTodos = rawLogs.OrderByDescending(l => l.Timestamp).ToList();
+            logsMostrados = new(logsTodos);
+        }
+        catch (AuditoriaException ex)
+        {
+            var mensaje = ex.Message;
+
+            if (ex.InnerException != null && !string.IsNullOrWhiteSpace(ex.InnerException.Message))
+            {
+                mensaje += Environment.NewLine + ex.InnerException.Message;
+            }
+
+            mensajeError = mensaje;
+        }
+        catch (Exception)
+        {
+            ManejarError("Ocurrió un error inesperado al cargar los registros.");
+        }
+    }
+
+    private async Task Filtrar()
+    {
+        try
+        {
+            logsMostrados= null;
+            logsTodos= null;
+            mensajeError = null;
+            logsTodos = await AuditoriaService.GetLogs(fechaInicio, fechaFin);
+            logsMostrados = logsTodos.OrderByDescending(l => l.Timestamp).ToList();
+        }
+        catch (AuditoriaException ex)
+        {
+            ManejarError(ex.Message);
+        }
+        catch (Exception)
+        {
+            ManejarError("Ocurrió un error inesperado al filtrar los registros.");
+        }
     }
 
  
-    private async Task Filtrar()
+    private void ManejarError(string mensaje)
     {
-        logsMostrados =  await AuditoriaService.GetLogs(fechaInicio,fechaFin);
+        mensajeError = mensaje;
+        logsTodos.Clear();
+        logsMostrados.Clear();
     }
 
-  
-    private void LimpiarFiltro()
+    private async Task ExportarAsync(Func<List<AuditoriaDto>, byte[]> exportFunction, string extension)
     {
-        logsMostrados = new List<AuditoriaDto>(logsTodos);
-    }
+        if (!logsMostrados.Any())
+            return;
 
-  
-
-    private async Task ExportarToCsv()
-    {
         isExporting = true;
         try
-        { 
-            if (!logsMostrados.Any())
-                return;
-
-            var fileBytes = ExportacionService.GenerarCsv(logsMostrados);
+        {
+            var fileBytes = exportFunction(logsMostrados);
             var base64Data = Convert.ToBase64String(fileBytes);
-            var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.csv";
+            var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.{extension}";
             await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64Data);
         }
         finally
@@ -176,22 +216,9 @@
         }
     }
 
-    private async Task ExportarToXlsx()
-    {
-        isExporting = true;
-        try
-        { 
-            if (!logsMostrados.Any())
-                return;
+    private Task ExportarToCsv() =>
+        ExportarAsync(ExportacionService.GenerarCsv, "csv");
 
-            var fileBytes = ExportacionService.GenerarXlsx(logsMostrados);
-            var base64Data = Convert.ToBase64String(fileBytes);
-            var fileName = $"Auditoria_{DateTime.Now:yyyyMMdd}.xlsx";
-            await JSRuntime.InvokeVoidAsync("saveAsFile", fileName, base64Data);
-        }
-        finally
-        {
-            isExporting = false;
-        }
-    }
+    private Task ExportarToXlsx() =>
+        ExportarAsync(ExportacionService.GenerarXlsx, "xlsx");
 }
