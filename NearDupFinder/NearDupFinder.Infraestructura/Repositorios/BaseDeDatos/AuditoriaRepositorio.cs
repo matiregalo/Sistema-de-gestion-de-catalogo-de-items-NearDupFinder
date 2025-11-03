@@ -8,7 +8,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
 
  public class AuditoriaRepositorio : IAuditoriaRepositorio
 {  
-    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory; 
     public AuditoriaRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
         _contextFactory = contextFactory;

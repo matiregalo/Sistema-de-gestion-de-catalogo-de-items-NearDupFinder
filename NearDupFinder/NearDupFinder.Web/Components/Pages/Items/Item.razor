@@ -169,8 +169,8 @@
         {
             mensajeError = null;
             cargando = true;
-            
-            items = (await ItemService.ObtenerTodos()).ToList();
+            var lista = await ItemService.ObtenerTodos();
+            items = lista.ToList();
           
             foreach (var item in items)
             {
