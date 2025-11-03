@@ -16,29 +16,29 @@ public class DeteccionService:IDeteccionService
     } 
     public async Task AgregarDeteccion(Deteccion deteccion)
     {
-        await _deteccion.AgregarDeteccion(deteccion);
+        await _deteccion.Agregar(deteccion);
     }
 
     public async Task<List<Deteccion>> ObtenerDeteccionesPendientes()
     {
-        return await _deteccion.ObtenerDeteccionesPendientes();
+        return await _deteccion.ObtenerPendientes();
     }
 
     public async Task<Deteccion> ObtenerDeteccionPorId(int deteccionId)
     {
-       return await _deteccion.ObtenerDeteccionPorId(deteccionId);
+       return await _deteccion.ObtenerPorId(deteccionId);
     }
 
     public async Task ConfirmarDeteccion(int deteccionId)
     {
-        var deteccion = await _deteccion.ObtenerDeteccionPorId(deteccionId);
+        var deteccion = await _deteccion.ObtenerPorId(deteccionId);
        
         if (deteccion == null)
         {
             return;
         }
         
-        await _deteccion.ConfirmarDeteccion(deteccionId);
+        await _deteccion.Confirmar(deteccionId);
         
         var detalles = $@"
 Se confirmó la detección de duplicado entre:
@@ -55,12 +55,12 @@ Se confirmó la detección de duplicado entre:
 
     public async Task DescartarDeteccion(int deteccionId)
     {
-        var deteccion = await _deteccion.ObtenerDeteccionPorId(deteccionId);
+        var deteccion = await _deteccion.ObtenerPorId(deteccionId);
       
         if (deteccion == null) 
             return;
         
-        await _deteccion.DescartarDeteccion(deteccionId);
+        await _deteccion.Descartar(deteccionId);
         
         var detalles = $@"
 Se descartó la detección de duplicado entre:

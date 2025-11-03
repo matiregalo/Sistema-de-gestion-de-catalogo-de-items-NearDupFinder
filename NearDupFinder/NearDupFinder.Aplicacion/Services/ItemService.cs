@@ -320,7 +320,7 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
                {
                    var deteccion = new Deteccion(itemNuevo, itemExistente);
                    deteccionesGeneradas++;
-                   await _deteccion.AgregarDeteccion(deteccion); 
+                   await _deteccion.Agregar(deteccion); 
                    
                    //Si hay deteccion mido el tiempo
                    stopwatch.Stop();

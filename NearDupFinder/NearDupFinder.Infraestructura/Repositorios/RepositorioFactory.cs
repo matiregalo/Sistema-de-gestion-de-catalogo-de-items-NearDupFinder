@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
@@ -9,11 +10,13 @@ namespace NearDupFinder.Infraestructura.Repositorios;
     {
         private readonly ApplicationDbContext _context;
         private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+        private readonly IClusterRepositorio _clusterRepositorio;
         
         public RepositorioFactory(ApplicationDbContext context, IDbContextFactory<ApplicationDbContext> contextFactory)
         {
             _context = context;
             _contextFactory = contextFactory;
+            _clusterRepositorio = new ClusterRepositorio(_context);
         }
         
         public IUsuarioRepositorio CrearUsuarioRepositorio()
@@ -38,7 +41,7 @@ namespace NearDupFinder.Infraestructura.Repositorios;
         
         public IItemRepositorio CrearItemRepositorio()
         { 
-            return new ItemRepositorio(_context, CrearDeteccionRepositorio());
+            return new ItemRepositorio(_context, CrearDeteccionRepositorio(),_clusterRepositorio);
         }
         
         public IClusterRepositorio CrearClusterRepositorio()

@@ -2,6 +2,7 @@
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Aplicacion.Services;
@@ -19,8 +20,9 @@ public class EstadoDuplicacionServiceService : IEstadosDuplicacionService
     public async Task<string> ObtenerEstadoItem(ItemDto itemDto)
     {
         var item = ItemDto.ToEntity(itemDto);
+        var pertenece = await _clusters.PerteneceACluster(item);
         
-        if (_clusters.PerteneceACluster(item))
+        if (pertenece)
             return "En clúster";
         
         if (await _servicioDetecciones.TieneDeteccionesPendientes(item.Id))

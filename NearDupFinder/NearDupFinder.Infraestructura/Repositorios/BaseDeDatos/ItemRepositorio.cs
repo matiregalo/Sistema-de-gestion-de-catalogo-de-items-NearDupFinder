@@ -10,11 +10,13 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
     {
         private readonly ApplicationDbContext _context;
         private readonly IDeteccionRepositorio _deteccion;
+        private readonly IClusterRepositorio _clusterRepositorio;
 
-        public ItemRepositorio(ApplicationDbContext context, IDeteccionRepositorio deteccion)
+        public ItemRepositorio(ApplicationDbContext context, IDeteccionRepositorio deteccion,IClusterRepositorio clusterRepositorio)
         {
             _context = context;
             _deteccion = deteccion;
+            _clusterRepositorio = clusterRepositorio;
         }
 
         public async Task Agregar(Item item)
@@ -23,6 +25,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             {
                 item.Id = 0;
                 item.Validar();
+                _context.Entry(item.Catalogo).State = EntityState.Unchanged;
                 await _context.Items.AddAsync(item);
                 await _context.SaveChangesAsync();
             }
@@ -75,11 +78,19 @@ public async Task Eliminar(int id)
     try
     {
         var item = await _context.Items.FindAsync(id);
+        
         if (item == null)
         {
             throw new ItemNotFoundException($"Item con ID {id} no encontrado.");
         }
-       
+
+        var clusterDondeEsCanonico = await _clusterRepositorio.ObtenerClusterIdPorItem(id);
+        
+        if (clusterDondeEsCanonico != null)
+        {
+           await  _clusterRepositorio.RemoverItemDeCluster(id); 
+        }
+        
         await _deteccion.EliminarDeteccionesPorItemId(id);
         _context.Items.Remove(item);
         await _context.SaveChangesAsync();
