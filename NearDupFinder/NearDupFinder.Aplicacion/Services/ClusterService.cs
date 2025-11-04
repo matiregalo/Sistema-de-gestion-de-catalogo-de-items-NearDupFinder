@@ -38,7 +38,7 @@ public class ClusterService : IClusterService
             if (itemA == null || itemB == null)
                 throw new ItemNotFoundException("Uno o ambos items no existen");
             
-            _gestorClusters.ConfirmarDuplicado(itemA, itemB);
+            await _gestorClusters.ConfirmarDuplicado(itemA, itemB);
             
            
             await  _auditoriaService.LogAccion(

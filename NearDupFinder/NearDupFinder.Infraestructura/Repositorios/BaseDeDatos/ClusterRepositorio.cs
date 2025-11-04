@@ -27,6 +27,17 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             try
             {
                 _context.Entry(cluster.Canonico).State = EntityState.Unchanged;
+                
+                if (cluster.Miembros != null)
+                {
+                    foreach (var miembro in cluster.Miembros)
+                    {
+                        if (miembro != null)
+                        {
+                            _context.Entry(miembro).State = EntityState.Unchanged;
+                        }
+                    }
+                }
                 await _context.Clusters.AddAsync(cluster);
                 await _context.SaveChangesAsync();   
             }
