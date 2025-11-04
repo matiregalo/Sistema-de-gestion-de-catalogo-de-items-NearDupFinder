@@ -14,6 +14,8 @@ public class Item
     public string? Categoria { get; set; }
     public Catalogo? Catalogo { get; set; }
     
+    public int? StockMinimo { get; set; }
+
     public string? ImagenBase64 { get; set; }  
     public decimal Precio { get; set; }        
     public int Stock { get; set; }
@@ -28,6 +30,7 @@ public class Item
         ValidarCatalogo();
         ValidarPrecio();
         ValidarStock();
+        ValidarStockMinimo();
     }
     
     private void ValidarTitulo()
@@ -75,4 +78,9 @@ public class Item
             throw new InvalidItemException("El stock debe ser mayor o igual que 0");
     }
 
+    private void ValidarStockMinimo()
+    {
+        if (StockMinimo < 0 && StockMinimo>Stock)
+            throw new InvalidItemException("El stock minimo debe ser mayor o igual que 0 y menor o igual que el stock");
+    }
 }
