@@ -122,6 +122,18 @@ public class ClusterService : IClusterService
     
                 return stockTotal;
             }
+
+            public async Task ActualizarImagenProducto(int canonicoId, string? imagenBase64)
+            {
+                var clusters = _gestorClusters.ObtenerTodosClusters();
+                var cluster = clusters.FirstOrDefault(c => c.Canonico?.Id == canonicoId);
+                cluster.ActualizarImagenCanonico(imagenBase64);
+                var canonico = await _itemRepositorio.ObtenerPorId(canonicoId);
+                canonico.ImagenBase64 = imagenBase64;
+                await _itemRepositorio.Actualizar(canonico);
+
+            }
+
         
         }
     

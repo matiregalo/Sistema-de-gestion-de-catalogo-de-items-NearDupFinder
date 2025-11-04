@@ -28,7 +28,7 @@ public class Cluster
             Canonico = SelectorCanonico.SeleccionarCanonico(Miembros);
         }
     }
-    public void ActualizarImagenCanonico(string imagenBase64)
+    public void ActualizarImagenCanonico(string? imagenBase64)
     {
         Canonico.ImagenBase64 = imagenBase64;
     }

@@ -421,4 +421,29 @@ public class ClusterServiceTests
     }
 
     #endregion
-}
+    
+    [TestMethod]
+    public async Task ActualizarImagenProducto_CuandoCanonicoExiste_DeberiaActualizarImagen()
+    {
+        var catalogo = CrearCatalogo();
+        var canonicoId = 101;
+        var cluster = CrearClusterValido(catalogo, id: 1);
+        var canonicoReal = cluster.Canonico;
+        var canonicoIdReal = canonicoReal.Id;
+
+        _mockClusterRepositorio.Setup(r => r.ObtenerTodosClusters())
+            .Returns(new List<Cluster> { cluster });
+
+        _mockItemRepositorio.Setup(r => r.ObtenerPorId(canonicoIdReal))
+            .ReturnsAsync(canonicoReal);
+
+        var nuevaImagenBase64 = "data:image/jpeg;base64,imagen_actualizada";
+
+        // Act - usar el ID real del canónico
+        await _clusterService.ActualizarImagenProducto(canonicoIdReal, nuevaImagenBase64);
+
+        // Assert
+        Assert.AreEqual(nuevaImagenBase64, cluster.Canonico.ImagenBase64);
+    }
+        
+    }
