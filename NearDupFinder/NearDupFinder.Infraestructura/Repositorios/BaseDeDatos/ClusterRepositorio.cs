@@ -8,21 +8,25 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
 {
     public class ClusterRepositorio : IClusterRepositorio
     {
-        private readonly ApplicationDbContext _context;
      
-        public ClusterRepositorio(ApplicationDbContext context)
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory; 
+        
+        public ClusterRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory)
         {
-            _context = context;
+            _contextFactory = contextFactory;
         }
 
       
         public async Task Agregar(Cluster cluster)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             if (cluster == null)
                 throw new ArgumentNullException(nameof(cluster), "El cluster no puede ser nulo.");
 
             try
             {
+                _context.Entry(cluster.Canonico).State = EntityState.Unchanged;
                 await _context.Clusters.AddAsync(cluster);
                 await _context.SaveChangesAsync();   
             }
@@ -36,6 +40,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
        
         public async Task Actualizar(Cluster cluster)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             if (cluster == null)
                 throw new ArgumentNullException(nameof(cluster), "El cluster no puede ser nulo.");
 
@@ -62,6 +68,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
      
         public async Task Eliminar(int clusterId)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             var cluster = await _context.Clusters.FindAsync(clusterId);
             if (cluster == null)
             {
@@ -82,6 +90,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
       
         public async Task AsignarItemACluster(int itemId, int clusterId)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             var cluster = await _context.Clusters
                 .Include(c => c.Miembros)
                 .FirstOrDefaultAsync(c => c.Id == clusterId);
@@ -113,6 +123,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
       
         public async Task RemoverItemDeCluster(int itemId)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             var cluster = await _context.Clusters
                 .Include(c => c.Miembros)
                 .FirstOrDefaultAsync(c => c.Miembros.Any(i => i.Id == itemId));
@@ -137,6 +149,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
  
         public async Task<Cluster?> ObtenerPorId(int clusterId)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             return await _context.Clusters
                 .AsNoTracking() 
                 .Include(c => c.Canonico)
@@ -147,6 +161,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
        
         public async Task<List<Cluster>> ObtenerTodos()
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             return await _context.Clusters
                 .AsNoTracking()
                 .Include(c => c.Canonico)
@@ -157,6 +173,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
       
         public async Task<List<Cluster>> ObtenerPorCatalogo(int catalogoId)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             return await _context.Clusters
                 .AsNoTracking()
                 .Include(c => c.Canonico)
@@ -168,6 +186,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
      
         public async Task<int?> ObtenerClusterIdPorItem(int itemId)
         {
+            await using var _context = _contextFactory.CreateDbContext(); 
+            
             var cluster = await _context.Clusters
                 .AsNoTracking()
                 .Include(c => c.Miembros)

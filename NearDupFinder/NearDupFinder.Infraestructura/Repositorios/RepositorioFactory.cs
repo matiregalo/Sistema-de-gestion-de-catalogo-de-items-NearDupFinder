@@ -37,18 +37,16 @@ namespace NearDupFinder.Infraestructura.Repositorios
         }
 
         public IItemRepositorio CrearItemRepositorio()
-        {
-           
+        { 
             var deteccionRepo = new DeteccionRepositorio(_contextFactory.CreateDbContext());
-            var clusterRepo = new ClusterRepositorio(_contextFactory.CreateDbContext());
+            var clusterRepo = new ClusterRepositorio(_contextFactory);
 
             return new ItemRepositorio(_contextFactory, deteccionRepo, clusterRepo);
         }
 
         public IClusterRepositorio CrearClusterRepositorio()
         {
-            var context = _contextFactory.CreateDbContext();
-            return new ClusterRepositorio(context);
+            return new ClusterRepositorio(_contextFactory);
         }
     }
 }
