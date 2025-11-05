@@ -63,7 +63,7 @@ namespace NearDupFinder.Aplicacion.Services;
        public async Task<IEnumerable<ItemDto>> ObtenerTodos()
        {
            var items = await _repositorio.ObtenerTodos();
-           var itemsDto = items.Select(ItemDto.FromEntity);
+           var itemsDto = items.Select(ItemDto.FromEntity).ToList();
            return itemsDto;
        }
 
@@ -162,18 +162,25 @@ namespace NearDupFinder.Aplicacion.Services;
       public async Task<ResultadoImportacion> ImportarItemsDesdeCsv(Stream streamArchivo)
 {
     var resultado = new ResultadoImportacion();
-    var lista = await _csvParserService.ParseItems(streamArchivo);
-   
+ 
+    var parseResult = await _csvParserService.ParseItems(streamArchivo);
+
+    if (parseResult.TieneErrores)
+    {
+        resultado.Errores.AddRange(parseResult.Errores);
+        return resultado;
+    }
+    
     // 1-Parso CSV
-    var itemsDto = lista.ToList();
+    var itemsDto = parseResult.Items;
 
     // 2-Limite de items
     if (itemsDto.Count > LIMITE_ITEMS_POR__ARCHIVO)
     {
-        resultado.Errores.Add("El archivo no puede contener más de 15 ítems.");
+        resultado.Errores.Add($"El archivo no puede contener más de {LIMITE_ITEMS_POR__ARCHIVO} ítems.");
         return resultado;
     }
-
+ 
     // 3-Valido duplicados de ID 
     //Si hay ya no no sigo
     var idsEnArchivo = itemsDto.Where(i => i.Id.HasValue).Select(i => i.Id.Value);
@@ -312,7 +319,7 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
            itemNuevo.Catalogo = null;
           // itemNuevo.Categoria = null; 
            
-           var items = await _repositorio.ObtenerTodos();
+           var items = await ObtenerTodos();
            
            var itemsMismoCatalogo = items
                .Where(i => i.Id != itemNuevo.Id && i.Catalogo?.Id == catalogoId)
@@ -322,14 +329,14 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
            {
                itemExistente.Catalogo = catalogo;
                itemNuevo.Catalogo =  catalogo;
-              // itemExistente.Categoria = null;
-               
-               var score = CalculadoraScore.CalcularScoreEntreItems(itemNuevo, itemExistente);
+            
+              var itemExi = ItemDto.ToEntity(itemExistente);
+               var score = CalculadoraScore.CalcularScoreEntreItems(itemNuevo, itemExi);
                var estadoUmbral = Umbrales.Evaluar(score);
 
                if (estadoUmbral != "NO DUPLICADO")
                {
-                   var deteccion = new Deteccion(itemNuevo, itemExistente); 
+                   var deteccion = new Deteccion(itemNuevo, itemExi); 
                    deteccionesGeneradas++;
                    await _deteccion.Agregar(deteccion); 
                    

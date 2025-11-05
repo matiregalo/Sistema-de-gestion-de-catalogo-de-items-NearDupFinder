@@ -110,7 +110,7 @@
                         }
                     </div>
                 </div>
-                <button type="button" class="btn btn-primary" @onclick="SaveChanges">
+                <button type="button" class="btn btn-primary" @onclick="Guardar">
                     <span class="oi oi-check me-1"></span>
                     Guardar
                 </button>
@@ -206,7 +206,7 @@
     
 
     
-    private async void SaveChanges()
+    private async void Guardar()
     {
         try
         {
@@ -219,8 +219,7 @@
             if (!confirmado)
             {
                 return;
-            } 
-            
+            }  
             
             currentItem.Catalogo = catalogosDisponibles.FirstOrDefault(c => c.Id == selectedCatalogoId);
 

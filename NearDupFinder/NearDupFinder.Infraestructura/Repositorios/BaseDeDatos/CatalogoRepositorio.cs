@@ -7,20 +7,22 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 
 public class CatalogoRepositorio : ICatalogoRepositorio
 {
-    private readonly ApplicationDbContext _context;
  
-    public CatalogoRepositorio(ApplicationDbContext context)
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+ 
+    public CatalogoRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
-
+ 
     public async Task Agregar(Catalogo catalogo)
-    {
+    { 
         if (catalogo == null)
             throw new ArgumentNullException(nameof(catalogo));
         
         try
         {
+            await using var _context = _contextFactory.CreateDbContext();
             await _context.Catalogos.AddAsync(catalogo);
             await _context.SaveChangesAsync();
         }
@@ -32,7 +34,9 @@ public class CatalogoRepositorio : ICatalogoRepositorio
 
  
     public async Task Actualizar(Catalogo catalogo)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
+        
         var catalogoOriginal = await _context.Catalogos.FindAsync(catalogo.Id);
       
         if (catalogoOriginal == null)
@@ -58,7 +62,9 @@ public class CatalogoRepositorio : ICatalogoRepositorio
     
 
     public async Task Eliminar(int id)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
+        
         var catalogo = await _context.Catalogos.FindAsync(id);
        
         if (catalogo == null)
@@ -79,17 +85,20 @@ public class CatalogoRepositorio : ICatalogoRepositorio
 
 
     public async Task<List<Catalogo>> ObtenerTodos()
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         return await _context.Catalogos.AsNoTracking().ToListAsync();
     }
 
     public async Task<Catalogo?> ObtenerPorId(int id)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         return await _context.Catalogos.FindAsync(id);
     }
 
     public async Task<Catalogo?> ObtenerPorTitulo(string titulo)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         return await _context.Catalogos
             .AsNoTracking() 
             .FirstOrDefaultAsync(c => c.Titulo == titulo);

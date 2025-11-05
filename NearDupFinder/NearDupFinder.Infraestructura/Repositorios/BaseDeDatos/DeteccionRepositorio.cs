@@ -7,21 +7,21 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
 {
     public class DeteccionRepositorio : IDeteccionRepositorio
     {
-        private readonly ApplicationDbContext _context;
-
-        public DeteccionRepositorio(ApplicationDbContext context)
-        {
-            _context = context;
-        }
-
-      
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+        
+        public DeteccionRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory)
+        { 
+            _contextFactory = contextFactory;
+        } 
+        
         public async Task Agregar(Deteccion deteccion)
-        {
-          
+        { 
+            await using var context = _contextFactory.CreateDbContext();
+
             try
             { 
-                await _context.Detecciones.AddAsync(deteccion);
-                await _context.SaveChangesAsync();
+                await context.Detecciones.AddAsync(deteccion);
+                await context.SaveChangesAsync();
             }
             catch (DbUpdateException ex)
             {
@@ -30,9 +30,10 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         }
  
         public async Task<List<Deteccion>> ObtenerPendientes()
-        {
-           
-            return await _context.Detecciones
+        { 
+            await using var context = _contextFactory.CreateDbContext();
+            
+            return await context.Detecciones
                 .Where(d => d.Estado == "Pendiente")
                 .AsNoTracking()  
                 .OrderByDescending(d => d.Score)
@@ -41,10 +42,12 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 .ToListAsync();
         }
 
-      
         public async Task<Deteccion> ObtenerPorId(int deteccionId)
-        {
-            var deteccion = await _context.Detecciones.FirstOrDefaultAsync(d => d.Id == deteccionId);
+        { 
+            await using var context = _contextFactory.CreateDbContext();
+            
+            var deteccion = await context.Detecciones
+                .FirstOrDefaultAsync(d => d.Id == deteccionId);
         
             if (deteccion == null)
                 throw new ItemNotFoundException($"No se encontró una detección con el ID {deteccionId}.");
@@ -52,16 +55,21 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             return deteccion;
         }
 
-      
         public async Task Confirmar(int deteccionId)
-        {
-            var deteccion = await ObtenerPorId(deteccionId);
+        { 
+            await using var context = _contextFactory.CreateDbContext(); 
+             
+            var deteccion = await context.Detecciones
+                .FirstOrDefaultAsync(d => d.Id == deteccionId);
+            
+            if (deteccion == null)
+                throw new ItemNotFoundException($"No se encontró una detección con el ID {deteccionId}.");
           
             deteccion.Confirmar();
             
             try
             {
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
             }
             catch (DbUpdateException ex)
             {
@@ -70,14 +78,19 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         }
        
         public async Task Descartar(int deteccionId)
-        {
-            var deteccion = await ObtenerPorId(deteccionId);
+        { 
+            await using var context = _contextFactory.CreateDbContext();  
+            var deteccion = await context.Detecciones
+                .FirstOrDefaultAsync(d => d.Id == deteccionId);
+            
+            if (deteccion == null)
+                throw new ItemNotFoundException($"No se encontró una detección con el ID {deteccionId}.");
           
             deteccion.Descartar();
 
             try
             {
-                await _context.SaveChangesAsync();
+                await context.SaveChangesAsync();
             }
             catch (DbUpdateException ex)
             {
@@ -86,25 +99,29 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         }
     
         public async Task<bool> TieneDeteccionesPendientes(int itemId)
-        {
-            return await _context.Detecciones
+        { 
+            await using var context = _contextFactory.CreateDbContext();
+
+            return await context.Detecciones
                 .AnyAsync(d => d.Estado == "Pendiente" &&
                                (d.ItemAId == itemId || d.ItemBId == itemId));
         }
     
         public async Task EliminarDeteccionesPorItemId(int itemId)
-        {
-            var deteccionesAEliminar = await _context.Detecciones
+        { 
+            await using var context = _contextFactory.CreateDbContext(); 
+            
+            var deteccionesAEliminar = await context.Detecciones
                 .Where(d => d.ItemAId == itemId || d.ItemBId == itemId)
                 .ToListAsync();
 
             if (deteccionesAEliminar.Any())
             {
-                _context.Detecciones.RemoveRange(deteccionesAEliminar);
+                context.Detecciones.RemoveRange(deteccionesAEliminar);
                
                 try
                 {
-                    await _context.SaveChangesAsync();
+                    await context.SaveChangesAsync();
                 }
                 catch (DbUpdateException ex)
                 {
