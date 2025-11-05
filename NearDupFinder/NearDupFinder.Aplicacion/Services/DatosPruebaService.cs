@@ -192,25 +192,50 @@ public class DatosPruebaService:IDatosPruebaService
             var random = new Random();
             var nuevosItems = new List<ItemDto>();
             
+            var titulos = new[]
+            {
+                "Televisor LED Samsung 50 pulgadas",
+                "Notebook Lenovo IdeaPad 15",
+                "Cafetera Philips Espresso",
+                "Auriculares Bluetooth Sony",
+                "Smartwatch Amazfit Bip 3",
+                "Zapatillas Nike Air Zoom",
+                "Pelota de fútbol Adidas Pro",
+                "Cocina Whirlpool 4 hornallas",
+                "Libro El Señor de los Anillos",
+                "Juguete LEGO Star Wars",
+                "Monitor LG Ultrawide 29",
+                "Tablet Samsung Galaxy Tab A",
+                "Aspiradora Dyson V10",
+                "Microondas Panasonic Inverter",
+                "Mouse Logitech G Pro",
+                "Teclado mecánico Redragon",
+                "Bicicleta Trek Marlin 5",
+                "Silla ergonómica ErgoPlus",
+                "Cámara Canon EOS Rebel",
+                "Parlante JBL Charge 5"
+            };
+            
             try
             {
                 for (int i = 0; i < MIN_ITEMS; i++)
                 {
                     var catalogo = catalogos[random.Next(catalogos.Count)];
+                    var titulo = titulos[i % titulos.Length];
 
                     nuevosItems.Add(new ItemDto
                     {
-                        Titulo = $"Item {i + 1}",
-                        Descripcion = $"Descripción {i + 1}",
-                        Marca = $"Marca {i + 1}",
-                        Modelo = $"Modelo {i + 1}",
-                        Categoria = $"Categoría {i + 1}",
+                        Titulo = titulo,
+                        Descripcion = $"Descripción del producto {titulo}",
+                        Marca = $"Marca {random.Next(1, 10)}",
+                        Modelo = $"Modelo-{random.Next(100, 999)}",
+                        Categoria = $"Categoría {random.Next(1, 5)}",
                         Catalogo = catalogo,
                         CatalogoId = catalogo.Id,
                         ImagenBase64 = null,
-                        Precio = 100 + i,
-                        Stock = 10 + i
-                      }); 
+                        Precio = random.Next(50, 2000),
+                        Stock = random.Next(1, 50)
+                    });
                 } 
                 
                 foreach (var item in nuevosItems)
@@ -224,9 +249,18 @@ public class DatosPruebaService:IDatosPruebaService
                     var original = nuevosItems[random.Next(nuevosItems.Count)];
                     var catalogo = original.Catalogo;
 
+                    string tituloDuplicado = original.Titulo switch
+                    {
+                        var t when t.Contains("Samsung") => t.Replace("Samsung", "Samsng"),
+                        var t when t.Contains("Sony") => t.Replace("Sony", "Soni"),
+                        var t when t.Contains("Nike") => t + " Original",
+                        var t when t.Contains("LEGO") => "LEGO Set Star Wars",
+                        _ => original.Titulo + " (Edición Especial)"
+                    };
+                    
                     await _itemService.Agregar(new ItemDto
                     {
-                        Titulo = original.Titulo,  
+                        Titulo = tituloDuplicado,
                         Descripcion = original.Descripcion,
                         Marca = original.Marca,
                         Modelo = original.Modelo,
