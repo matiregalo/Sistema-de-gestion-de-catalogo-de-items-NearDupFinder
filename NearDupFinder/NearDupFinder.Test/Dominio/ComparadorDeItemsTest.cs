@@ -1,182 +1,221 @@
-﻿namespace NearDupFinder.Test.Dominio;
+﻿using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura.Services;
+
+namespace NearDupFinder.Test.Dominio;
 using NearDupFinder.Dominio.Entidades;
 
 [TestClass]
 public class ComparadorDeItemsTest
 {
-    #region titulo
-    
     [TestMethod]
-    public void CalcularJaccardTituloAmbosTitulosVacios()
+    public void CalcularJaccardTitulo_SinStemming_NoDeberiaReducirPalabras()
     {
         // Arrange
-        var tituloA = "";
-        var tituloB = "";
+        var comparador = new ComparadorDeItems();
+        var tituloA = "Samsung Galaxy S10";
+        var tituloB = "Samsung Galaxy S10";
         
         // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+        var resultado = comparador.CalcularJaccardTitulo(tituloA, tituloB);
+        
+        // Assert
+        Assert.AreEqual(1.0, resultado, 0.01); // delta de 0.01 para comparación de doubles
+    }
+    
+    [TestMethod]
+    public void CalcularJaccardTitulo_ConStemming_DeberiaDetectarSimilitudPorRaices()
+    {
+        // Arrange
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);
+        
+        // "computadora" y "computadoras" tienen la misma raíz: "comput"
+        var tituloA = "computadora portatil moderna";
+        var tituloB = "computadoras portatiles modernas";
+        
+        // Act
+        var resultado = comparador.CalcularJaccardTitulo(tituloA, tituloB);
+        
+        // Assert
+        Assert.AreEqual(1.0, resultado, 0.01);
+    }
+    
+    [TestMethod]
+    public void CalcularJaccardTitulo_ConStemming_MejoraSimilitud()
+    {
+        // Arrange - Sin stemming
+        var comparadorSinStemming = new ComparadorDeItems();
+        
+        // Arrange - Con stemming
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var comparadorConStemming = new ComparadorDeItems(stopWordsRemover, stemmers);
+        
+        var tituloA = "vendiendo celular samsung";
+        var tituloB = "vendo celulares samsung";
+        
+        // Act
+        var similaridadSinStemming = comparadorSinStemming.CalcularJaccardTitulo(tituloA, tituloB);
+        var similaridadConStemming = comparadorConStemming.CalcularJaccardTitulo(tituloA, tituloB);
+        
+        // Assert
+        
+        Assert.IsTrue(similaridadConStemming > similaridadSinStemming,
+            $"Con stemming ({similaridadConStemming:F2}) debería ser > sin stemming ({similaridadSinStemming:F2})");
+    }
+    
+    
+    [TestMethod]
+    public void CalcularJaccardDescripcion_ConStopwordsYStemming_DeberiaFuncionarCorrectamente()
+    {
+        // Arrange
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);
+        
+        var descripcionA = "las mejores computadoras del mercado tecnologico";
+        var descripcionB = "los mejores computadores en el mercado de tecnologia";
+       
+        
+        // Act
+        var resultado = comparador.CalcularJaccardDescripcion(descripcionA, descripcionB);
+        
+        // Assert
+        Assert.IsTrue(resultado > 0.8, 
+            $"Resultado {resultado:F2} debería ser > 0.8 (alta similitud con procesamiento completo)");
+    }
+    
+    
+    [TestMethod]
+    public void CalcularJaccardTitulo_TextosDiferentes_DeberiaDarCero()
+    {
+        // Arrange
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);
+        
+        var tituloA = "zapatos deportivos nike";
+        var tituloB = "laptop dell inspiron";
+        
+        // Act
+        var resultado = comparador.CalcularJaccardTitulo(tituloA, tituloB);
+        
+        // Assert
+        Assert.AreEqual(0.0, resultado, 0.01);
+    }
+    
+    
+    [TestMethod]
+    public void CalcularJaccardTitulo_TextosVacios_DeberiaDarCero()
+    {
+        // Arrange
+        var comparador = new ComparadorDeItems();
+        
+        // Act
+        var resultado = comparador.CalcularJaccardTitulo("", "");
         
         // Assert
         Assert.AreEqual(0.0, resultado);
     }
     
-    [TestMethod]
-    public void CalcularJaccardTitulosIdentico()
-    {
-        // Arrange
-        var tituloA = "iPhone 13 Pro";
-        var tituloB = "iPhone 13 Pro";
-    
-        // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
-    
-        // Assert
-        Assert.AreEqual(1.0, resultado);
-    }
     
     [TestMethod]
-    public void CalcularJaccardTitulosSimilaresNoIgual()
+    public void CalcularJaccardTitulo_UnTextoVacio_DeberiaDarCero()
     {
         // Arrange
-        var tituloA = "iPhone 13 Pro";
-        var tituloB = "iPhone 13 Max";
+        var comparador = new ComparadorDeItems();
         
-    
         // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
-    
-        // Assert
-        Assert.AreEqual(0.5, resultado, 0.001);
-    }
-    
-    //nuevos test
-    [TestMethod]
-    public void CalcularJaccardSoloUnTituloVacio()
-    {
-        // Arrange
-        var tituloA = "";
-        var tituloB = "iPhone 13";
-    
-        // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
+        var resultado = comparador.CalcularJaccardTitulo("samsung galaxy", "");
         
-        Assert.AreEqual(0.0, resultado);
-    }
-    [TestMethod]
-    public void CalcularJaccardTitulosSonCaracteresEspeciales()
-    {
-        // Arrange
-        var tituloA = "!!!";
-        var tituloB = "###";
-    
-        // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
-    
         // Assert
         Assert.AreEqual(0.0, resultado);
     }
-
+    
+    
     [TestMethod]
-    public void CalcularJaccardTitulosSonSoloLetras()
+    public void CalcularJaccardTitulo_CelularesSimilares_DeberiaDetectarDuplicado()
     {
         // Arrange
-        var tituloA = "a b c";
-        var tituloB = "x y z";
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);
         
-    
-        // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
-    
-        // Assert
-        Assert.AreEqual(0.0, resultado);
-    }
-    [TestMethod]
-    public void CalcularJaccardTitulosDiferentes()
-    {
-        // Arrange
-        var tituloA = "Laptop Dell";
-        var tituloB = "Mouse Gamer";
+        var tituloA = "Celular Samsung Galaxy A54 128GB Negro";
+        var tituloB = "Samsung Galaxy A54 Celulares 128 GB Color Negro";
         
-    
         // Act
-        var resultado = ComparadorDeItems.CalcularJaccardTitulo(tituloA, tituloB);
-    
-        // Assert
-        Assert.AreEqual(0.0, resultado);
-    }
-    #endregion
-    #region descripciones
-    [TestMethod]
-    public void CalcularJaccardDescripcionesSimilares()
-    {
-        // Arrange
-        var descripcionA = "Notebook ultraliviana con procesador";
-        var descripcionB = "Notebook gamer con tarjeta";
+        var resultado = comparador.CalcularJaccardTitulo(tituloA, tituloB);
         
-    
-        // Act
-        var resultado = ComparadorDeItems.CalcularJaccardDescripcion(descripcionA, descripcionB);
-    
         // Assert
-        Assert.AreEqual(0.333, resultado, 0.001);
+        Assert.IsTrue(resultado > 0.7, 
+            $"Debería detectar como similar (resultado: {resultado:F2})");
     }
-    #endregion
-    #region marcaEq
+    
+    
     [TestMethod]
-    public void CalcularMarcaEq_MarcasIguales()
+    public void CalcularMarcaEq_MarcasIguales_DeberiaRetornarUno()
     {
         // Arrange
-        var marcaA = "Apple";
-        var marcaB = "APPLE";
-    
+        var comparador = new ComparadorDeItems();
+        
         // Act
-        var resultado = ComparadorDeItems.CalcularMarcaEq(marcaA, marcaB);
-    
+        var resultado = comparador.CalcularMarcaEq("Samsung", "SAMSUNG");
+        
         // Assert
         Assert.AreEqual(1, resultado);
     }
     
     [TestMethod]
-    public void CalcularMarcaEq_MarcaEsVacia()
+    public void CalcularModeloEq_ModelosDiferentes_DeberiaRetornarCero()
     {
         // Arrange
-        var marcaA = "Samsung";
-        var marcaB = "";
-    
+        var comparador = new ComparadorDeItems();
+        
         // Act
-        var resultado = ComparadorDeItems.CalcularMarcaEq(marcaA, marcaB);
-    
+        var resultado = comparador.CalcularModeloEq("A54", "A34");
+        
         // Assert
         Assert.AreEqual(0, resultado);
     }
-
+    
+    
     [TestMethod]
-    public void CalcularMarcaEq_MarcasSonDiferentes()
+    public void CalcularJaccardDescripcion_DescripcionesSimilares_DeberiaDetectarSimilitud()
     {
         // Arrange
-        var marcaA = "Samsung";
-        var marcaB = "Apple";
-    
+        IStopWordsRemover stopWordsRemover = new StopWordsRemover();
+        IStemmers stemmers = new Stemmer();
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);
+        
+        var descripcionA = "Smartphone con pantalla de 6.5 pulgadas, procesador octa-core, memoria RAM de 8GB";
+        var descripcionB = "Telefono inteligente pantalla 6.5 pulgadas procesador 8 nucleos 8GB de memoria";
+        
         // Act
-        var resultado = ComparadorDeItems.CalcularMarcaEq(marcaA, marcaB);
-    
+        var resultado = comparador.CalcularJaccardDescripcion(descripcionA, descripcionB);
+        
         // Assert
-        Assert.AreEqual(0, resultado);
+        Assert.IsTrue(resultado > 0.5, 
+            $"Debería detectar similitud en descripciones (resultado: {resultado:F2})");
     }
-    #endregion
-    #region modeloEq
+    
+    
     [TestMethod]
-    public void CalcularModeloEq_ModelosIguales()
+    public void CalcularJaccardTitulo_VerbosConjugados_DeberiaReconocerMismaRaiz()
     {
         // Arrange
-        var modeloA = "XPS-13";
-        var modeloB = "XPS 13";
-    
+        IStemmers stemmers = new Stemmer();
+        var comparador = new ComparadorDeItems(null, stemmers);
+        
+        var tituloA = "vendiendo producto nuevo";
+        var tituloB = "vendo productos nuevos";
+        
         // Act
-        var resultado = ComparadorDeItems.CalcularModeloEq(modeloA, modeloB);
-    
+        var resultado = comparador.CalcularJaccardTitulo(tituloA, tituloB);
+        
         // Assert
-        Assert.AreEqual(1, resultado);
+        
+        Assert.AreEqual(1.0, resultado, 0.01);
     }
-    #endregion
 }

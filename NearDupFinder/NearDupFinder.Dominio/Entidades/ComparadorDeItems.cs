@@ -1,38 +1,61 @@
-﻿namespace NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio.Interfaces;
+
+namespace NearDupFinder.Dominio.Entidades;
 
 public class ComparadorDeItems
 {
-    public static double CalcularJaccardTitulo(string tituloA, string tituloB)
+    private readonly IStopWordsRemover? _stopWordsRemover;
+    private readonly IStemmers? _stemmers;
+    // Constructor con inyección de dependencias 
+    public ComparadorDeItems(IStopWordsRemover? stopWordsRemover = null,IStemmers? stemmers = null)
+    {
+        _stopWordsRemover = stopWordsRemover;
+        _stemmers = stemmers;
+    }
+    
+   
+    public double CalcularJaccardTitulo(string tituloA, string tituloB)
     {
         return CalcularJaccard(tituloA, tituloB);
     }
     
-    public static double CalcularJaccardDescripcion(string descripcionA, string descripcionB)
+    
+    public double CalcularJaccardDescripcion(string descripcionA, string descripcionB)
     {
         return CalcularJaccard(descripcionA, descripcionB);
     }
     
-    public static int CalcularMarcaEq(string marcaA, string marcaB)
+    
+    public int CalcularMarcaEq(string marcaA, string marcaB)
     {
         return CalcularIgualdad(marcaA, marcaB);
     }
     
-    public static int CalcularModeloEq(string modeloA, string modeloB)
+    
+    public int CalcularModeloEq(string modeloA, string modeloB)
     {
         return CalcularIgualdad(modeloA, modeloB);
     }
     
-    private static double CalcularJaccard(string textoA, string textoB)
+    
+    private double CalcularJaccard(string textoA, string textoB)
     {
+        // Caso especial: ambos textos vacíos
         if (string.IsNullOrEmpty(textoA) && string.IsNullOrEmpty(textoB))
             return 0.0;
         
+        // PASO 1: Normalizar ambos textos
+        // (quitar tildes, lowercase, espacios, etc)
         var textoNormalizadoA = Normalizador.Normalizar(textoA);
         var textoNormalizadoB = Normalizador.Normalizar(textoB);
         
-        var tokensA = Tokenizer.Tokenize(textoNormalizadoA);
-        var tokensB = Tokenizer.Tokenize(textoNormalizadoB);
+        // PASO 2: Tokenizar 
+        // (stopwords + stemming 
+        var tokenizer = new Tokenizer(_stopWordsRemover, _stemmers);
+        var tokensA = tokenizer.Tokenize(textoNormalizadoA);
+        var tokensB = tokenizer.Tokenize(textoNormalizadoB);
         
+        // PASO 3: Calcular Jaccard
         var union = tokensA.Union(tokensB).Count();
         if (union == 0) return 0.0;
         
@@ -41,14 +64,19 @@ public class ComparadorDeItems
         return (double)interseccion / union;
     }
     
-    private static int CalcularIgualdad(string campoA, string campoB)
+    
+    private int CalcularIgualdad(string campoA, string campoB)
     {
+        // Si alguno está vacío, no son iguales
         if (string.IsNullOrEmpty(campoA) || string.IsNullOrEmpty(campoB))
             return 0;
         
+        // Normalizar y comparar
         var campoNormalizadoA = Normalizador.Normalizar(campoA);
         var campoNormalizadoB = Normalizador.Normalizar(campoB);
         
         return campoNormalizadoA == campoNormalizadoB ? 1 : 0;
     }
+    
+    
 }

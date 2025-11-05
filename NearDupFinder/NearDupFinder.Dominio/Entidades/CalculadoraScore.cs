@@ -1,4 +1,6 @@
-﻿namespace NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio.Interfaces;
+
+namespace NearDupFinder.Dominio.Entidades;
 
 public class CalculadoraScore
 {
@@ -6,6 +8,7 @@ public class CalculadoraScore
     private const double PESO_DESCRIPCION = 0.35;
     private const double PESO_MARCA = 0.10;
     private const double PESO_MODELO = 0.10;
+    
     public static double Calcular(
         double jaccardTitulo, 
         double jaccardDescripcion, 
@@ -17,23 +20,30 @@ public class CalculadoraScore
                + PESO_MARCA * marcaEq 
                + PESO_MODELO * modeloEq;
     }
-    public static double CalcularScoreEntreItems(Item itemA, Item itemB)
+    
+    public static double CalcularScoreEntreItems(
+        Item itemA, 
+        Item itemB, 
+        IStopWordsRemover? stopWordsRemover = null,
+        IStemmers? stemmers = null)  
     {
         if (itemA == null || itemB == null)
             return 0.0;
-    
-        var jaccardTitulo = ComparadorDeItems.CalcularJaccardTitulo(
+        
+        // Crear instancia de ComparadorDeItems
+        var comparador = new ComparadorDeItems(stopWordsRemover, stemmers);        
+        var jaccardTitulo = comparador.CalcularJaccardTitulo(
             itemA.Titulo, itemB.Titulo);
-    
-        var jaccardDescripcion = ComparadorDeItems.CalcularJaccardDescripcion(
+        
+        var jaccardDescripcion = comparador.CalcularJaccardDescripcion(
             itemA.Descripcion, itemB.Descripcion);
-    
-        var marcaEq = ComparadorDeItems.CalcularMarcaEq(
+        
+        var marcaEq = comparador.CalcularMarcaEq(
             itemA.Marca, itemB.Marca);
-    
-        var modeloEq = ComparadorDeItems.CalcularModeloEq(
+        
+        var modeloEq = comparador.CalcularModeloEq(
             itemA.Modelo, itemB.Modelo);
-    
+        
         return Calcular(jaccardTitulo, jaccardDescripcion, marcaEq, modeloEq);
     }
     
