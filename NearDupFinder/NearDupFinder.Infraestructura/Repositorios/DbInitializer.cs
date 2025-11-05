@@ -8,7 +8,7 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-       // await context.Database.MigrateAsync(); 
+  
        try
        {
 

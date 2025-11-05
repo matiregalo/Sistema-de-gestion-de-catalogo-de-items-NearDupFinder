@@ -59,6 +59,10 @@ builder.Services.AddCascadingAuthenticationState();
 //  SERVICIOS DE APLICACIÓN
 // ============================================================
 
+
+//Carga de datos de ptrueba
+ builder.Services.AddScoped<IDatosPruebaService, DatosPruebaService>();
+
 // Login y seguridad 
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<Seguridad>();

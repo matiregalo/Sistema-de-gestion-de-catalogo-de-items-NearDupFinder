@@ -15,7 +15,7 @@ namespace NearDupFinder.Aplicacion.Dtos;
         public string Password { get; set; } = string.Empty;
         public string ConfirmarPassword { get; set; } = string.Empty;
         public List<string> Roles { get; set; } = new();
-        
+        public bool TieneRol(string rol) => Roles.Contains(rol);
         
         public static UsuarioDto FromEntity(Usuario usuario)
         {

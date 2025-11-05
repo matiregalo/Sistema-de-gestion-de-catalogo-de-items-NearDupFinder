@@ -305,7 +305,7 @@
                     catalogoForm.Titulo, 
                     catalogoForm.Descripcion
                 );
-                var nuevoCatalogo = await CatalogoService.Crear(dto);
+                var nuevoCatalogo = await CatalogoService.Agregar(dto);
                 mensajeExito = $"Catálogo '{nuevoCatalogo.Titulo}' creado exitosamente";
                 await JS.InvokeVoidAsync("swalInterop.showSuccess", "Crear catálogo", mensajeExito);
 

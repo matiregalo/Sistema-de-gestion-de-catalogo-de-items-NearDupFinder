@@ -31,7 +31,7 @@ public class CatalogoService: ICatalogoService
             return await _repositorio.ObtenerPorId(id);
         }
 
-        public async Task<Catalogo> Crear(CrearCatalogoDto dto)
+        public async Task<Catalogo> Agregar(CrearCatalogoDto dto)
         {
              var existeTitulo = await ExisteTitulo(dto.Titulo);
           

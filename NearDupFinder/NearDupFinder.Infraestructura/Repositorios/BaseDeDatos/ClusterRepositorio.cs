@@ -37,6 +37,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                     }
                 }
                
+                await _context.Clusters.AddAsync(cluster);
                 await _context.SaveChangesAsync();   
             }
             catch (DbUpdateException ex)
@@ -65,6 +66,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
 
             try
             {
+                
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException ex)

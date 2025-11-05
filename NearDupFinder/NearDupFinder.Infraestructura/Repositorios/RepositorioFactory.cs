@@ -45,5 +45,7 @@ namespace NearDupFinder.Infraestructura.Repositorios
         {
             return new ClusterRepositorio(_contextFactory);
         }
+     
+        
     }
 }

@@ -224,7 +224,7 @@ namespace NearDupFinder.Aplicacion.Services;
             if (catalogo is null)
             {
                 var dtoCatalogo = new CrearCatalogoDto(dto.Catalogo, String.Empty);
-                catalogo = await _catalogoService.Crear(dtoCatalogo);
+                catalogo = await _catalogoService.Agregar(dtoCatalogo);
             }
 
             if (dto.Precio <= 0)

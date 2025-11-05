@@ -312,7 +312,7 @@ public class ItemServiceTests
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(listaDto);
         _mockRepositorio.Setup(r => r.ObtenerSiguienteId()).ReturnsAsync(100);
         _mockCatalogo.Setup(c => c.ObtenerPorTitulo("Catalogo Nuevo")).ReturnsAsync((Catalogo)null); // Simula que no existe
-        _mockCatalogo.Setup(c => c.Crear(It.IsAny<CrearCatalogoDto>())).ReturnsAsync(new Catalogo { Id = 99, Titulo = "Catalogo Nuevo"});
+        _mockCatalogo.Setup(c => c.Agregar(It.IsAny<CrearCatalogoDto>())).ReturnsAsync(new Catalogo { Id = 99, Titulo = "Catalogo Nuevo"});
         
         // Act
         var resultado = await _itemService.ImportarItemsDesdeCsv(new MemoryStream());
@@ -320,7 +320,7 @@ public class ItemServiceTests
         // Assert
         Assert.IsTrue(resultado.Exitoso);
         Assert.AreEqual(1, resultado.ItemsImportados);
-        _mockCatalogo.Verify(c => c.Crear(It.Is<CrearCatalogoDto>(dto => dto.Titulo == "Catalogo Nuevo")), Times.Once);
+        _mockCatalogo.Verify(c => c.Agregar(It.Is<CrearCatalogoDto>(dto => dto.Titulo == "Catalogo Nuevo")), Times.Once);
     }
     
     [TestMethod]

@@ -298,7 +298,7 @@ public class ItemServiceTests
 
             _mockCsvParserService.Setup(c => c.ParseItems(It.IsAny<Stream>())).ReturnsAsync(items);
             _mockCatalogoService.Setup(c => c.ObtenerPorTitulo("NuevoCat")).ReturnsAsync((Catalogo)null);
-            _mockCatalogoService.Setup(c => c.Crear(It.IsAny<CrearCatalogoDto>())).ReturnsAsync(nuevoCatalogo);
+            _mockCatalogoService.Setup(c => c.Agregar(It.IsAny<CrearCatalogoDto>())).ReturnsAsync(nuevoCatalogo);
             _mockItemRepo.Setup(r => r.ObtenerSiguienteId()).ReturnsAsync(1);
             _mockItemRepo.Setup(r => r.ObtenerTodos()).ReturnsAsync(new List<Item>());
 
@@ -307,7 +307,7 @@ public class ItemServiceTests
 
             // Assert
             Assert.IsTrue(resultado.Exitoso);
-            _mockCatalogoService.Verify(c => c.Crear(It.IsAny<CrearCatalogoDto>()), Times.Once);
+            _mockCatalogoService.Verify(c => c.Agregar(It.IsAny<CrearCatalogoDto>()), Times.Once);
         }
 
         [TestMethod]
