@@ -17,13 +17,14 @@ using NearDupFinder.Infraestructura.Repositorios;
 public class CatalogoServiceTests
 {
     private Mock<ICatalogoRepositorio> _mockRepositorio;
+    private IRepositorioFactory _repositorioFactory;
     private CatalogoService _service;
 
     [TestInitialize]
     public void Setup()
     {
         _mockRepositorio = new Mock<ICatalogoRepositorio>();
-        _service = new CatalogoService(_mockRepositorio.Object);
+        _service = new CatalogoService(_repositorioFactory);
     }
 
     #region Constructor Tests
@@ -132,7 +133,7 @@ public class CatalogoServiceTests
         _mockRepositorio.Setup(r => r.AddCatalogo(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
 
         // Act
-        var resultado = await _service.Crear(dto);
+        var resultado = await _service.Agregar(dto);
 
         // Assert
         Assert.IsNotNull(resultado);
@@ -150,7 +151,7 @@ public class CatalogoServiceTests
         _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogoExistente });
 
         // Act & Assert
-        await _service.Crear(dto);
+        await _service.Agregar(dto);
     }
 
     [TestMethod]
@@ -163,7 +164,7 @@ public class CatalogoServiceTests
         _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
 
         // Act & Assert
-        await _service.Crear(dto);
+        await _service.Agregar(dto);
     }
 
     [TestMethod]
@@ -177,7 +178,7 @@ public class CatalogoServiceTests
             .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
 
         // Act & Assert
-        await _service.Crear(dto);
+        await _service.Agregar(dto);
     }
 
     #endregion

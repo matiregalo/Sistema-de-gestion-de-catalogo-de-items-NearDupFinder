@@ -14,6 +14,8 @@ using NearDupFinder.Infraestructura.Importacion;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Web.Components;
+using CatalogoRepositorio = NearDupFinder.Infraestructura.Repositorios.BaseDeDatos.CatalogoRepositorio;
+using GestorClusters = NearDupFinder.Aplicacion.Servicios.GestorClusters;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,23 +23,27 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Base de datos
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")), ServiceLifetime.Scoped);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+ 
+
 
 // Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
+        
         options.LogoutPath = "/logout";
-        options.LoginPath = "/login";
+        options.LoginPath = "/login";           
         options.AccessDeniedPath = "/acceso-denegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(1);
+        
     });
 // Blazor Server
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 //Fabrica
-builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>();
+builder.Services.AddScoped<IRepositorioFactory, RepositorioFactory>(); 
 
 // Autorización
 builder.Services.AddAuthorizationCore();
@@ -53,27 +59,29 @@ builder.Services.AddCascadingAuthenticationState();
 //  SERVICIOS DE APLICACIÓN
 // ============================================================
 
+
+//Carga de datos de ptrueba
+ builder.Services.AddScoped<IDatosPruebaService, DatosPruebaService>();
+
 // Login y seguridad 
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<Seguridad>();
 
 
 // Detección de duplicados
-builder.Services.AddSingleton<IDeteccionRepositorio, DeteccionEnMemoriaRepository>();
+builder.Services.AddScoped<IDeteccionRepositorio, DeteccionRepositorio>();
 builder.Services.AddScoped<IDeteccionService, DeteccionService>();
 
 // Items
-builder.Services.AddSingleton<IItemRepositorio, ItemEnMemoriaRepository>();
+builder.Services.AddScoped<IItemRepositorio, ItemRepositorio>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
 // Clusters
-builder.Services.AddSingleton<IClusterRepositorio, ClusterEnMemoriaRepository>();
+builder.Services.AddScoped<IClusterRepositorio, ClusterRepositorio>();
 builder.Services.AddScoped<GestorClusters>();
 builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
-//Reserva
-builder.Services.AddScoped<IReservaService, ReservaService>();
 // Usuarios
 builder.Services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
@@ -87,8 +95,11 @@ builder.Services.AddScoped<ICsvParserService, CsvParserService>();
 builder.Services.AddScoped<IExportacionService, ExportacionService>();
 
 // Catálogo
-builder.Services.AddSingleton<ICatalogoRepositorio, CatalogoRepositorio>();
+builder.Services.AddScoped<ICatalogoRepositorio, CatalogoRepositorio>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
+
+builder.Services.AddScoped<IReservaService, ReservaService>();
+
 
 // ============================================================
 //  HTTP CLIENT 
@@ -102,9 +113,12 @@ builder.Services.AddScoped(sp => new HttpClient
 //  CONTROLADORES API
 // ============================================================
 builder.Services.AddControllers()
-    .ConfigureApiBehaviorOptions(options => { options.SuppressModelStateInvalidFilter = true; });
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.SuppressModelStateInvalidFilter = true; 
+    });
 builder.Services.AddRazorPages();
-
+ 
 
 // ============================================================
 //  CONSTRUCCIÓN DE LA APLICACIÓN
@@ -127,9 +141,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Manejo de errores
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseDeveloperExceptionPage(); 
+}
+else
+{
+    app.UseExceptionHandler("/Error"); 
     app.UseHsts();
 }
 
@@ -143,8 +161,8 @@ app.UseStaticFiles();
 app.UseAntiforgery();
 
 // 🔹middlewares
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseAuthentication();   
+app.UseAuthorization();    
 
 // Mapear controladores API
 app.MapControllers();
@@ -154,5 +172,5 @@ app.MapRazorPages();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-
+ 
 app.Run();

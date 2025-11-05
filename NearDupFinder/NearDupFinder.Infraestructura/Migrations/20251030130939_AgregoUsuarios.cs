@@ -4,11 +4,9 @@
 
 namespace NearDupFinder.Infraestructura.Migrations
 {
-    /*
     /// <inheritdoc />
     public partial class AgregoUsuarios : Migration
     {
-
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -42,7 +40,5 @@ namespace NearDupFinder.Infraestructura.Migrations
                 table: "AuditoriaEntry",
                 column: "Id");
         }
-      
     }
-      */
 }

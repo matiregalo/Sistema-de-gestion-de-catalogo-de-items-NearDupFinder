@@ -47,7 +47,7 @@
             <div class="card-body">
                 <EditForm Model="catalogoForm" OnValidSubmit="GuardarCatalogo">
                     <DataAnnotationsValidator />
-                    <ValidationSummary />
+                
 
                     <div class="mb-3">
                         <label class="form-label">
@@ -253,6 +253,7 @@
         catch (Exception ex)
         {
             mensajeError = $"Error al cargar catálogos: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
         }
         finally
         {
@@ -284,6 +285,16 @@
     {
         try
         {
+            var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+                "¿Confirmar los cambios?",
+              "",
+                "Sí, guardar");
+
+            if (!confirmado)
+            {
+                return;
+            }
+            
             guardando = true;
             LimpiarMensajes();
 
@@ -294,8 +305,10 @@
                     catalogoForm.Titulo, 
                     catalogoForm.Descripcion
                 );
-                var nuevoCatalogo = await CatalogoService.Crear(dto);
+                var nuevoCatalogo = await CatalogoService.Agregar(dto);
                 mensajeExito = $"Catálogo '{nuevoCatalogo.Titulo}' creado exitosamente";
+                await JS.InvokeVoidAsync("swalInterop.showSuccess", "Crear catálogo", mensajeExito);
+
             }
             else
             {
@@ -306,6 +319,7 @@
                 );
                 await CatalogoService.Actualizar(catalogoEditandoId.Value, dto);
                 mensajeExito = $"Catálogo actualizado exitosamente";
+                await JS.InvokeVoidAsync("swalInterop.showSuccess", "Editar catálogo", mensajeExito);
             }
 
             await CargarCatalogos();
@@ -314,10 +328,12 @@
         catch (CatalogoException ex)
         {
             mensajeError = ex.Message;
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
         }
         catch (Exception ex)
         {
             mensajeError = $"Error inesperado: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
         }
         finally
         {
@@ -327,12 +343,17 @@
     }
 
     private async Task EliminarCatalogo(Catalogo catalogo)
-    {
-        var confirmado = await JS.InvokeAsync<bool>("confirm", 
-            $"¿Está seguro de eliminar el catálogo '{catalogo.Titulo}'?\n\nEsta acción no se puede deshacer.");
-        
-        if (confirmado)
+    { 
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Confirmar los cambios?",
+            $"¿Está seguro de eliminar el catálogo '{catalogo.Titulo}'?\n\nEsta acción no se puede deshacer.",
+            "Sí, eliminar");
+
+        if (!confirmado)
         {
+            return;
+        }
+ 
             try
             {
                 if (await ItemService.ExisteItemConCatalogo(catalogo.Id))
@@ -342,17 +363,20 @@
                 
                 await CatalogoService.Eliminar(catalogo.Id);
                 mensajeExito = $"Catálogo '{catalogo.Titulo}' eliminado correctamente";
+                await JS.InvokeVoidAsync("swalInterop.showSuccess", "Eliminar catálogo", mensajeExito);
                 await CargarCatalogos();
             }
             catch (CatalogoException ex)
             {
                 mensajeError = ex.Message;
+                await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
             }
             catch (Exception ex)
             {
                 mensajeError = $"Error al eliminar: {ex.Message}";
+                await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
             }
-        }
+         
     }
 
     private async  Task BuscarCatalogos()

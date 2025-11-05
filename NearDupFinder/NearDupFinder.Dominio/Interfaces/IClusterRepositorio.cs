@@ -5,15 +5,15 @@ namespace NearDupFinder.Dominio.Interfaces;
 
     public interface IClusterRepositorio
     {
-        void GuardarCluster(Cluster cluster);
-        Cluster? ObtenerClusterPorId(int clusterId);
-        List<Cluster> ObtenerTodosClusters();
-        List<Cluster> ObtenerClustersPorCatalogo(int catalogoId);
-        void EliminarCluster(int clusterId);
-        void ActualizarCluster(Cluster cluster);
+        Task  Agregar(Cluster cluster);
+        Task<Cluster?> ObtenerPorId(int clusterId);
+        Task<List<Cluster>> ObtenerTodos();
+        Task<List<Cluster>>  ObtenerPorCatalogo(int catalogoId);
+        Task Eliminar(int clusterId);
+        Task Actualizar(Cluster cluster);
         
-        // Metodos para  item-cluster
-        int? ObtenerClusterIdPorItem(int itemId);
-        void AsignarItemACluster(int itemId, int clusterId);
-        void RemoverItemDeCluster(int itemId);
+      
+        Task<int?>ObtenerClusterIdPorItem(int itemId);
+        Task AsignarItemACluster(int itemId, int clusterId);
+        Task RemoverItemDeCluster(int itemId);
     }

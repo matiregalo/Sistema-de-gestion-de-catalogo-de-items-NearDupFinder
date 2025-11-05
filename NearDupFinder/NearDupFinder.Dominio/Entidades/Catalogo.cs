@@ -12,8 +12,9 @@ public class Catalogo
     {
     }
         
-    public Catalogo(string titulo, string? descripcion = null)
+    public Catalogo(int id,string titulo, string? descripcion = null)
     {
+        this.Id = id;
         SetTitulo(titulo);
         SetDescripcion(descripcion);
     }

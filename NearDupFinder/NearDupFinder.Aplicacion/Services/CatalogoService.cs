@@ -9,16 +9,16 @@ public class CatalogoService: ICatalogoService
 {
     private readonly ICatalogoRepositorio _repositorio;
 
-        public CatalogoService(ICatalogoRepositorio repositorio)
+        public CatalogoService(IRepositorioFactory fabrica)
         {
-            _repositorio = repositorio ?? throw new ArgumentNullException(nameof(repositorio));
+            _repositorio = fabrica.CrearCatalogoRepositorio();
         }
 
         public async Task<List<Catalogo>> ObtenerTodos()
         {
             try
             {
-                return await _repositorio.GetAll();
+                return await _repositorio.ObtenerTodos();
             }
             catch (Exception ex)
             {
@@ -28,10 +28,10 @@ public class CatalogoService: ICatalogoService
 
         public async Task<Catalogo?> ObtenerPorId(int id)
         {
-            return await _repositorio.GetById(id);
+            return await _repositorio.ObtenerPorId(id);
         }
 
-        public async Task<Catalogo> Crear(CrearCatalogoDto dto)
+        public async Task<Catalogo> Agregar(CrearCatalogoDto dto)
         {
              var existeTitulo = await ExisteTitulo(dto.Titulo);
           
@@ -42,8 +42,8 @@ public class CatalogoService: ICatalogoService
 
             try
             {
-                var catalogo = new Catalogo(dto.Titulo, dto.Descripcion);
-                await _repositorio.AddCatalogo(catalogo);
+                var catalogo = new Catalogo(0,dto.Titulo, dto.Descripcion);
+                await _repositorio.Agregar(catalogo);
                 return catalogo;
             }
             catch (CatalogoException)
@@ -58,7 +58,7 @@ public class CatalogoService: ICatalogoService
 
         public async Task Actualizar(int id, ActualizarCatalogoDto dto)
         {
-            var catalogo =  await _repositorio.GetById(id);
+            var catalogo =  await _repositorio.ObtenerPorId(id);
             if (catalogo == null)
             {
                 throw new CatalogoException($"No se encontró el catálogo con ID {id}");
@@ -74,7 +74,7 @@ public class CatalogoService: ICatalogoService
             try
             {
                 catalogo.Actualizar(dto.Titulo, dto.Descripcion);
-                await _repositorio.Update(catalogo);
+                await _repositorio.Actualizar(catalogo);
             }
             catch (CatalogoException)
             {
@@ -88,7 +88,7 @@ public class CatalogoService: ICatalogoService
 
         public async Task Eliminar(int id)
         {
-            var catalogo = await _repositorio.GetById(id);
+            var catalogo = await _repositorio.ObtenerPorId(id);
             if (catalogo == null)
             {
                 throw new CatalogoException($"No se encontró el catálogo con ID {id}");
@@ -98,7 +98,7 @@ public class CatalogoService: ICatalogoService
             
             try
             {
-               await  _repositorio.Remove(catalogo);
+               await  _repositorio.Eliminar(id);
             }
             catch (CatalogoException)
             {
@@ -116,7 +116,7 @@ public class CatalogoService: ICatalogoService
                 return false;
                 
             var tituloNormalizado = titulo.Trim().ToLower();
-            var todos= await _repositorio.GetAll();
+            var todos= await _repositorio.ObtenerTodos();
             return todos
                 .Any(c => c.Titulo.ToLower() == tituloNormalizado && 
                           (!excludeId.HasValue || c.Id != excludeId.Value));
@@ -141,7 +141,7 @@ public class CatalogoService: ICatalogoService
         }
         public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
         {
-            var catalogo = await _repositorio.GetById(catalogoId);
+            var catalogo = await _repositorio.ObtenerPorId(catalogoId);
             return catalogo?.Titulo;
         }
  

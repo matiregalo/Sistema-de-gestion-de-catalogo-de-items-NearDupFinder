@@ -18,7 +18,7 @@ public class ReservaService : IReservaService
 
     public async Task<bool> ReservarItemsDesdeCluster(int clusterId, int cantidadRequerida)
     {
-        var cluster = _clusterRepository.ObtenerClusterPorId(clusterId);
+        var cluster = await _clusterRepository.ObtenerPorId(clusterId);
 
         var reservas = await CalcularYAplicarReserva(cluster.Miembros, cantidadRequerida);
 

@@ -16,19 +16,4 @@ public class Usuario
     public bool EsAdministrador => TieneRol(RolesConstantes.ADMINISTRADOR);
     public bool EsRevisor => TieneRol(RolesConstantes.REVISOR_CATALOGO);
     public bool EsOperario => TieneRol(RolesConstantes.OPERARIO);
-    public Usuario()
-    {
-        
-    }
-    // cambiar constructor con muchos parametros
-    public Usuario(int id,string nombre, string apellido, string email, DateTime fechaNacimiento,string passwordHash="",List<string> roles=null )
-    { 
-        this.Id = id;   
-        this.Nombre = nombre;
-        this.Apellido = apellido;
-        this.Email = email;
-        this.FechaNacimiento = fechaNacimiento;
-        this.PasswordHash = passwordHash;
-        this.Roles = roles;
-    }
 }

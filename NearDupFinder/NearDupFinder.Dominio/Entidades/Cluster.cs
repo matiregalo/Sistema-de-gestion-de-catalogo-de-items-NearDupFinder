@@ -4,9 +4,13 @@ public class Cluster
 {
     public int Id { get; set; }
     public Item Canonico { get; private set; }
-    public List<Item> Miembros { get; private set; }
+    public List<Item> Miembros { get; set; }
     public int CatalogoId { get; private set; }
+
+    public Cluster()
+    {
         
+    }
     public Cluster(List<Item> items)
     {
         if (items == null || items.Count < 2)
