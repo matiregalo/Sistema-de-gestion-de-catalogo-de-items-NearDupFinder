@@ -423,7 +423,7 @@ public class ClusterServiceTests
     #endregion
     
     [TestMethod]
-    public async Task ActualizarImagenProducto_CuandoCanonicoExiste_DeberiaActualizarImagen()
+    public async Task Actualizar_CuandoCanonicoExiste_DeberiaActualizar()
     {
         var catalogo = CrearCatalogo();
         var canonicoId = 101;
@@ -438,12 +438,19 @@ public class ClusterServiceTests
             .ReturnsAsync(canonicoReal);
 
         var nuevaImagenBase64 = "data:image/jpeg;base64,imagen_actualizada";
+        decimal precio = 55;
+        var stockMinimo = 1;
 
         // Act - usar el ID real del canónico
-        await _clusterService.ActualizarImagenProducto(canonicoIdReal, nuevaImagenBase64);
+        await _clusterService.ActualizarCanonico(canonicoIdReal, nuevaImagenBase64, precio, stockMinimo);
 
         // Assert
         Assert.AreEqual(nuevaImagenBase64, cluster.Canonico.ImagenBase64);
+        
+        Assert.AreEqual(precio, cluster.Canonico.Precio);
+        Assert.AreEqual(stockMinimo, cluster.Canonico.StockMinimo);
+
+        
     }
         
     }

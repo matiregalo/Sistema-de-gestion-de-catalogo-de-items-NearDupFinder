@@ -28,8 +28,10 @@ public class Cluster
             Canonico = SelectorCanonico.SeleccionarCanonico(Miembros);
         }
     }
-    public void ActualizarImagenCanonico(string? imagenBase64)
+    public void ActualizarCanonico(string? imagenBase64, decimal precio, int stockMinimo)
     {
         Canonico.ImagenBase64 = imagenBase64;
+        Canonico.Precio = precio;
+        Canonico.StockMinimo=stockMinimo;
     }
 }

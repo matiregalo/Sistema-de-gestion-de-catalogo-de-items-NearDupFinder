@@ -38,7 +38,7 @@ public class ClusterTest
         Assert.IsTrue(cluster.Miembros.Contains(item2));
     }
     [TestMethod]
-    public void CambiaLaImagenDelCanonicoCorrectamente()
+    public void CambiaLosAtributosDelCanonicoCorrectamente()
     {
         // Arrange
         var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
@@ -57,13 +57,17 @@ public class ClusterTest
             Titulo = "iPhone 13",
             Descripcion = "Smartphone Apple con muchas características",
             Catalogo = catalogo,
-            ImagenBase64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD"
+            ImagenBase64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD",
+            Precio = 5,
+            StockMinimo = 0
         };
             
         var cluster = new Cluster(new List<Item> { item1, item2 });
 
-        cluster.ActualizarImagenCanonico("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADASDADAEDDSAD");
+        cluster.ActualizarCanonico("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADASDADAEDDSAD", 6, 1 );
+        Assert.AreEqual(6, cluster.Canonico.Precio);
         Assert.AreEqual("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADASDADAEDDSAD", cluster.Canonico.ImagenBase64);
+        Assert.AreEqual(1, cluster.Canonico.StockMinimo);
 
     }
     //test faltantes
