@@ -4,6 +4,7 @@
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio
+@using NearDupFinder.Dominio.Exceptions
 @using NearDupFinder.Dominio.Interfaces
 @inject IClusterService ClusterService
 @inject AuthenticationStateProvider AuthStateProvider
@@ -227,7 +228,7 @@
                                 Cancelar
                             </button>
                             <button type="button" class="btn btn-secondary" @onclick="ElegirStockYPrecio">
-                                <span class="oi oi-x me-1"></span>
+                                <span class="oi oi-arrow-right me-1"></span>
                                 Siguiente
                             </button>
 
@@ -236,141 +237,138 @@
                 </div>
             </div>
         }
- <!-- Segundo Modal - Configuración de Stock y Precio -->
-@if (mostrarModalStockPrecio && clusterComparar != null && miembroAFusionar != null)
-{
-    <div class="modal fade show d-block" style="background-color: rgba(0,0,0,0.5)" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title">
-                        <span class="oi oi-graph me-2"></span>
-                        Configurar Stock y Precio
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white"
-                            @onclick="CerrarModalStockPrecio"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="alert alert-info mb-4">
-                        <span class="oi oi-info me-2"></span>
-                        Configura los parámetros de inventario y precio para el producto canónico resultante.
-                    </div>
+        <!-- Segundo Modal - Configuración de Stock y Precio -->
+        @if (mostrarModalStockPrecio && clusterComparar != null && miembroAFusionar != null)
+        {
+            <div class="modal fade show d-block" style="background-color: rgba(0,0,0,0.5)" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header bg-primary text-white">
+                            <h5 class="modal-title">
+                                <span class="oi oi-graph me-2"></span>
+                                Configurar Stock y Precio
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white"
+                                    @onclick="CerrarModalStockPrecio"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-info mb-4">
+                                <span class="oi oi-info me-2"></span>
+                                Configura los parámetros de inventario y precio para el producto canónico resultante.
+                            </div>
 
-                    <!-- Sección: Precios de los Productos a Fusionar -->
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <h6 class="fw-bold mb-3">Precios de los Productos a Fusionar</h6>
-                            <div class="row">
-                                <!-- Precio del Ítem Canónico -->
-                                <div class="col-md-6">
-                                    <div class="card h-100">
-                                        <div class="card-header bg-light">
-                                            <strong>Ítem Canónico</strong>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="mb-2">
-                                                <strong>@clusterComparar.Canonico?.Titulo</strong>
-                                                <div class="small text-muted">ID: @clusterComparar.Canonico?.Id</div>
-                                            </div>
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <span class="fw-bold">Precio Actual:</span>
-                                                <span class="badge bg-primary fs-6">
+                            <!-- Sección: Precios de los Productos a Fusionar -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="fw-bold mb-3">Precios de los Productos a Fusionar</h6>
+                                    <div class="row">
+                                        <!-- Precio del Ítem Canónico -->
+                                        <div class="col-md-6">
+                                            <div class="card h-100">
+                                                <div class="card-header bg-light">
+                                                    <strong>Ítem Canónico</strong>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="mb-2">
+                                                        <strong>@clusterComparar.Canonico?.Titulo</strong>
+                                                        <div class="small text-muted">
+                                                            ID: @clusterComparar.Canonico?.Id</div>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="fw-bold">Precio Actual:</span>
+                                                        <span class="badge bg-primary fs-6">
                                                     $@(clusterComparar.Canonico?.Precio.ToString("N2") ?? "0.00")
                                                 </span>
-                                            </div>
-                                            
-                                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                                    <span class="text-muted">Stock:</span>
-                                                    <span>@clusterComparar.Canonico.Stock</span>
-                                                </div>
-                                            }
-                                        </div>
-                                    </div>
-                                </div>
+                                                    </div>
 
-                                <!-- Precio del Ítem a Fusionar -->
-                                <div class="col-md-6">
-                                    <div class="card h-100">
-                                        <div class="card-header bg-light">
-                                            <strong>Ítem a Fusionar</strong>
-                                        </div>
-                                        <div class="card-body">
-                                            <div class="mb-2">
-                                                <strong>@miembroAFusionar.Titulo</strong>
-                                                <div class="small text-muted">ID: @miembroAFusionar.Id</div>
+                                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                                        <span class="text-muted">Stock:</span>
+                                                        <span>@clusterComparar.Canonico.Stock</span>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="d-flex justify-content-between align-items-center">
-                                                <span class="fw-bold">Precio Actual:</span>
-                                                <span class="badge bg-primary fs-6">
+                                        </div>
+
+                                        <!-- Precio del Ítem a Fusionar -->
+                                        <div class="col-md-6">
+                                            <div class="card h-100">
+                                                <div class="card-header bg-light">
+                                                    <strong>Ítem a Fusionar</strong>
+                                                </div>
+                                                <div class="card-body">
+                                                    <div class="mb-2">
+                                                        <strong>@miembroAFusionar.Titulo</strong>
+                                                        <div class="small text-muted">ID: @miembroAFusionar.Id</div>
+                                                    </div>
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <span class="fw-bold">Precio Actual:</span>
+                                                        <span class="badge bg-primary fs-6">
                                                     $@(miembroAFusionar.Precio.ToString("N2") ?? "0.00")
                                                 </span>
-                                            </div>
-                                           
-                                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                                    <span class="text-muted">Stock:</span>
-                                                    <span>@miembroAFusionar.Stock</span>
+                                                    </div>
+
+                                                    <div class="d-flex justify-content-between align-items-center mt-2">
+                                                        <span class="text-muted">Stock:</span>
+                                                        <span>@miembroAFusionar.Stock</span>
+                                                    </div>
+
                                                 </div>
-                                            
+                                            </div>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
-                            
+
+                            <div class="row">
+                                <h6 class="fw-bold mb-3">Configuración del Producto Canónico Resultante</h6>
+
+                                <!-- Stock Mínimo -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Umbral de Stock Mínimo</label>
+                                    <input type="number" class="form-control"
+                                           @bind="stockMinimo"
+                                           min="0"
+                                           placeholder="Ej: 5"/>
+                                    <div class="form-text text-muted">
+                                        Alerta cuando el stock baje a este nivel
+                                    </div>
+                                </div>
+
+                                <!-- Precio del Producto Resultante -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold">Nuevo Precio del Producto</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control"
+                                               @bind="precioCanonico"
+                                               min="0" step="0.01"
+                                               placeholder="0.00"/>
+                                    </div>
+                                    <div class="form-text text-muted">
+                                        Precio de venta del producto canónico resultante
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Validaciones -->
+                            @if (!string.IsNullOrEmpty(mensajeError))
+                            {
+                                <div class="alert alert-danger mt-3">
+                                    <span class="oi oi-warning me-2"></span>
+                                    @mensajeError
+                                </div>
+                            }
                         </div>
+                        <button type="button" class="btn btn-primary" @onclick="ConfirmarFusionCompleta">
+                            <span class="oi oi-check me-1"></span>
+                            Confirmar Fusión
+                        </button>
                     </div>
-
-                    <div class="row">
-                        <h6 class="fw-bold mb-3">Configuración del Producto Canónico Resultante</h6>
-                        
-                        <!-- Stock Mínimo -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Umbral de Stock Mínimo</label>
-                            <input type="number" class="form-control" 
-                                   @bind="stockMinimo" 
-                                   min="0" 
-                                   placeholder="Ej: 5" />
-                            <div class="form-text text-muted">
-                                Alerta cuando el stock baje a este nivel
-                            </div>
-                        </div>
-
-                        <!-- Precio del Producto Resultante -->
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Nuevo Precio del Producto</label>
-                            <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input type="number" class="form-control" 
-                                       @bind="precioCanonico" 
-                                       min="0" step="0.01"
-                                       placeholder="0.00" />
-                            </div>
-                            <div class="form-text text-muted">
-                                Precio de venta del producto canónico resultante
-                            </div>
-                            
-                        </div>
-                    </div>
-
-                    <!-- Validaciones -->
-                    @if (!string.IsNullOrEmpty(mensajeError))
-                    {
-                        <div class="alert alert-danger mt-3">
-                            <span class="oi oi-warning me-2"></span>
-                            @mensajeError
-                        </div>
-                    }
                 </div>
-            <!--  
-                    </button>
-                   <button type="button" class="btn btn-primary" @onclick="ConfirmarFusionCompleta">
-                        <span class="oi oi-check me-1"></span>
-                        Confirmar Fusión
-                    </button>
-                </div>-->
             </div>
-        </div>
-    </div>
-}
+        }
     </Authorized>
     <NotAuthorized>
         <p>No tiene permisos para acceder a la gestión de clusters.</p>
@@ -391,7 +389,6 @@
     private int? stockMinimo;
     private decimal? precioCanonico;
     private string mensajeError = "";
-
 
 
     protected override async Task OnInitializedAsync()
@@ -435,17 +432,15 @@
         StateHasChanged();
     }
 
-    private async Task FusionarMiembro(int miembroId, int clusterId)
+    private async Task FusionarMiembro(int miembroId, int canonicoId)
     {
-        var cluster = clusters.FirstOrDefault(c => c.Id == clusterId);
-        if (cluster?.Canonico != null)
-        {
-            await ClusterService.FusionarMiembros(miembroId, cluster.Canonico.Id);
+        
+            await ClusterService.FusionarMiembros(miembroId,canonicoId);
 
             await CargarClusters();
             await CargarTitulosCatalogos();
             StateHasChanged();
-        }
+        
     }
 
 
@@ -471,8 +466,8 @@
 
     private void ElegirStockYPrecio()
     {
-        if (string.IsNullOrEmpty(imagenSeleccionada) && 
-            (!string.IsNullOrEmpty(clusterComparar.Canonico?.ImagenBase64) || 
+        if (string.IsNullOrEmpty(imagenSeleccionada) &&
+            (!string.IsNullOrEmpty(clusterComparar.Canonico?.ImagenBase64) ||
              !string.IsNullOrEmpty(miembroAFusionar.ImagenBase64)))
         {
             mensajeError = "Por favor selecciona una opción de imagen antes de continuar.";
@@ -484,7 +479,7 @@
         mensajeError = "";
         StateHasChanged();
     }
-    
+
     private void CerrarModalStockPrecio()
     {
         mostrarModalStockPrecio = false;
@@ -497,4 +492,34 @@
         StateHasChanged();
     }
 
+    private async Task ConfirmarFusionCompleta()
+    {
+        try
+        {
+            // Actualizar imagen, stock mínimo y precio
+            await ClusterService.ActualizarCanonico(
+                clusterComparar.Canonico.Id,
+                imagenSeleccionada,
+                precioCanonico.Value,
+                stockMinimo.Value
+            );
+
+            await FusionarMiembro(miembroAFusionar.Id, clusterComparar.Canonico.Id);
+
+            await CargarClusters();
+            CerrarModalStockPrecio();
+        }
+        catch (InvalidItemException ex)
+        {
+            mensajeError = ex.Message;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error durante la fusión: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
 }
+
