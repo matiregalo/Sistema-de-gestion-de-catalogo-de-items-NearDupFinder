@@ -1,6 +1,12 @@
 ﻿@page "/Cluster"
 
+
+@using NearDupFinder.Aplicacion.Services
+@using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
+ 
 @using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio
@@ -8,6 +14,7 @@
 @using NearDupFinder.Dominio.Interfaces
 @inject IClusterService ClusterService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject IJSRuntime JS
 
 <PageTitle>Gestión de Clusters</PageTitle>
 
@@ -22,13 +29,14 @@
                     </h2>
                 </div>
             </div>
-
+            
             @if (!clusters.Any())
             {
                 <div class="text-center py-5">
-                    <span class="oi oi-info me-2"></span>
-                    No hay clusters para mostrar
-                </div>
+                        <span class="oi oi-info me-2"></span>
+                        No hay clusters para mostrar
+                    </div>
+
             }
             else
             {
@@ -45,7 +53,7 @@
                                     <span class="badge bg-primary">@cluster.Miembros.Count items</span>
                                 </div>
                                 <div class="card-body">
-
+                                   
                                     <div class="canonico-section mb-3 p-3 bg-warning bg-opacity-10 rounded">
                                         <h6 class="text-warning mb-2">
                                             <span class="oi oi-star me-1"></span>
@@ -55,7 +63,7 @@
                                             <div>
                                                 <strong>@cluster.Canonico?.Titulo</strong>
                                                 <div class="small text-muted">
-                                                    ID: @cluster.Canonico?.Id |
+                                                    ID: @cluster.Canonico?.Id | 
                                                     @cluster.Canonico?.Marca @cluster.Canonico?.Modelo
                                                 </div>
                                             </div>
@@ -73,7 +81,7 @@
                                                     <div class="flex-grow-1">
                                                         <strong class="small">@miembro.Titulo</strong>
                                                         <div class="text-muted extra-small">
-                                                            ID: @miembro.Id |
+                                                            ID: @miembro.Id | 
                                                             @miembro.Marca @miembro.Modelo
                                                         </div>
                                                     </div>
@@ -82,7 +90,7 @@
                                                             title="Fusionar este miembro">
                                                         <span class="oi oi-arrow-thick-right"></span>
                                                     </button>
-                                                    <button class="btn btn-sm btn-outline-danger ms-1"
+                                                    <button class="btn btn-sm btn-outline-danger ms-1" 
                                                             @onclick="(() => ExcluirDelCluster(miembro.Id))"
                                                             title="Excluir del cluster">
                                                         <span class="oi oi-eject"></span>
@@ -139,8 +147,10 @@
                                                 <input class="form-check-input" type="radio"
                                                        name="imagenSeleccionada"
                                                        id="sinImagen"
-                                                       @bind="imagenSeleccionada"
-                                                       @bind:event="onchange"/>
+                                                      
+                                                       value=""
+                                                       checked="@(string.IsNullOrEmpty(imagenSeleccionada))"
+                                                       @onchange="@((e) => { imagenSeleccionada = ""; StateHasChanged(); })" />
                                                 <label class="form-check-label fw-bold" for="sinImagen">
                                                     Sin imagen
                                                 </label>
@@ -164,8 +174,9 @@
                                                     <input class="form-check-input" type="radio"
                                                            name="imagenSeleccionada"
                                                            id="imagenCanonica"
-                                                           @bind="imagenSeleccionada"
-                                                           @bind:event="onchange"/>
+                                                           value="@clusterComparar.Canonico.ImagenBase64"
+                                                           checked="@(imagenSeleccionada == clusterComparar.Canonico.ImagenBase64)"
+                                                           @onchange="@((e) => { imagenSeleccionada = clusterComparar.Canonico.ImagenBase64; StateHasChanged(); })" />
                                                     <label class="form-check-label fw-bold" for="imagenCanonica">
                                                         Imagen del Ítem Canónico
                                                     </label>
@@ -197,9 +208,9 @@
                                                 <div class="form-check mb-3">
                                                     <input class="form-check-input" type="radio"
                                                            name="imagenSeleccionada"
-                                                           id="imagenAFusionar"
-                                                           @bind="imagenSeleccionada"
-                                                           @bind:event="onchange"/>
+                                                           value="@miembroAFusionar.ImagenBase64"
+                                                           checked="@(imagenSeleccionada == miembroAFusionar.ImagenBase64)"
+                                                           @onchange="@((e) => { imagenSeleccionada = miembroAFusionar.ImagenBase64; StateHasChanged(); })" />
                                                     <label class="form-check-label fw-bold" for="imagenAFusionar">
                                                         Imagen del Ítem a Fusionar
                                                     </label>
@@ -351,15 +362,6 @@
 
                                 </div>
                             </div>
-
-                            <!-- Validaciones -->
-                            @if (!string.IsNullOrEmpty(mensajeError))
-                            {
-                                <div class="alert alert-danger mt-3">
-                                    <span class="oi oi-warning me-2"></span>
-                                    @mensajeError
-                                </div>
-                            }
                         </div>
                         <button type="button" class="btn btn-primary" @onclick="ConfirmarFusionCompleta">
                             <span class="oi oi-check me-1"></span>
@@ -371,10 +373,10 @@
         }
     </Authorized>
     <NotAuthorized>
-        <p>No tiene permisos para acceder a la gestión de clusters.</p>
+            <p>No tiene permisos para acceder a la gestión de clusters.</p>
     </NotAuthorized>
     <Authorizing>
-        <p class="mt-2">Cargando clusters...</p>
+            <p class="mt-2">Cargando clusters...</p>
     </Authorizing>
 </AuthorizeView>
 
@@ -388,13 +390,18 @@
     private bool mostrarModalStockPrecio = false;
     private int? stockMinimo;
     private decimal? precioCanonico;
-    private string mensajeError = "";
-
-
+    
     protected override async Task OnInitializedAsync()
     {
-        await CargarClusters();
-        await CargarTitulosCatalogos();
+        try
+        {
+            await CargarClusters();
+            await CargarTitulosCatalogos();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error al Cargar", ex.Message);
+        }
     }
 
     private async Task CargarClusters()
@@ -405,15 +412,14 @@
     private async Task CargarTitulosCatalogos()
     {
         titulosCatalogosCache.Clear();
-
         var catalogoIds = clusters.Select(c => c.CatalogoId).Distinct();
-
+        
         foreach (var catalogoId in catalogoIds)
         {
             var titulo = await ClusterService.ObtenerTituloCatalogoPorId(catalogoId);
             titulosCatalogosCache[catalogoId] = titulo ?? "Sin título";
         }
-
+        
         StateHasChanged();
     }
 
@@ -430,27 +436,55 @@
         await CargarClusters();
         await CargarTitulosCatalogos();
         StateHasChanged();
+        var confirmado = await JS.InvokeAsync<bool>("swalInterop.showConfirm",
+            "¿Excluir Item?",
+            $"¿Está seguro de excluir el item {itemId} de este cluster?",
+            "Sí, excluir");
+
+        if (!confirmado) return;
+
+        try
+        {
+            await ClusterService.ExcluirItemDeCluster(itemId);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Excluido", "El item fue excluido del cluster.");
+            
+            await CargarClusters();
+            await CargarTitulosCatalogos();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
 
     private async Task FusionarMiembro(int miembroId, int canonicoId)
     {
-        
-            await ClusterService.FusionarMiembros(miembroId,canonicoId);
+            try
+            {
+                await ClusterService.FusionarMiembros(miembroId, canonicoId);
+                await JS.InvokeVoidAsync("swalInterop.showSuccess", "Fusionado", "Los items fueron fusionados.");
 
-            await CargarClusters();
-            await CargarTitulosCatalogos();
-            StateHasChanged();
-        
+                await CargarClusters();
+                await CargarTitulosCatalogos();
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+            }
     }
-
 
     private void ElegirAtributos(NearDupFinder.Dominio.Entidades.Cluster cluster, NearDupFinder.Dominio.Item miembro)
     {
         clusterComparar = cluster;
         miembroAFusionar = miembro;
 
-        // Inicialmente seleccionar la imagen del canónico (si existe)
-        imagenSeleccionada = cluster.Canonico?.ImagenBase64 ?? string.Empty;
+        var imagenCanonica = cluster.Canonico?.ImagenBase64 ?? string.Empty;
+        var imagenMiembro = miembro.ImagenBase64 ?? string.Empty;
+        imagenSeleccionada = string.Empty;
+
+    
         mostrarModalAtributos = true;
         StateHasChanged();
     }
@@ -464,19 +498,20 @@
         StateHasChanged();
     }
 
-    private void ElegirStockYPrecio()
+    private async Task ElegirStockYPrecio()
     {
-        if (string.IsNullOrEmpty(imagenSeleccionada) &&
-            (!string.IsNullOrEmpty(clusterComparar.Canonico?.ImagenBase64) ||
-             !string.IsNullOrEmpty(miembroAFusionar.ImagenBase64)))
+        var imagenCanonica = clusterComparar.Canonico?.ImagenBase64 ?? string.Empty;
+        var imagenMiembro = miembroAFusionar?.ImagenBase64 ?? string.Empty;
+
+        if (imagenSeleccionada==null)
         {
-            mensajeError = "Por favor selecciona una opción de imagen antes de continuar.";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Selección Requerida", 
+                "Por favor selecciona una opción de imagen para continuar.");
             return;
         }
 
         mostrarModalAtributos = false;
         mostrarModalStockPrecio = true;
-        mensajeError = "";
         StateHasChanged();
     }
 
@@ -488,7 +523,6 @@
         imagenSeleccionada = string.Empty;
         stockMinimo = null;
         precioCanonico = null;
-        mensajeError = "";
         StateHasChanged();
     }
 
@@ -503,23 +537,23 @@
                 precioCanonico.Value,
                 stockMinimo.Value
             );
-
             await FusionarMiembro(miembroAFusionar.Id, clusterComparar.Canonico.Id);
+
 
             await CargarClusters();
             CerrarModalStockPrecio();
+
         }
         catch (InvalidItemException ex)
         {
-            mensajeError = ex.Message;
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error durante la fusión: {ex.Message}";
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
             StateHasChanged();
         }
     }
-
 }
-

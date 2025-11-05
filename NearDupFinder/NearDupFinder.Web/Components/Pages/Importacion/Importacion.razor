@@ -103,7 +103,9 @@
         {
             await using var stream = archivoSeleccionado.OpenReadStream(maxAllowedSize: 1024 * 1024);
             resultado = await ItemService.ImportarItemsDesdeCsv(stream);
-            await JS.InvokeVoidAsync("swalInterop.showSuccess", "¡Importación exitosa!", $"Se importaron {resultado.ItemsImportados} ítems.");
+            
+            if(resultado.Exitoso)
+                await JS.InvokeVoidAsync("swalInterop.showSuccess", "¡Importación exitosa!", $"Se importaron {resultado.ItemsImportados} ítems.");
         }
         catch (Exception ex)
         {

@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
@@ -9,7 +10,7 @@ namespace NearDupFinder.Aplicacion.Services;
 
 public class ClusterService : IClusterService
 {
-     private readonly GestorClusters _gestorClusters;
+        private readonly GestorClusters _gestorClusters;
         private readonly IItemRepositorio _itemRepositorio;
         private readonly IAuditoriaService _auditoriaService;
         private readonly ICatalogoService _catalogoService; 
@@ -17,15 +18,17 @@ public class ClusterService : IClusterService
         
         public ClusterService(
             GestorClusters gestorClusters,
-            IItemRepositorio itemRepositorio,
+            IRepositorioFactory fabrica,
             IAuditoriaService auditoriaService,
                 ICatalogoService catalogoService)
         {
             _gestorClusters = gestorClusters;
-            _itemRepositorio = itemRepositorio;
+            _itemRepositorio = fabrica.CrearItemRepositorio();
             _auditoriaService = auditoriaService;
             _catalogoService = catalogoService; 
         }
+        
+      
         
         public async Task ConfirmarDuplicados(int itemAId, int itemBId)
         {
@@ -35,7 +38,7 @@ public class ClusterService : IClusterService
             if (itemA == null || itemB == null)
                 throw new ItemNotFoundException("Uno o ambos items no existen");
             
-            _gestorClusters.ConfirmarDuplicado(itemA, itemB);
+            await _gestorClusters.ConfirmarDuplicado(itemA, itemB);
             
            
             await  _auditoriaService.LogAccion(
@@ -64,17 +67,17 @@ public class ClusterService : IClusterService
             var item = await _itemRepositorio.ObtenerPorId(itemId); // <-- CAMBIO
             if (item == null) return null;
             
-            return _gestorClusters.ObtenerCluster(item);
+            return await _gestorClusters.ObtenerCluster(item);
         }
         
         public async Task<List<Cluster>> ObtenerClustersPorCatalogo(int catalogoId)
         {
-            return _gestorClusters.ObtenerClustersPorCatalogo(catalogoId);
+            return await _gestorClusters.ObtenerClustersPorCatalogo(catalogoId);
         }
         
         public async Task<List<Cluster>> ObtenerTodosClusters()
         {
-            return _gestorClusters.ObtenerTodosClusters();
+            return await _gestorClusters.ObtenerTodosClusters();
         }
         public async Task<string?> ObtenerTituloCatalogoPorId(int catalogoId)
         {
@@ -85,6 +88,7 @@ public class ClusterService : IClusterService
             {
                 var miembro = await _itemRepositorio.ObtenerPorId(miembroId);
                 var canonico = await _itemRepositorio.ObtenerPorId(canonicoId);
+                
         
                 if (miembro == null || canonico == null)
                     throw new ItemNotFoundException("Uno o ambos items no existen");
@@ -94,10 +98,10 @@ public class ClusterService : IClusterService
             
                 FusionadorItems.Fusionar(canonico, new List<Item> { miembro });
         
-                var clusterMiembro = _gestorClusters.ObtenerCluster(miembro);
+                var clusterMiembro =await  _gestorClusters.ObtenerCluster(miembro);
                 if (clusterMiembro != null)
                 {
-                    _gestorClusters.ExcluirItem(miembro);
+                    await _gestorClusters.ExcluirItem(miembro);
                 }
         
                 await _itemRepositorio.Eliminar(miembroId);
@@ -118,18 +122,20 @@ public class ClusterService : IClusterService
             }
             public async Task<int> ObtenerStockTotalPorCluster(int clusterId)
             {
-                var stockTotal = _gestorClusters.ObtenerStockTotalPorCluster(clusterId);
+                var stockTotal = await _gestorClusters.ObtenerStockTotalPorCluster(clusterId);
     
                 return stockTotal;
             }
 
             public async Task ActualizarCanonico(int canonicoId, string? imagenBase64, decimal precio, int stockMinimo)
             {
-                var clusters = _gestorClusters.ObtenerTodosClusters();
+                var clusters = await _gestorClusters.ObtenerTodosClusters();
                 var cluster = clusters.FirstOrDefault(c => c.Canonico?.Id == canonicoId);
                 cluster.ActualizarCanonico(imagenBase64, precio, stockMinimo);
                 var canonico = await _itemRepositorio.ObtenerPorId(canonicoId);
                 canonico.ImagenBase64 = imagenBase64;
+                canonico.Precio = precio;
+                canonico.StockMinimo = stockMinimo;
                 await _itemRepositorio.Actualizar(canonico);
 
             }

@@ -4,5 +4,5 @@ namespace NearDupFinder.Aplicacion.Interfaces;
 
 public interface ICsvParserService
 {
-    Task<IEnumerable<ItemCsvDto>> ParseItems(Stream streamArchivo);
+    Task<CsvParseResult> ParseItems(Stream streamArchivo);
 }

@@ -8,8 +8,10 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-       // await context.Database.MigrateAsync(); 
-        
+  
+       try
+       {
+
         if (await context.Usuarios.AnyAsync())
         {
             return; 
@@ -49,5 +51,12 @@ public static class DbInitializer
         await context.Usuarios.AddRangeAsync(usuarios);
         
         await context.SaveChangesAsync();
+        
+       }
+       catch (Exception e)
+       {
+           Console.WriteLine(e);
+           throw;
+       }
     }
 }

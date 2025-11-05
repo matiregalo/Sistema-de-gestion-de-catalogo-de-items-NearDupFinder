@@ -5,6 +5,8 @@
 @inject IClusterService ClusterService
 @inject IReservaService ReservaService
 @inject AuthenticationStateProvider AuthStateProvider
+@inject IJSRuntime JS
+
 
 <PageTitle>Reserva de stock</PageTitle>
 
@@ -21,9 +23,6 @@
                                     <h1 class="h2 mb-1 fw-bold">Reserva de Stock</h1>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-auto">
-                            <NotificationComponent @ref="notificationComponent"/>
                         </div>
                     </div>
                 </div>
@@ -182,8 +181,6 @@
     private int cantidadReserva = 1;
     private Cluster? clusterSeleccionado;
     private int stockTotal = 0;
-    private NotificationComponent notificationComponent;
-
 
     protected override async Task OnInitializedAsync()
     {
@@ -254,10 +251,14 @@
                 CerrarPopup();
                 StateHasChanged();
             }
+            else
+            {
+                await JS.InvokeVoidAsync("swalInterop.showError", "Error", $"{clusterSeleccionado.Canonico?.Titulo} no tiene stock, no puedes reservar");
+            }
         }
         catch (Exception ex)
         {
-            notificationComponent.ShowError($"Error al reservar: {ex.Message}");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", "Error al reservar: "+ex.Message);
         }
     }
 
