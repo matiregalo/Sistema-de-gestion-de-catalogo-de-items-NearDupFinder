@@ -15,6 +15,7 @@ namespace NearDupFinder.Infraestructura.Migrations
     [Migration("20251030143556_AgregoCatalogo")]
     partial class AgregoCatalogo
     {
+        /*
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
@@ -113,5 +114,6 @@ namespace NearDupFinder.Infraestructura.Migrations
                 });
 #pragma warning restore 612, 618
         }
+        */
     }
 }

@@ -1,10 +1,12 @@
-﻿namespace NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio.Exceptions;
+
+namespace NearDupFinder.Dominio.Entidades;
 
 public class Cluster
 {
     public int Id { get; set; }
     public Item Canonico { get; private set; }
-    public List<Item> Miembros { get; private set; }
+    public List<Item> Miembros { get; set; }
     public int CatalogoId { get; private set; }
 
     public Cluster()
@@ -31,5 +33,19 @@ public class Cluster
         {
             Canonico = SelectorCanonico.SeleccionarCanonico(Miembros);
         }
+    }
+    public void ActualizarCanonico(string? imagenBase64, decimal precio, int stockMinimo)
+    {
+        if (precio <= 0 || precio == null)
+            throw new InvalidItemException("El precio debe ser mayor que 0");
+            
+        if ( stockMinimo < 0 || stockMinimo == null)
+            throw new InvalidItemException("El stock mínimo debe ser mayor o igual que 0");
+            
+        if (stockMinimo > Canonico.Stock || stockMinimo == null)
+            throw new InvalidItemException("El stock mínimo no puede ser mayor que el stock actual");
+        Canonico.ImagenBase64 = imagenBase64;
+        Canonico.Precio = precio;
+        Canonico.StockMinimo=stockMinimo;
     }
 }

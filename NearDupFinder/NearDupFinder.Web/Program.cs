@@ -15,15 +15,17 @@ using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Web.Components;
 using CatalogoRepositorio = NearDupFinder.Infraestructura.Repositorios.BaseDeDatos.CatalogoRepositorio;
+using GestorClusters = NearDupFinder.Aplicacion.Servicios.GestorClusters;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 
 // Base de datos
- 
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+ 
+
 
 // Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -57,6 +59,10 @@ builder.Services.AddCascadingAuthenticationState();
 //  SERVICIOS DE APLICACIÓN
 // ============================================================
 
+
+//Carga de datos de ptrueba
+ builder.Services.AddScoped<IDatosPruebaService, DatosPruebaService>();
+
 // Login y seguridad 
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<Seguridad>();
@@ -73,7 +79,6 @@ builder.Services.AddScoped<IItemService, ItemService>();
 // Clusters
 builder.Services.AddScoped<IClusterRepositorio, ClusterRepositorio>();
 builder.Services.AddScoped<GestorClusters>();
-
 builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
@@ -92,6 +97,9 @@ builder.Services.AddScoped<IExportacionService, ExportacionService>();
 // Catálogo
 builder.Services.AddScoped<ICatalogoRepositorio, CatalogoRepositorio>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
+
+builder.Services.AddScoped<IReservaService, ReservaService>();
+
 
 // ============================================================
 //  HTTP CLIENT 

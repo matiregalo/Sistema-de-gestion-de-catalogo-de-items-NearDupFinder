@@ -13,6 +13,9 @@ public class Deteccion
     public int MarcaEq { get; private set; }
     public int ModeloEq { get; private set; }
     public double Score { get; private set; }
+
+    public int CatalogoId { get; set; }
+    
     public Catalogo Catalogo { get; private set; }
     public List<string> TokensCompartidosTitulo { get; private set; }
     public List<string> TokensCompartidosDescripcion { get; private set; }
@@ -39,7 +42,7 @@ public class Deteccion
         
         ItemAId = itemA.Id;
         ItemBId = itemB.Id;
-        Catalogo = itemA.Catalogo;
+        CatalogoId = itemA.Catalogo.Id;
         FechaDeteccion = DateTime.UtcNow;
         Estado = "Pendiente";
         

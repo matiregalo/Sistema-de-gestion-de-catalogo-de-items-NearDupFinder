@@ -8,7 +8,7 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-       // await context.Database.MigrateAsync(); 
+  
        try
        {
 
@@ -35,7 +35,16 @@ public static class DbInitializer
                 Nombre = "Usuario",
                 Apellido = "Revisor",
                 FechaNacimiento = new DateTime(1981, 01, 01),
-                Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO }
+                Roles = new List<string> { RolesConstantes.REVISOR_CATALOGO, RolesConstantes.OPERARIO }
+            },
+            new Usuario
+            {
+            Email = "user2@gmail.com",
+            PasswordHash = PasswordHasher.Hash("1234"),
+            Nombre = "Usuario",
+            Apellido = "Operario",
+            FechaNacimiento = new DateTime(2006, 04, 06),
+            Roles = new List<string> { RolesConstantes.OPERARIO }
             }
         };
 

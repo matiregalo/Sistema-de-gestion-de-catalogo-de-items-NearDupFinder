@@ -8,10 +8,10 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
 {
     public class ItemRepositorio : IItemRepositorio
     {
-        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory; 
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
         private readonly IDeteccionRepositorio _deteccion;
         private readonly IClusterRepositorio _clusterRepositorio;
-
+        
         public ItemRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory, IDeteccionRepositorio deteccion,IClusterRepositorio clusterRepositorio)
         {
             _contextFactory = contextFactory;
@@ -20,8 +20,9 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         }
 
         public async Task Agregar(Item item)
-        {
-            await using var _context = _contextFactory.CreateDbContext(); 
+        { 
+            await using var _context = _contextFactory.CreateDbContext();
+            
             try
             {
                 item.Id = 0;
@@ -44,9 +45,9 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         }
         
         public async Task Actualizar(Item item)
-{
+{ 
     await using var _context = _contextFactory.CreateDbContext();
-    
+
     item.Validar();
  
     await using var transaction = await _context.Database.BeginTransactionAsync();
@@ -78,8 +79,8 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
 }
 
 public async Task Eliminar(int id)
-{
-    await using var _context = _contextFactory.CreateDbContext();
+{ 
+    await using var _context = _contextFactory.CreateDbContext(); 
     
     await using var transaction = await _context.Database.BeginTransactionAsync();
     
@@ -111,19 +112,18 @@ public async Task Eliminar(int id)
 }
 
         public async Task<Item?> ObtenerPorId(int id)
-        {
+        { 
             await using var _context = _contextFactory.CreateDbContext();
-            
+
             return await _context.Items
                 .Include(i => i.Catalogo)
                 .FirstOrDefaultAsync(i => i.Id == id);
         }
 
         public async Task<IEnumerable<Item>> ObtenerTodos()
-        {
+        { 
             await using var _context = _contextFactory.CreateDbContext();
-             
-            
+
             return await _context.Items
                 .AsNoTracking()
                 .Include(i => i.Catalogo)
@@ -131,17 +131,18 @@ public async Task Eliminar(int id)
         }
 
         public async Task<bool> ExisteId(int id)
-        {
+        { 
             await using var _context = _contextFactory.CreateDbContext();
-            
+
             return await _context.Items.AnyAsync(i => i.Id == id);
         }
 
         public async Task<int> ObtenerSiguienteId()
         {
             try
-            {
+            { 
                 await using var _context = _contextFactory.CreateDbContext();
+
                 int? maxId = await _context.Items.MaxAsync(i => (int?)i.Id);
                 return (maxId ?? 0) + 1;
             }
@@ -152,8 +153,9 @@ public async Task Eliminar(int id)
         } 
 
         public async Task<bool> ExisteItemConCatalogo(int catalogoId)
-        {
+        { 
             await using var _context = _contextFactory.CreateDbContext();
+
             return await _context.Items.AnyAsync(
                 i => i.Catalogo != null && 
                      i.Catalogo.Id == catalogoId);

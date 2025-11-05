@@ -38,7 +38,7 @@ public class ClusterService : IClusterService
             if (itemA == null || itemB == null)
                 throw new ItemNotFoundException("Uno o ambos items no existen");
             
-            _gestorClusters.ConfirmarDuplicado(itemA, itemB);
+            await _gestorClusters.ConfirmarDuplicado(itemA, itemB);
             
            
             await  _auditoriaService.LogAccion(
@@ -88,6 +88,7 @@ public class ClusterService : IClusterService
             {
                 var miembro = await _itemRepositorio.ObtenerPorId(miembroId);
                 var canonico = await _itemRepositorio.ObtenerPorId(canonicoId);
+                
         
                 if (miembro == null || canonico == null)
                     throw new ItemNotFoundException("Uno o ambos items no existen");
@@ -119,6 +120,26 @@ public class ClusterService : IClusterService
                 await _auditoriaService.LogAccion("FusionarMiembros", detallesJson); 
                 
             }
+            public async Task<int> ObtenerStockTotalPorCluster(int clusterId)
+            {
+                var stockTotal = await _gestorClusters.ObtenerStockTotalPorCluster(clusterId);
+    
+                return stockTotal;
+            }
+
+            public async Task ActualizarCanonico(int canonicoId, string? imagenBase64, decimal precio, int stockMinimo)
+            {
+                var clusters = await _gestorClusters.ObtenerTodosClusters();
+                var cluster = clusters.FirstOrDefault(c => c.Canonico?.Id == canonicoId);
+                cluster.ActualizarCanonico(imagenBase64, precio, stockMinimo);
+                var canonico = await _itemRepositorio.ObtenerPorId(canonicoId);
+                canonico.ImagenBase64 = imagenBase64;
+                canonico.Precio = precio;
+                canonico.StockMinimo = stockMinimo;
+                await _itemRepositorio.Actualizar(canonico);
+
+            }
+
         
         }
     

@@ -8,17 +8,17 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 
 public class UsuarioRepositorio : IUsuarioRepositorio
 {
-    private readonly ApplicationDbContext _context;
- 
-    public UsuarioRepositorio(ApplicationDbContext context)
+    private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+    public UsuarioRepositorio(IDbContextFactory<ApplicationDbContext> contextFactory)
     {
-        _context = context;
+        _contextFactory = contextFactory;
     }
 
     public async Task<Usuario> Agregar(Usuario usuario)
-    {
+    { 
         try
         {
+            await using var _context = _contextFactory.CreateDbContext();
             await _context.Usuarios.AddAsync(usuario);
             await _context.SaveChangesAsync();
             return usuario;
@@ -31,7 +31,8 @@ public class UsuarioRepositorio : IUsuarioRepositorio
     }
 
     public async Task<Usuario> Actualizar(Usuario usuario)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         var usuarioOriginal = await _context.Usuarios.FindAsync(usuario.Id);
         
         if (usuarioOriginal is null)
@@ -57,7 +58,8 @@ public class UsuarioRepositorio : IUsuarioRepositorio
     }
 
     public async Task<bool> Eliminar(int id)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         var usuario = await _context.Usuarios.FindAsync(id);
        
         if (usuario == null)
@@ -80,39 +82,47 @@ public class UsuarioRepositorio : IUsuarioRepositorio
    
 
     public async Task<Usuario?> ObtenerPorEmail(string email)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         return await _context.Usuarios
                              .AsNoTracking()
                              .FirstOrDefaultAsync(u => u.Email == email);
     }
 
     public async Task<Usuario?> ObtenerPorId(int id)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
+        
         return await _context.Usuarios
                              .AsNoTracking()
                              .FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public async Task<IEnumerable<Usuario>> ObtenerTodos()
-    {
+    {  
+        await using var _context = _contextFactory.CreateDbContext();
         var listaUsuarios= _context.Usuarios.AsNoTracking();
         return await listaUsuarios.ToListAsync();
     }
 
     public async Task<IEnumerable<Usuario>> ObtenerPorRol(string rol)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
+        
         return await _context.Usuarios .AsNoTracking()
             .Where(u => u.Roles.Contains(rol))
             .ToListAsync();
     }
 
     public async Task<bool> ExisteEmail(string email)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         return await _context.Usuarios.AnyAsync(u => u.Email == email);
     }
 
     public async Task<bool> ExisteEmailExcluyendoId(string email, int idExcluir)
-    {
+    { 
+        await using var _context = _contextFactory.CreateDbContext();
         return await _context.Usuarios.AnyAsync(u => u.Email == email && u.Id != idExcluir);
     }
 }

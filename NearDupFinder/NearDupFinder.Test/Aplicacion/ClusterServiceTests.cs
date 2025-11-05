@@ -5,6 +5,7 @@ using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura.Repositorios;
 
 namespace ProyectoOb.Aplicacion;
 
@@ -13,10 +14,10 @@ public class ClusterServiceTests
 {
     // NO mockeamos GestorClusters, usamos instancia real
     private GestorClusters _gestorClusters;
-    
+
     // Mockeamos las dependencias de GestorClusters
     private Mock<IClusterRepositorio> _mockClusterRepositorio;
-    
+
     private Mock<IItemRepositorio> _mockItemRepositorio;
     private Mock<IAuditoriaService> _mockAuditoriaService;
     private Mock<ICatalogoService> _mockCatalogoService;
@@ -28,16 +29,16 @@ public class ClusterServiceTests
     {
         // Mockear el repositorio de clusters
         _mockClusterRepositorio = new Mock<IClusterRepositorio>();
-        
+
         // Crear instancia REAL de GestorClusters con repositorio mockeado
         _gestorClusters = new GestorClusters(_mockClusterRepositorio.Object);
-        
+
         // Mockear otros servicios
         _mockItemRepositorio = new Mock<IItemRepositorio>();
         _mockAuditoriaService = new Mock<IAuditoriaService>();
         _mockCatalogoService = new Mock<ICatalogoService>();
-        
-        
+
+
         // Crear el servicio con GestorClusters real
         _clusterService = new ClusterService(
             _gestorClusters,
@@ -49,15 +50,14 @@ public class ClusterServiceTests
 
     #region Métodos Helper para crear objetos de prueba
 
-   
-    private Item CrearItemCompleto(int id, string titulo, Catalogo catalogo, 
+    private Item CrearItemCompleto(int id, string titulo, Catalogo catalogo,
         string descripcion = null, string marca = null, string modelo = null, string categoria = null)
     {
         return new Item
         {
             Id = id,
             Titulo = titulo ?? $"Titulo Item {id}",
-            Descripcion = descripcion ?? $"Descripcion del item {id}",  // ✅ IMPORTANTE: No null
+            Descripcion = descripcion ?? $"Descripcion del item {id}", // ✅ IMPORTANTE: No null
             Marca = marca ?? "Marca Test",
             Modelo = modelo ?? "Modelo Test",
             Categoria = categoria ?? "Categoria Test",
@@ -65,20 +65,20 @@ public class ClusterServiceTests
         };
     }
 
-    
+
     private Catalogo CrearCatalogo(int id = 1, string titulo = "Test Catalogo")
     {
         return new Catalogo { Id = id, Titulo = titulo };
     }
 
-    
+
     private Cluster CrearClusterValido(Catalogo catalogo, int id = 1)
     {
-        var item1 = CrearItemCompleto(100 + id, $"Item Cluster {id}-1", catalogo, 
+        var item1 = CrearItemCompleto(100 + id, $"Item Cluster {id}-1", catalogo,
             descripcion: "Descripcion larga para el item 1 del cluster");
         var item2 = CrearItemCompleto(200 + id, $"Item Cluster {id}-2", catalogo,
             descripcion: "Descripcion larga para el item 2 del cluster");
-        
+
         var cluster = new Cluster(new List<Item> { item1, item2 });
         // Simular que el cluster tiene ID asignado por el repositorio
         typeof(Cluster).GetProperty("Id")?.SetValue(cluster, id);
@@ -94,7 +94,7 @@ public class ClusterServiceTests
     {
         // Arrange
         var catalogo = CrearCatalogo();
-        var itemA = CrearItemCompleto(1, "Item A", catalogo, 
+        var itemA = CrearItemCompleto(1, "Item A", catalogo,
             descripcion: "Esta es una descripcion larga para el item A");
         var itemB = CrearItemCompleto(2, "Item B", catalogo,
             descripcion: "Esta es una descripcion larga para el item B");
@@ -106,12 +106,9 @@ public class ClusterServiceTests
 
         _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(It.IsAny<int>()))
             .Returns((int?)null); // Ninguno está en cluster
-        
+
         _mockClusterRepositorio.Setup(r => r.GuardarCluster(It.IsAny<Cluster>()))
-            .Callback<Cluster>(c => 
-            {
-                typeof(Cluster).GetProperty("Id")?.SetValue(c, 1);
-            });
+            .Callback<Cluster>(c => { typeof(Cluster).GetProperty("Id")?.SetValue(c, 1); });
 
         // Act
         await _clusterService.ConfirmarDuplicados(1, 2);
@@ -131,7 +128,7 @@ public class ClusterServiceTests
         var itemB = CrearItemCompleto(2, "Item B", catalogo);
 
         _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync((Item)null);  // Item A no existe
+            .ReturnsAsync((Item)null); // Item A no existe
         _mockItemRepositorio.Setup(r => r.ObtenerPorId(2))
             .ReturnsAsync(itemB);
 
@@ -150,7 +147,7 @@ public class ClusterServiceTests
         _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
             .ReturnsAsync(itemA);
         _mockItemRepositorio.Setup(r => r.ObtenerPorId(2))
-            .ReturnsAsync((Item)null);  // Item B no existe
+            .ReturnsAsync((Item)null); // Item B no existe
 
         // Act
         await _clusterService.ConfirmarDuplicados(1, 2);
@@ -221,7 +218,7 @@ public class ClusterServiceTests
 
         _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
             .ReturnsAsync(item);
-        
+
         _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(1))
             .Returns(1);
         _mockClusterRepositorio.Setup(r => r.ObtenerClusterPorId(1))
@@ -244,9 +241,9 @@ public class ClusterServiceTests
 
         _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
             .ReturnsAsync(item);
-        
+
         _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(1))
-            .Returns((int?)null);  // No tiene cluster
+            .Returns((int?)null); // No tiene cluster
 
         // Act
         var resultado = await _clusterService.ObtenerClusterPorItem(1);
@@ -279,7 +276,7 @@ public class ClusterServiceTests
         // Arrange
         var catalogoId = 1;
         var catalogo = CrearCatalogo(catalogoId);
-        
+
         var clustersEsperados = new List<Cluster>
         {
             CrearClusterValido(catalogo, id: 1),
@@ -323,7 +320,7 @@ public class ClusterServiceTests
     {
         // Arrange
         var catalogo = CrearCatalogo();
-        
+
         var clustersEsperados = new List<Cluster>
         {
             CrearClusterValido(catalogo, id: 1),
@@ -367,7 +364,7 @@ public class ClusterServiceTests
         // Arrange & Act
         var mockClusterRepo = new Mock<IClusterRepositorio>();
         var gestorClusters = new GestorClusters(mockClusterRepo.Object);
-        
+
         var service = new ClusterService(
             gestorClusters,
             _mockItemRepositorio.Object,
@@ -379,7 +376,81 @@ public class ClusterServiceTests
         Assert.IsNotNull(service);
     }
 
-    #endregion
+    [TestMethod]
+    public
+        async Task ObtenerStockTotalPorCluster_DevuelveSumaCorrectaDeStocks()
+    {
+        var repo = new ClusterEnMemoriaRepository();
+        var gestor = new GestorClusters(repo);
+
+
+        var service = new ClusterService(
+            gestor,
+            _mockItemRepositorio.Object,
+            _mockAuditoriaService.Object,
+            _mockCatalogoService.Object
+        );
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+
+        var item1 = new Item
+        {
+            Id = 2,
+            Titulo = "iPhone 13",
+            Descripcion = "Smartphone Apple",
+            Catalogo = catalogo,
+            Stock = 5
+        };
+
+        var item2 = new Item
+        {
+            Id = 3,
+            Titulo = "iPhone 13",
+            Descripcion = "Smartphone Apple",
+            Catalogo = catalogo,
+            Stock = 3
+        };
+
+        gestor.ConfirmarDuplicado(item1, item2);
+
+        int clusterId = repo.ObtenerClusterIdPorItem(item1.Id).Value;
+
+
+        var stockTotal = await service.ObtenerStockTotalPorCluster(clusterId);
+
+        Assert.AreEqual(8, stockTotal); // 5 + 3 = 8
     }
 
+    #endregion
+    
+    [TestMethod]
+    public async Task Actualizar_CuandoCanonicoExiste_DeberiaActualizar()
+    {
+        var catalogo = CrearCatalogo();
+        var canonicoId = 101;
+        var cluster = CrearClusterValido(catalogo, id: 1);
+        var canonicoReal = cluster.Canonico;
+        var canonicoIdReal = canonicoReal.Id;
 
+        _mockClusterRepositorio.Setup(r => r.ObtenerTodosClusters())
+            .Returns(new List<Cluster> { cluster });
+
+        _mockItemRepositorio.Setup(r => r.ObtenerPorId(canonicoIdReal))
+            .ReturnsAsync(canonicoReal);
+
+        var nuevaImagenBase64 = "data:image/jpeg;base64,imagen_actualizada";
+        decimal precio = 55;
+        var stockMinimo = 1;
+
+        // Act - usar el ID real del canónico
+        await _clusterService.ActualizarCanonico(canonicoIdReal, nuevaImagenBase64, precio, stockMinimo);
+
+        // Assert
+        Assert.AreEqual(nuevaImagenBase64, cluster.Canonico.ImagenBase64);
+        
+        Assert.AreEqual(precio, cluster.Canonico.Precio);
+        Assert.AreEqual(stockMinimo, cluster.Canonico.StockMinimo);
+
+        
+    }
+        
+    }

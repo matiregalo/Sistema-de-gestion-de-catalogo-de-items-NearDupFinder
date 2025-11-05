@@ -23,7 +23,6 @@
 <div class="card mb-4">
     <div class="card-header">
         <h5 class="mb-0">Editar Item</h5>
-        <NotificationComponent @ref="notificationComponent" />
     </div>
     @if (cargando)
     {
@@ -135,7 +134,6 @@
     public int Id { get; set; }
     private ItemDto currentItem;
     private Catalogo catalogoMock;
-    private NotificationComponent notificationComponent;
     private List<Catalogo> catalogosDisponibles = new();
     private int selectedCatalogoId;
     public bool cargando = true;
@@ -187,17 +185,14 @@
         }
         catch (InvalidItemException ex)
         {
-            notificationComponent.ShowError($"Error de validación: {ex.Message}");
             await JS.InvokeVoidAsync("swalInterop.showError", "Error de validación", ex.Message);
         }
         catch (ItemNotFoundException ex)
         {
-            notificationComponent.ShowError($"Error de validación: {ex.Message}");
             await JS.InvokeVoidAsync("swalInterop.showError", "Error de validación", ex.Message);
         }
         catch (Exception ex)
         {
-            notificationComponent.ShowError($"Error al editar el item: {ex.Message}");
             await JS.InvokeVoidAsync("swalInterop.showError", "Error", "Error al editar el item: "+ex.Message);
         }
     }
@@ -211,7 +206,7 @@
         var maxFileSize = 5 * 1024 * 1024;  
         if (file.Size > maxFileSize)
         {
-            notificationComponent.ShowError("El archivo es demasiado grande. El tamaño máximo es 5MB.");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", "El archivo es demasiado grande. El tamaño máximo es 5MB.");
             return;
         }
 
@@ -223,7 +218,7 @@
         }
         catch (Exception ex)
         {
-            notificationComponent.ShowError($"Error al procesar la imagen: {ex.Message}");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", "Error al procesar la imagen: "+ex.Message);
         }
     }
 

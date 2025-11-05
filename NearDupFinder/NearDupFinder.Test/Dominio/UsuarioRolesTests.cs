@@ -70,6 +70,17 @@ public class UsuarioRolesTests
     }
     
     [TestMethod]
+    public void EsOperario_DebeSerTrue_CuandoUsuarioTieneRolOperario()
+    {
+        // Arrange
+        var rolesDelUsuario = new List<string> { RolesConstantes.ADMINISTRADOR, RolesConstantes.REVISOR_CATALOGO, RolesConstantes.OPERARIO };
+        var usuario = new Usuario(0,"Juan", "Perez", "juan@test.com", DateTime.Now.AddYears(-44), roles: rolesDelUsuario);
+
+        // Act y Assert
+        Assert.IsTrue(usuario.EsOperario);
+    }
+    
+    [TestMethod]
     public void EsAdministrador_DebeSerFalse_CuandoUsuarioNoTieneRolAdmin()
     {
         // Arr

@@ -170,6 +170,12 @@ public class GestorClusters
         {
             return await _repositorio.ObtenerPorCatalogo(catalogoId);
         }
+        public async Task<int> ObtenerStockTotalPorCluster(int clusterId)
+        {
+            var cluster = await _repositorio.ObtenerPorId(clusterId);
+    
+            return cluster.Miembros.Sum(item => item.Stock);
+        }
         
     }
 

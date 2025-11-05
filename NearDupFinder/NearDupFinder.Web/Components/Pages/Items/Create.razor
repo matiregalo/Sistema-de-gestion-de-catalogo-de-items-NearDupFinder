@@ -19,7 +19,6 @@
 <div class="card mb-4">
     <div class="card-header">
         <h5 class="mb-0">Crear Item</h5>
-        <NotificationComponent @ref="notificationComponent" />
     </div>
 @if (cargando)
 {
@@ -110,7 +109,7 @@
                         }
                     </div>
                 </div>
-                <button type="button" class="btn btn-primary" @onclick="SaveChanges">
+                <button type="button" class="btn btn-primary" @onclick="Guardar">
                     <span class="oi oi-check me-1"></span>
                     Guardar
                 </button>
@@ -129,7 +128,6 @@
     public bool cargando = true;
     private ItemDto currentItem;
     private Dominio.Catalogo catalogoMock;
-    private NotificationComponent notificationComponent;
     private List<Catalogo> catalogosDisponibles = new();
     private int selectedCatalogoId;
     
@@ -146,7 +144,7 @@
                     "Catálogo por defecto"
                 );
             
-                var catalogoCreado = await CatalogoService.Crear(catalogoPrincipal);
+                var catalogoCreado = await CatalogoService.Agregar(catalogoPrincipal);
                 catalogosDisponibles.Add(catalogoCreado);
             }
         
@@ -185,10 +183,10 @@
         
         if (file.Size > maxFileSize)
         {
-            notificationComponent.ShowError("El archivo es demasiado grande. El tamaño máximo es 5MB.");
+            await JS.InvokeVoidAsync("swalInterop.showError", "Editar de item", "El archivo es demasiado grande. El tamaño máximo es 5MB. ");
             return;
         }
-
+        
         try
         {
             await using var memoryStream = new MemoryStream();
@@ -197,7 +195,6 @@
         }
         catch (Exception ex)
         {
-            notificationComponent.ShowError($"Error al procesar la imagen: {ex.Message}");
             await JS.InvokeVoidAsync("swalInterop.showError", "Editar de item", "Error al procesar la imagen: "+ex.Message);
         }
     }
@@ -206,7 +203,7 @@
     
 
     
-    private async void SaveChanges()
+    private async void Guardar()
     {
         try
         {
@@ -219,8 +216,7 @@
             if (!confirmado)
             {
                 return;
-            } 
-            
+            }  
             
             currentItem.Catalogo = catalogosDisponibles.FirstOrDefault(c => c.Id == selectedCatalogoId);
 
@@ -231,12 +227,10 @@
         }
         catch (InvalidItemException ex)
         {
-            notificationComponent.ShowError($"Error de validación: {ex.Message}");
             await JS.InvokeVoidAsync("swalInterop.showError", "Error de validación", ex.Message);
         }
         catch (Exception ex)
         {
-            notificationComponent.ShowError($"Error al crear el item: {ex.Message}");
             await JS.InvokeVoidAsync("swalInterop.showError", "Error", "Error al crear el item: "+ex.Message);
 
         }

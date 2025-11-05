@@ -30,6 +30,17 @@ public class RolesConstantesTests
         // Ass
         Assert.AreEqual(valorEsperado, valorActual, "El valor del rol Revisor de Catálogo ha cambiado.");
     }
+    [TestMethod]
+    public void Operario_DebeTenerElValorCorrecto()
+    {
+        string valorEsperado = "Operario";
+
+        // Act
+        string valorActual = RolesConstantes.OPERARIO;
+
+        // Ass
+        Assert.AreEqual(valorEsperado, valorActual);
+    }
 
     [TestMethod]
     public void TodosLosRoles_DebeContenerLaCantidadCorrectaDeRoles()
@@ -62,5 +73,14 @@ public class RolesConstantesTests
 
         // Act y Ass
         CollectionAssert.Contains(listaDeRoles, RolesConstantes.REVISOR_CATALOGO, "La lista de roles no contiene el rol Revisor de Catálogo.");
+    }
+    [TestMethod]
+    public void TodosLosRoles_DebeIncluirElRolOperario()
+    {
+        // Arr
+        var listaDeRoles = RolesConstantes.TodosLosRoles;
+
+        // Act y Ass
+        CollectionAssert.Contains(listaDeRoles, RolesConstantes.OPERARIO);
     }
 }

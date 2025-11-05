@@ -14,9 +14,8 @@ namespace NearDupFinder.Infraestructura.Repositorios
         }
 
         public IUsuarioRepositorio CrearUsuarioRepositorio()
-        {
-            var context = _contextFactory.CreateDbContext();
-            return new UsuarioRepositorio(context);
+        { 
+            return new UsuarioRepositorio(_contextFactory);
         }
 
         public IAuditoriaRepositorio CrearAuditoriaRepositorio()
@@ -25,30 +24,28 @@ namespace NearDupFinder.Infraestructura.Repositorios
         }
 
         public ICatalogoRepositorio CrearCatalogoRepositorio()
-        {
-            var context = _contextFactory.CreateDbContext();
-            return new CatalogoRepositorio(context);
+        { 
+            return new CatalogoRepositorio(_contextFactory);
         }
 
         public IDeteccionRepositorio CrearDeteccionRepositorio()
-        {
-            var context = _contextFactory.CreateDbContext();
-            return new DeteccionRepositorio(context);
+        { 
+            return new DeteccionRepositorio(_contextFactory);
         }
 
         public IItemRepositorio CrearItemRepositorio()
-        {
-           
-            var deteccionRepo = new DeteccionRepositorio(_contextFactory.CreateDbContext());
-            var clusterRepo = new ClusterRepositorio(_contextFactory.CreateDbContext());
+        { 
+            var deteccionRepo = new DeteccionRepositorio(_contextFactory);
+            var clusterRepo = new ClusterRepositorio(_contextFactory);
 
             return new ItemRepositorio(_contextFactory, deteccionRepo, clusterRepo);
         }
 
         public IClusterRepositorio CrearClusterRepositorio()
         {
-            var context = _contextFactory.CreateDbContext();
-            return new ClusterRepositorio(context);
+            return new ClusterRepositorio(_contextFactory);
         }
+     
+        
     }
 }

@@ -817,6 +817,43 @@ public class GestorClustersConMocksTest
         mockRepo.Verify(r => r.RemoverItemDeCluster(It.IsAny<int>()), Times.Never);
         mockRepo.Verify(r => r.EliminarCluster(It.IsAny<int>()), Times.Never);
     }
+    [TestMethod]
+    public void ObtenerStockTotalPorCluster_DevuelveSumaCorrectaDeStocks()
+    {
+        var repo = new ClusterEnMemoriaRepository();
+        var gestor = new GestorClusters(repo);
+
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+
+        var item1 = new Item
+        {
+            Id = 2,
+            Titulo = "iPhone 13",
+            Descripcion = "Smartphone Apple",
+            Catalogo = catalogo,
+            Stock = 5
+        };
+    
+        var item2 = new Item
+        {
+            Id = 3,
+            Titulo = "iPhone 13",
+            Descripcion = "Smartphone Apple",
+            Catalogo = catalogo,
+            Stock = 3
+        };
+
+        gestor.ConfirmarDuplicado(item1, item2);
+
+        int clusterId = repo.ObtenerClusterIdPorItem(item1.Id).Value;
+        
+        repo.AsignarItemACluster(item1.Id,clusterId);
+        repo.AsignarItemACluster(item2.Id, clusterId);
+        
+        int stockTotal = gestor.ObtenerStockTotalPorCluster(clusterId);
+
+        Assert.AreEqual(8, stockTotal); // 5 + 3 = 8
+    }
 }
 
 
