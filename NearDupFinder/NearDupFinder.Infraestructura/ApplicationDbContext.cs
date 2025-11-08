@@ -9,6 +9,12 @@ public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
+
+        if (!Database.IsInMemory())
+        {
+            Database.Migrate();
+        }
+        
         if (Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
         {
         

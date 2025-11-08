@@ -1,8 +1,12 @@
 ﻿using Moq;
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Dominio;
+using NearDupFinder.Infraestructura;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Test.Context;
 
 namespace ProyectoOb.Aplicacion;
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Interfaces;
@@ -16,19 +20,22 @@ using NearDupFinder.Infraestructura.Repositorios;
 [TestClass]
 public class CatalogoServiceTests
 {
-    private Mock<ICatalogoRepositorio> _mockRepositorio;
+    private ICatalogoRepositorio _catalogoRepositorio;
     private IRepositorioFactory _repositorioFactory;
+    private ApplicationDbContext _context;
     private CatalogoService _service;
 
     [TestInitialize]
     public void Setup()
     {
-        _mockRepositorio = new Mock<ICatalogoRepositorio>();
+        _context = SqlContextUtils.CreateMemoryContext();
+        _catalogoRepositorio = SqlContextUtils.CreateCatalogoRepositorio(_context);
+        _repositorioFactory = SqlContextUtils.CreateCatalogoRepositorioFactory(_catalogoRepositorio);
         _service = new CatalogoService(_repositorioFactory);
     }
 
     #region Constructor Tests
-    
+
     [TestMethod]
     [ExpectedException(typeof(ArgumentNullException))]
     public void Constructor_RepositorioNulo_LanzaExcepcion()
@@ -36,7 +43,7 @@ public class CatalogoServiceTests
         // Arrange & Act & Assert
         var service = new CatalogoService(null);
     }
-    
+
     #endregion
 
     #region ObtenerTodos Tests
@@ -44,13 +51,11 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task ObtenerTodos_CuandoExistenCatalogos_RetornaListaCompleta()
     {
-        // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Catálogo 1", "Descripción 1"),
-            new Catalogo("Catálogo 2", "Descripción 2")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1, "Descripción 1");
+        var catalogo2 = new Catalogo(2, "Descripción 2");
+
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.ObtenerTodos();
@@ -58,15 +63,11 @@ public class CatalogoServiceTests
         // Assert
         Assert.IsNotNull(resultado);
         Assert.AreEqual(2, resultado.Count);
-        _mockRepositorio.Verify(r => r.GetAll(), Times.Once);
     }
 
     [TestMethod]
     public async Task ObtenerTodos_CuandoNoExistenCatalogos_RetornaListaVacia()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
-
         // Act
         var resultado = await _service.ObtenerTodos();
 
@@ -80,9 +81,7 @@ public class CatalogoServiceTests
     public async Task ObtenerTodos_CuandoRepositorioLanzaExcepcion_LanzaApplicationException()
     {
         // Arrange
-        // Este test cubre el bloque catch de ObtenerTodos
-        _mockRepositorio.Setup(r => r.GetAll())
-            .ThrowsAsync(new Exception("Error de base de datos"));
+        _context.Dispose();
 
         // Act & Assert
         await _service.ObtenerTodos();
@@ -96,8 +95,8 @@ public class CatalogoServiceTests
     public async Task ObtenerPorId_CuandoExiste_RetornaCatalogo()
     {
         // Arrange
-        var catalogo = new Catalogo("Test", "Descripción");
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
+        var catalogo = new Catalogo(1, "Descripción");
+        await _catalogoRepositorio.Agregar(catalogo);
 
         // Act
         var resultado = await _service.ObtenerPorId(1);
@@ -110,9 +109,6 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task ObtenerPorId_CuandoNoExiste_RetornaNull()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.GetById(999)).ReturnsAsync((Catalogo?)null);
-
         // Act
         var resultado = await _service.ObtenerPorId(999);
 
@@ -129,16 +125,15 @@ public class CatalogoServiceTests
     {
         // Arrange
         var dto = new CrearCatalogoDto("Nuevo Catálogo", "Descripción");
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
-        _mockRepositorio.Setup(r => r.AddCatalogo(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
 
         // Act
         var resultado = await _service.Agregar(dto);
 
         // Assert
-        Assert.IsNotNull(resultado);
-        Assert.AreEqual("Nuevo Catálogo", resultado.Titulo);
-        _mockRepositorio.Verify(r => r.AddCatalogo(It.IsAny<Catalogo>()), Times.Once);
+        var catalogos = await _catalogoRepositorio.ObtenerTodos();
+
+        Assert.AreEqual(1, catalogos.Count);
+        Assert.AreEqual("Nuevo Catálogo", catalogos[0].Titulo);
     }
 
     [TestMethod]
@@ -147,8 +142,8 @@ public class CatalogoServiceTests
     {
         // Arrange
         var dto = new CrearCatalogoDto("Existente", "Desc");
-        var catalogoExistente = new Catalogo("Existente", "Otra desc");
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogoExistente });
+        var catalogoExistente = new Catalogo(1, "Otra desc");
+        await _catalogoRepositorio.Agregar(catalogoExistente);
 
         // Act & Assert
         await _service.Agregar(dto);
@@ -161,7 +156,6 @@ public class CatalogoServiceTests
         // Arrange
         //  título vacío o demasiado largo)
         var dto = new CrearCatalogoDto("", "Desc");
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
 
         // Act & Assert
         await _service.Agregar(dto);
@@ -173,9 +167,7 @@ public class CatalogoServiceTests
     {
         // Arrange
         var dto = new CrearCatalogoDto("Nuevo", "Desc");
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
-        _mockRepositorio.Setup(r => r.AddCatalogo(It.IsAny<Catalogo>()))
-            .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
+        _context.Dispose();
 
         // Act & Assert
         await _service.Agregar(dto);
@@ -189,20 +181,19 @@ public class CatalogoServiceTests
     public async Task Actualizar_ConDatosValidos_ActualizaExitosamente()
     {
         // Arrange
-        var catalogo = new Catalogo("Original", "Desc Original");
-        catalogo.Id = 1;
+        var catalogo = new Catalogo(1, "Desc Original");
+        await _catalogoRepositorio.Agregar(catalogo);
+        var todos = await _catalogoRepositorio.ObtenerTodos();
+        var id = todos.First().Id;
         var dto = new ActualizarCatalogoDto("Actualizado", "Desc Actualizada");
-        
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
-        _mockRepositorio.Setup(r => r.Update(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
 
         // Act
-        await _service.Actualizar(1, dto);
+        await _service.Actualizar(id, dto);
 
         // Assert
-        Assert.AreEqual("Actualizado", catalogo.Titulo);
-        _mockRepositorio.Verify(r => r.Update(It.IsAny<Catalogo>()), Times.Once);
+        var actualizado = await _catalogoRepositorio.ObtenerPorId(id);
+        Assert.AreEqual("Actualizado", actualizado.Titulo);
+        Assert.AreEqual("Desc Actualizada", actualizado.Descripcion);
     }
 
     [TestMethod]
@@ -211,7 +202,6 @@ public class CatalogoServiceTests
     {
         // Arrange
         var dto = new ActualizarCatalogoDto("Test", "Desc");
-        _mockRepositorio.Setup(r => r.GetById(999)).ReturnsAsync((Catalogo?)null);
 
         // Act & Assert
         await _service.Actualizar(999, dto);
@@ -222,15 +212,13 @@ public class CatalogoServiceTests
     public async Task Actualizar_TituloYaExisteEnOtroCatalogo_LanzaExcepcion()
     {
         // Arrange
-        var catalogo1 = new Catalogo("Catálogo 1", "Desc 1");
-        catalogo1.Id = 1;
-        var catalogo2 = new Catalogo("Catálogo 2", "Desc 2");
-        catalogo2.Id = 2;
-        
-        var dto = new ActualizarCatalogoDto("Catálogo 2", "Nueva Desc");
-        
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo1);
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo1, catalogo2 });
+        var catalogo1 = new Catalogo(2, "Desc 1");
+        var catalogo2 = new Catalogo(1, "Desc 2");
+
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
+
+        var dto = new ActualizarCatalogoDto("Desc 2", "Nueva Desc");
 
         // Act & Assert
         await _service.Actualizar(1, dto);
@@ -241,12 +229,9 @@ public class CatalogoServiceTests
     public async Task Actualizar_CuandoDominioLanzaCatalogoException_PropagaExcepcion()
     {
         // Arrange
-        var catalogo = new Catalogo("Original", "Desc");
-        catalogo.Id = 1;
+        var catalogo = new Catalogo(1, "Desc");
+        await _catalogoRepositorio.Agregar(catalogo);
         var dto = new ActualizarCatalogoDto("", "Desc"); // Título inválido
-        
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
 
         // Act & Assert
         await _service.Actualizar(1, dto);
@@ -257,14 +242,12 @@ public class CatalogoServiceTests
     public async Task Actualizar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
     {
         // Arrange
-        var catalogo = new Catalogo("Original", "Desc");
-        catalogo.Id = 1;
+        var catalogo = new Catalogo(1, "Desc");
+        await _catalogoRepositorio.Agregar(catalogo);
+
         var dto = new ActualizarCatalogoDto("Nuevo", "Desc");
-        
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
-        _mockRepositorio.Setup(r => r.Update(It.IsAny<Catalogo>()))
-            .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
+
+        _context.Dispose();
 
         // Act & Assert
         await _service.Actualizar(1, dto);
@@ -278,24 +261,22 @@ public class CatalogoServiceTests
     public async Task Eliminar_CuandoCatalogoExiste_EliminaExitosamente()
     {
         // Arrange
-        var catalogo = new Catalogo("Test", "Desc");
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
-        _mockRepositorio.Setup(r => r.Remove(It.IsAny<Catalogo>())).Returns(Task.CompletedTask);
+        var catalogo = new Catalogo(1, "Desc");
+        await _catalogoRepositorio.Agregar(catalogo);
+
 
         // Act
         await _service.Eliminar(1);
 
         // Assert
-        _mockRepositorio.Verify(r => r.Remove(It.IsAny<Catalogo>()), Times.Once);
+        var eliminado = await _catalogoRepositorio.ObtenerPorId(1);
+        Assert.IsNull(eliminado);
     }
 
     [TestMethod]
     [ExpectedException(typeof(CatalogoException))]
     public async Task Eliminar_CuandoCatalogoNoExiste_LanzaExcepcion()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.GetById(999)).ReturnsAsync((Catalogo?)null);
-
         // Act & Assert
         await _service.Eliminar(999);
     }
@@ -305,10 +286,10 @@ public class CatalogoServiceTests
     public async Task Eliminar_CuandoRepositorioLanzaCatalogoException_PropagaExcepcion()
     {
         // Arrange
-        var catalogo = new Catalogo("Test", "Desc");
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
-        _mockRepositorio.Setup(r => r.Remove(It.IsAny<Catalogo>()))
-            .ThrowsAsync(new CatalogoException("Error de catálogo"));
+        var catalogo = new Catalogo(1, "Desc");
+        await _catalogoRepositorio.Agregar(catalogo);
+        _context.Dispose();
+
 
         // Act & Assert
         await _service.Eliminar(1);
@@ -319,10 +300,9 @@ public class CatalogoServiceTests
     public async Task Eliminar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
     {
         // Arrange
-        var catalogo = new Catalogo("Test", "Desc");
-        _mockRepositorio.Setup(r => r.GetById(1)).ReturnsAsync(catalogo);
-        _mockRepositorio.Setup(r => r.Remove(It.IsAny<Catalogo>()))
-            .ThrowsAsync(new InvalidOperationException("Error de repositorio"));
+        var catalogo = new Catalogo(1, "Desc");
+        await _catalogoRepositorio.Agregar(catalogo);
+        _context.Dispose();
 
         // Act & Assert
         await _service.Eliminar(1);
@@ -336,9 +316,8 @@ public class CatalogoServiceTests
     public async Task ExisteTitulo_CuandoTituloExiste_RetornaTrue()
     {
         // Arrange
-        var catalogo = new Catalogo("Existente", "Desc");
-        catalogo.Id = 1;
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+        var catalogo = new Catalogo(1, "Existente");
+        await _catalogoRepositorio.Agregar(catalogo);
 
         // Act
         var resultado = await _service.ExisteTitulo("Existente");
@@ -350,9 +329,6 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task ExisteTitulo_CuandoTituloNoExiste_RetornaFalse()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo>());
-
         // Act
         var resultado = await _service.ExisteTitulo("NoExiste");
 
@@ -384,9 +360,8 @@ public class CatalogoServiceTests
     public async Task ExisteTitulo_ExcluyendoIdEspecifico_RetornaFalse()
     {
         // Arrange
-        var catalogo = new Catalogo("Existente", "Desc");
-        catalogo.Id = 1;
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+        var catalogo = new Catalogo(1, "Existente");
+        await _catalogoRepositorio.Agregar(catalogo);
 
         // Act
         var resultado = await _service.ExisteTitulo("Existente", 1);
@@ -399,8 +374,8 @@ public class CatalogoServiceTests
     public async Task ExisteTitulo_CaseSensitive_RetornaTrue()
     {
         // Arrange
-        var catalogo = new Catalogo("EXISTENTE", "Desc");
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(new List<Catalogo> { catalogo });
+        var catalogo = new Catalogo(1, "EXISTENTE");
+        await _catalogoRepositorio.Agregar(catalogo);
 
         // Act
         var resultado = await _service.ExisteTitulo("existente");
@@ -417,12 +392,10 @@ public class CatalogoServiceTests
     public async Task Buscar_ConFiltroVacio_RetornaTodos()
     {
         // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Cat 1", "Desc 1"),
-            new Catalogo("Cat 2", "Desc 2")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1, "Desc 1");
+        var catalogo2 = new Catalogo(2, "Desc 2");
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.Buscar("");
@@ -435,12 +408,10 @@ public class CatalogoServiceTests
     public async Task Buscar_ConFiltroNull_RetornaTodos()
     {
         // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Cat 1", "Desc 1"),
-            new Catalogo("Cat 2", "Desc 2")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1, "Desc 1");
+        var catalogo2 = new Catalogo(2, "Desc 2");
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.Buscar(null);
@@ -453,12 +424,10 @@ public class CatalogoServiceTests
     public async Task Buscar_EncontraPorTitulo_RetornaCatalogos()
     {
         // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Libros Técnicos", "Desc 1"),
-            new Catalogo("Películas", "Desc 2")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1, "Libros Técnicos");
+        var catalogo2 = new Catalogo(2, "Películas");
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.Buscar("Libros");
@@ -471,13 +440,10 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task Buscar_EncontraPorDescripcion_RetornaCatalogos()
     {
-        // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Cat 1", "Programación en C#"),
-            new Catalogo("Cat 2", "Historia Universal")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1,"Cat 1" ,"Programación en C#");
+        var catalogo2 = new Catalogo(2, "Historia Universal");
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.Buscar("C#");
@@ -490,14 +456,10 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task Buscar_ConDescripcionNull_NoLanzaExcepcion()
     {
-        // Arrange
-        // Este test cubre la línea: (c.Descripcion != null && c.Descripcion.ToLower().Contains(filtroLower))
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Cat 1", null), // Sin descripción
-            new Catalogo("Cat 2", "Desc 2")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1,"Cat 1" ,"Programación en C#");
+        var catalogo2 = new Catalogo(2, "Historia Universal", null);
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.Buscar("test");
@@ -509,13 +471,11 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task Buscar_CaseSensitive_FuncionaCorrectamente()
     {
-        // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("MAYUSCULAS", "desc")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
-
+        var catalogo1 = new Catalogo(1,"MAYUSCULAS" ,"Programación en C#");
+        var catalogo2 = new Catalogo(2, "Historia Universal");
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
+        
         // Act
         var resultado = await _service.Buscar("mayusculas");
 
@@ -526,12 +486,10 @@ public class CatalogoServiceTests
     [TestMethod]
     public async Task Buscar_NoEncuentraNada_RetornaListaVacia()
     {
-        // Arrange
-        var catalogos = new List<Catalogo>
-        {
-            new Catalogo("Cat 1", "Desc 1")
-        };
-        _mockRepositorio.Setup(r => r.GetAll()).ReturnsAsync(catalogos);
+        var catalogo1 = new Catalogo(1,"MAYUSCULAS" ,"Programación en C#");
+        var catalogo2 = new Catalogo(2, "Historia Universal");
+        await _catalogoRepositorio.Agregar(catalogo1);
+        await _catalogoRepositorio.Agregar(catalogo2);
 
         // Act
         var resultado = await _service.Buscar("NoExiste");
@@ -548,30 +506,26 @@ public class CatalogoServiceTests
     public async Task ObtenerPorTitulo_CuandoExiste_RetornaCatalogo()
     {
         // Arrange
-        var catalogo = new Catalogo("Test Catálogo", "Descripción");
-        _mockRepositorio.Setup(r => r.ObtenerPorTitulo("Test Catálogo")).ReturnsAsync(catalogo);
+        var catalogo = new Catalogo(1,"Test Catálogo", "Descripción");
+        await _catalogoRepositorio.Agregar(catalogo);
 
         // Act
         var resultado = await _service.ObtenerPorTitulo("Test Catálogo");
 
         // Assert
         Assert.IsNotNull(resultado);
-        Assert.AreEqual("Test Catálogo", resultado.Titulo);
-        _mockRepositorio.Verify(r => r.ObtenerPorTitulo("Test Catálogo"), Times.Once);
+        Assert.AreEqual("Test Catálogo", resultado.Titulo); 
     }
 
     [TestMethod]
     public async Task ObtenerPorTitulo_CuandoNoExiste_RetornaNull()
     {
-        // Arrange
-        _mockRepositorio.Setup(r => r.ObtenerPorTitulo("NoExiste")).ReturnsAsync((Catalogo?)null);
-
+        
         // Act
         var resultado = await _service.ObtenerPorTitulo("NoExiste");
 
         // Assert
         Assert.IsNull(resultado);
-        _mockRepositorio.Verify(r => r.ObtenerPorTitulo("NoExiste"), Times.Once);
     }
 
     #endregion
