@@ -30,7 +30,7 @@ public class CatalogoServiceTests
     {
         _context = SqlContextUtils.CreateMemoryContext();
         _catalogoRepositorio = SqlContextUtils.CreateCatalogoRepositorio(_context);
-        _repositorioFactory = SqlContextUtils.CreateCatalogoRepositorioFactory(_catalogoRepositorio);
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
         _service = new CatalogoService(_repositorioFactory);
     }
 

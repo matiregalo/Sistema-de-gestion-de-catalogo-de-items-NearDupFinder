@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura;
+using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 
 namespace NearDupFinder.Test.Context
@@ -17,14 +18,58 @@ namespace NearDupFinder.Test.Context
         {
             return new TestDbContextFactory(context);
         }
-        public static IRepositorioFactory CreateCatalogoRepositorioFactory(ICatalogoRepositorio catalogoRepositorio)
+        public static IRepositorioFactory CreateCompleteRepositoryFactory(ApplicationDbContext context)
         {
-            return new TestCatalogoRepositorioFactory(catalogoRepositorio);
+            var catalogoRepositorio = CreateCatalogoRepositorio(context);
+            var clusterRepositorio = CreateClusterRepositorio(context);
+            var deteccionRepositorio = CreateDeteccionRepositorio(context);
+            var itemRepositorio = CreateItemRepositorio(context);
+            var auditoriaRepositorio = CreateAuditoriaRepositorio(context);
+            var usuarioRepositorio = CreateUsuarioRepositorio(context);
+
+            return new TestCompleteRepositoryFactory(
+                catalogoRepositorio,
+                clusterRepositorio,
+                deteccionRepositorio,
+                itemRepositorio,
+                auditoriaRepositorio,
+                usuarioRepositorio
+            );
         }
+        
+        public static IAuditoriaRepositorio CreateAuditoriaRepositorio(ApplicationDbContext context)
+        {
+            var contextFactory = CreateDbContextFactory(context);
+            return new AuditoriaRepositorio(contextFactory);
+        }
+
+        public static IUsuarioRepositorio CreateUsuarioRepositorio(ApplicationDbContext context)
+        {
+            var contextFactory = CreateDbContextFactory(context);
+            return new UsuarioRepositorio(contextFactory);
+        }
+        
         public static ICatalogoRepositorio CreateCatalogoRepositorio(ApplicationDbContext context)
         {
             var contextFactory = CreateDbContextFactory(context);
             return new CatalogoRepositorio(contextFactory);
+        }
+        public static IClusterRepositorio CreateClusterRepositorio(ApplicationDbContext context)
+        {
+            var contextFactory = CreateDbContextFactory(context);
+            return new ClusterRepositorio(contextFactory);
+        }
+        public static ItemRepositorio CreateItemRepositorio(ApplicationDbContext context)
+        {
+            var contextFactory = CreateDbContextFactory(context);
+            var deteccionRepositorio = CreateDeteccionRepositorio(context);
+            var clusterRepositorio = CreateClusterRepositorio(context);
+            return new ItemRepositorio(contextFactory, deteccionRepositorio, clusterRepositorio);
+        }
+        public static IDeteccionRepositorio CreateDeteccionRepositorio(ApplicationDbContext context)
+        {
+            var contextFactory = CreateDbContextFactory(context);
+            return new DeteccionRepositorio(contextFactory);
         }
 
         // Implementaciones internas de las factories
@@ -42,40 +87,40 @@ namespace NearDupFinder.Test.Context
                 return _context;
             }
         }
-
-        private class TestCatalogoRepositorioFactory : IRepositorioFactory
+        
+        // NUEVA: Factory COMPLETA para tests que necesitan múltiples servicios
+        private class TestCompleteRepositoryFactory : IRepositorioFactory
         {
             private readonly ICatalogoRepositorio _catalogoRepositorio;
+            private readonly IClusterRepositorio _clusterRepositorio;
+            private readonly IDeteccionRepositorio _deteccionRepositorio;
+            private readonly IItemRepositorio _itemRepositorio;
+            private readonly IAuditoriaRepositorio _auditoriaRepositorio;
+            private readonly IUsuarioRepositorio _usuarioRepositorio;
 
-            public TestCatalogoRepositorioFactory(ICatalogoRepositorio catalogoRepositorio)
+            public TestCompleteRepositoryFactory(
+                ICatalogoRepositorio catalogoRepositorio,
+                IClusterRepositorio clusterRepositorio,
+                IDeteccionRepositorio deteccionRepositorio,
+                IItemRepositorio itemRepositorio,
+                IAuditoriaRepositorio auditoriaRepositorio,
+                IUsuarioRepositorio usuarioRepositorio)
             {
                 _catalogoRepositorio = catalogoRepositorio;
+                _clusterRepositorio = clusterRepositorio;
+                _deteccionRepositorio = deteccionRepositorio;
+                _itemRepositorio = itemRepositorio;
+                _auditoriaRepositorio = auditoriaRepositorio;
+                _usuarioRepositorio = usuarioRepositorio;
             }
 
-            public IAuditoriaRepositorio CrearAuditoriaRepositorio()
-            {
-                throw new NotImplementedException();
-            }
-
-            public ICatalogoRepositorio CrearCatalogoRepositorio()
-            {
-                return _catalogoRepositorio;
-            }
-
-            public IUsuarioRepositorio CrearUsuarioRepositorio()
-            {
-                throw new NotImplementedException("No implementado para tests de catálogo");
-            }
-
-            public IDeteccionRepositorio CrearDeteccionRepositorio()
-            {
-                throw new NotImplementedException("No implementado para tests de catálogo");
-            }
-
-            public IItemRepositorio CrearItemRepositorio()
-            {
-                throw new NotImplementedException();
-            }
+            public ICatalogoRepositorio CrearCatalogoRepositorio() => _catalogoRepositorio;
+            public IClusterRepositorio CrearClusterRepositorio() => _clusterRepositorio;
+            public IDeteccionRepositorio CrearDeteccionRepositorio() => _deteccionRepositorio;
+            public IItemRepositorio CrearItemRepositorio() => _itemRepositorio;
+            public IAuditoriaRepositorio CrearAuditoriaRepositorio() => _auditoriaRepositorio;
+            public IUsuarioRepositorio CrearUsuarioRepositorio() => _usuarioRepositorio;
         }
     }
 }
+    

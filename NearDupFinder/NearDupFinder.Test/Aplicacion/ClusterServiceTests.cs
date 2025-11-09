@@ -1,88 +1,79 @@
 ﻿using Moq;
 using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Aplicacion.Services;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Test.Context;
 
 namespace ProyectoOb.Aplicacion;
 
 [TestClass]
 public class ClusterServiceTests
 {
-    // NO mockeamos GestorClusters, usamos instancia real
     private GestorClusters _gestorClusters;
-
-    // Mockeamos las dependencias de GestorClusters
-    private Mock<IClusterRepositorio> _mockClusterRepositorio;
-
-    private Mock<IItemRepositorio> _mockItemRepositorio;
-    private Mock<IAuditoriaService> _mockAuditoriaService;
-    private Mock<ICatalogoService> _mockCatalogoService;
-
+    private IClusterRepositorio _clusterRepositorio;
+    private IItemRepositorio _itemRepositorio;
+    private Mock<IAuditoriaService> _auditoriaService;
+    private ICatalogoService _catalogoService;
     private ClusterService _clusterService;
+    private IRepositorioFactory _repositoryFactory;
+    private ApplicationDbContext _context;
 
     [TestInitialize]
     public void Setup()
     {
-        // Mockear el repositorio de clusters
-        _mockClusterRepositorio = new Mock<IClusterRepositorio>();
+        _context = SqlContextUtils.CreateMemoryContext();
+        _repositoryFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _clusterRepositorio = SqlContextUtils.CreateClusterRepositorio(_context);
 
-        // Crear instancia REAL de GestorClusters con repositorio mockeado
-        _gestorClusters = new GestorClusters(_mockClusterRepositorio.Object);
+        _gestorClusters = new GestorClusters(_clusterRepositorio);
+        _itemRepositorio = SqlContextUtils.CreateItemRepositorio(_context);
 
-        // Mockear otros servicios
-        _mockItemRepositorio = new Mock<IItemRepositorio>();
-        _mockAuditoriaService = new Mock<IAuditoriaService>();
-        _mockCatalogoService = new Mock<ICatalogoService>();
+        _catalogoService = new CatalogoService(_repositoryFactory);
+
+        _auditoriaService = new Mock<IAuditoriaService>();
 
 
-        // Crear el servicio con GestorClusters real
         _clusterService = new ClusterService(
             _gestorClusters,
-            _mockItemRepositorio.Object,
-            _mockAuditoriaService.Object,
-            _mockCatalogoService.Object
+            _repositoryFactory ,
+            _auditoriaService.Object,
+            _catalogoService 
         );
     }
 
     #region Métodos Helper para crear objetos de prueba
 
-    private Item CrearItemCompleto(int id, string titulo, Catalogo catalogo,
+    private async Task<Item> CrearItemCompleto(int id, string titulo, Catalogo catalogo,
         string descripcion = null, string marca = null, string modelo = null, string categoria = null)
     {
-        return new Item
+        var item = new Item
         {
             Id = id,
             Titulo = titulo ?? $"Titulo Item {id}",
-            Descripcion = descripcion ?? $"Descripcion del item {id}", // ✅ IMPORTANTE: No null
+            Descripcion = descripcion ?? $"Descripcion del item {id}",
             Marca = marca ?? "Marca Test",
             Modelo = modelo ?? "Modelo Test",
             Categoria = categoria ?? "Categoria Test",
             Catalogo = catalogo
         };
+        
+        // Guardar en la base de datos real
+        await _itemRepositorio.Agregar(item);
+        return item;
     }
 
 
-    private Catalogo CrearCatalogo(int id = 1, string titulo = "Test Catalogo")
+   private async Task<Catalogo> CrearYGuardarCatalogo(int id = 1, string titulo = "Test Catalogo")
     {
-        return new Catalogo { Id = id, Titulo = titulo };
-    }
-
-
-    private Cluster CrearClusterValido(Catalogo catalogo, int id = 1)
-    {
-        var item1 = CrearItemCompleto(100 + id, $"Item Cluster {id}-1", catalogo,
-            descripcion: "Descripcion larga para el item 1 del cluster");
-        var item2 = CrearItemCompleto(200 + id, $"Item Cluster {id}-2", catalogo,
-            descripcion: "Descripcion larga para el item 2 del cluster");
-
-        var cluster = new Cluster(new List<Item> { item1, item2 });
-        // Simular que el cluster tiene ID asignado por el repositorio
-        typeof(Cluster).GetProperty("Id")?.SetValue(cluster, id);
-        return cluster;
+        var catalogo = new Catalogo { Id = id, Titulo = titulo };
+        await _repositoryFactory.CrearCatalogoRepositorio().Agregar(catalogo);
+        return catalogo;
     }
 
     #endregion
@@ -93,30 +84,33 @@ public class ClusterServiceTests
     public async Task ConfirmarDuplicados_CuandoAmbosItemsExisten_DeberiaConfirmarDuplicado()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
-        var itemA = CrearItemCompleto(1, "Item A", catalogo,
+        var catalogo = await CrearYGuardarCatalogo();
+        var itemA = await CrearItemCompleto(1, "Item A", catalogo,
             descripcion: "Esta es una descripcion larga para el item A");
-        var itemB = CrearItemCompleto(2, "Item B", catalogo,
+        var itemB = await CrearItemCompleto(2, "Item B", catalogo,
             descripcion: "Esta es una descripcion larga para el item B");
 
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync(itemA);
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(2))
-            .ReturnsAsync(itemB);
-
-        _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(It.IsAny<int>()))
-            .Returns((int?)null); // Ninguno está en cluster
-
-        _mockClusterRepositorio.Setup(r => r.GuardarCluster(It.IsAny<Cluster>()))
-            .Callback<Cluster>(c => { typeof(Cluster).GetProperty("Id")?.SetValue(c, 1); });
+        // Configurar el mock de auditoria
+        _auditoriaService.Setup(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()))
+                         .Returns(Task.CompletedTask);
 
         // Act
-        await _clusterService.ConfirmarDuplicados(1, 2);
+        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id);
 
         // Assert
-        _mockClusterRepositorio.Verify(r => r.GuardarCluster(It.IsAny<Cluster>()), Times.Once);
-        _mockClusterRepositorio.Verify(r => r.AsignarItemACluster(1, It.IsAny<int>()), Times.Once);
-        _mockClusterRepositorio.Verify(r => r.AsignarItemACluster(2, It.IsAny<int>()), Times.Once);
+        // Verificar que se llamó al servicio de auditoria
+        _auditoriaService.Verify(a => a.LogAccion(
+            "Confirmar Duplicado", 
+            $"Items {itemA.Id} y {itemB.Id} confirmados como duplicados"
+        ), Times.Once);
+
+        // Verificar que realmente se creó un cluster
+        var clusterA = await _clusterService.ObtenerClusterPorItem(itemA.Id);
+        var clusterB = await _clusterService.ObtenerClusterPorItem(itemB.Id);
+        
+        Assert.IsNotNull(clusterA);
+        Assert.IsNotNull(clusterB);
+        Assert.AreEqual(clusterA.Id, clusterB.Id); // Ambos deberían estar en el mismo cluster
     }
 
     [TestMethod]
@@ -124,16 +118,11 @@ public class ClusterServiceTests
     public async Task ConfirmarDuplicados_CuandoItemANoExiste_DeberiaLanzarExcepcion()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
-        var itemB = CrearItemCompleto(2, "Item B", catalogo);
+        var catalogo = await CrearYGuardarCatalogo();
+        var itemB = await CrearItemCompleto(2, "Item B", catalogo);
 
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync((Item)null); // Item A no existe
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(2))
-            .ReturnsAsync(itemB);
-
-        // Act
-        await _clusterService.ConfirmarDuplicados(1, 2);
+        // Act & Assert
+        await _clusterService.ConfirmarDuplicados(999, itemB.Id); // 999 no existe
     }
 
     [TestMethod]
@@ -141,28 +130,11 @@ public class ClusterServiceTests
     public async Task ConfirmarDuplicados_CuandoItemBNoExiste_DeberiaLanzarExcepcion()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
-        var itemA = CrearItemCompleto(1, "Item A", catalogo);
+        var catalogo = await CrearYGuardarCatalogo();
+        var itemA = await CrearItemCompleto(1, "Item A", catalogo);
 
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync(itemA);
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(2))
-            .ReturnsAsync((Item)null); // Item B no existe
-
-        // Act
-        await _clusterService.ConfirmarDuplicados(1, 2);
-    }
-
-    [TestMethod]
-    [ExpectedException(typeof(ItemNotFoundException))]
-    public async Task ConfirmarDuplicados_CuandoAmbosItemsNoExisten_DeberiaLanzarExcepcion()
-    {
-        // Arrange
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(It.IsAny<int>()))
-            .ReturnsAsync((Item)null);
-
-        // Act
-        await _clusterService.ConfirmarDuplicados(1, 2);
+        // Act & Assert
+        await _clusterService.ConfirmarDuplicados(itemA.Id, 999); // 999 no existe
     }
 
     #endregion
@@ -173,35 +145,36 @@ public class ClusterServiceTests
     public async Task ExcluirItemDeCluster_CuandoItemExiste_DeberiaExcluirDelCluster()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
-        var item = CrearItemCompleto(1, "Item Test", catalogo);
-        var cluster = CrearClusterValido(catalogo, id: 1);
+        var catalogo = await CrearYGuardarCatalogo();
+        var itemA = await CrearItemCompleto(1, "Item A", catalogo);
+        var itemB = await CrearItemCompleto(2, "Item B", catalogo);
 
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync(item);
-
-        _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(1))
-            .Returns(1);
-        _mockClusterRepositorio.Setup(r => r.ObtenerClusterPorId(1))
-            .Returns(cluster);
+        // Primero crear un cluster
+        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id);
+        
+        _auditoriaService.Setup(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()))
+                         .Returns(Task.CompletedTask);
 
         // Act
-        await _clusterService.ExcluirItemDeCluster(1);
+        await _clusterService.ExcluirItemDeCluster(itemA.Id);
 
         // Assert
-        _mockClusterRepositorio.Verify(r => r.RemoverItemDeCluster(1), Times.Once);
+        _auditoriaService.Verify(a => a.LogAccion(
+            "Excluir De Cluster", 
+            $"Item {itemA.Id} excluido de su cluster"
+        ), Times.Once);
+
+        // Verificar que el item ya no está en el cluster
+        var cluster = await _clusterService.ObtenerClusterPorItem(itemA.Id);
+        Assert.IsNull(cluster);
     }
 
     [TestMethod]
     [ExpectedException(typeof(ItemNotFoundException))]
     public async Task ExcluirItemDeCluster_CuandoItemNoExiste_DeberiaLanzarExcepcion()
     {
-        // Arrange
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync((Item)null);
-
-        // Act
-        await _clusterService.ExcluirItemDeCluster(1);
+        // Act & Assert
+        await _clusterService.ExcluirItemDeCluster(999);
     }
 
     #endregion
@@ -212,41 +185,30 @@ public class ClusterServiceTests
     public async Task ObtenerClusterPorItem_CuandoItemExisteYTieneCluster_DeberiaRetornarCluster()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
-        var item = CrearItemCompleto(1, "Item Test", catalogo);
-        var clusterEsperado = CrearClusterValido(catalogo, id: 1);
+        var catalogo = await CrearYGuardarCatalogo();
+        var itemA = await CrearItemCompleto(1, "Item A", catalogo);
+        var itemB = await CrearItemCompleto(2, "Item B", catalogo);
 
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync(item);
-
-        _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(1))
-            .Returns(1);
-        _mockClusterRepositorio.Setup(r => r.ObtenerClusterPorId(1))
-            .Returns(clusterEsperado);
+        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id);
 
         // Act
-        var resultado = await _clusterService.ObtenerClusterPorItem(1);
+        var resultado = await _clusterService.ObtenerClusterPorItem(itemA.Id);
 
         // Assert
         Assert.IsNotNull(resultado);
-        Assert.AreEqual(clusterEsperado.Id, resultado.Id);
+        Assert.IsTrue(resultado.Miembros.Any(m => m.Id == itemA.Id));
+        Assert.IsTrue(resultado.Miembros.Any(m => m.Id == itemB.Id));
     }
 
     [TestMethod]
     public async Task ObtenerClusterPorItem_CuandoItemExistePeroNoTieneCluster_DeberiaRetornarNull()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
-        var item = CrearItemCompleto(1, "Item Test", catalogo);
-
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync(item);
-
-        _mockClusterRepositorio.Setup(r => r.ObtenerClusterIdPorItem(1))
-            .Returns((int?)null); // No tiene cluster
+        var catalogo = await CrearYGuardarCatalogo();
+        var item = await CrearItemCompleto(1, "Item Test", catalogo);
 
         // Act
-        var resultado = await _clusterService.ObtenerClusterPorItem(1);
+        var resultado = await _clusterService.ObtenerClusterPorItem(item.Id);
 
         // Assert
         Assert.IsNull(resultado);
@@ -255,12 +217,8 @@ public class ClusterServiceTests
     [TestMethod]
     public async Task ObtenerClusterPorItem_CuandoItemNoExiste_DeberiaRetornarNull()
     {
-        // Arrange
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(1))
-            .ReturnsAsync((Item)null);
-
         // Act
-        var resultado = await _clusterService.ObtenerClusterPorItem(1);
+        var resultado = await _clusterService.ObtenerClusterPorItem(999);
 
         // Assert
         Assert.IsNull(resultado);
@@ -274,37 +232,32 @@ public class ClusterServiceTests
     public async Task ObtenerClustersPorCatalogo_DeberiaRetornarListaDeClusters()
     {
         // Arrange
-        var catalogoId = 1;
-        var catalogo = CrearCatalogo(catalogoId);
+        var catalogo = await CrearYGuardarCatalogo(1, "Catalogo Test");
+        var itemA1 = await CrearItemCompleto(1, "Item A1", catalogo);
+        var itemA2 = await CrearItemCompleto(2, "Item A2", catalogo);
+        var itemB1 = await CrearItemCompleto(3, "Item B1", catalogo);
+        var itemB2 = await CrearItemCompleto(4, "Item B2", catalogo);
 
-        var clustersEsperados = new List<Cluster>
-        {
-            CrearClusterValido(catalogo, id: 1),
-            CrearClusterValido(catalogo, id: 2)
-        };
-
-        _mockClusterRepositorio.Setup(r => r.ObtenerClustersPorCatalogo(catalogoId))
-            .Returns(clustersEsperados);
+        // Crear dos clusters diferentes
+        await _clusterService.ConfirmarDuplicados(itemA1.Id, itemA2.Id);
+        await _clusterService.ConfirmarDuplicados(itemB1.Id, itemB2.Id);
 
         // Act
-        var resultado = await _clusterService.ObtenerClustersPorCatalogo(catalogoId);
+        var resultado = await _clusterService.ObtenerClustersPorCatalogo(catalogo.Id);
 
         // Assert
         Assert.IsNotNull(resultado);
         Assert.AreEqual(2, resultado.Count);
-        _mockClusterRepositorio.Verify(r => r.ObtenerClustersPorCatalogo(catalogoId), Times.Once);
     }
 
     [TestMethod]
     public async Task ObtenerClustersPorCatalogo_CuandoNoHayClusters_DeberiaRetornarListaVacia()
     {
         // Arrange
-        var catalogoId = 1;
-        _mockClusterRepositorio.Setup(r => r.ObtenerClustersPorCatalogo(catalogoId))
-            .Returns(new List<Cluster>());
+        var catalogo = await CrearYGuardarCatalogo();
 
         // Act
-        var resultado = await _clusterService.ObtenerClustersPorCatalogo(catalogoId);
+        var resultado = await _clusterService.ObtenerClustersPorCatalogo(catalogo.Id);
 
         // Assert
         Assert.IsNotNull(resultado);
@@ -319,16 +272,16 @@ public class ClusterServiceTests
     public async Task ObtenerTodosClusters_DeberiaRetornarTodosLosClusters()
     {
         // Arrange
-        var catalogo = CrearCatalogo();
+        var catalogo1 = await CrearYGuardarCatalogo(1, "Catalogo 1");
+        var catalogo2 = await CrearYGuardarCatalogo(2, "Catalogo 2");
+        
+        var item1 = await CrearItemCompleto(1, "Item 1", catalogo1);
+        var item2 = await CrearItemCompleto(2, "Item 2", catalogo1);
+        var item3 = await CrearItemCompleto(3, "Item 3", catalogo2);
+        var item4 = await CrearItemCompleto(4, "Item 4", catalogo2);
 
-        var clustersEsperados = new List<Cluster>
-        {
-            CrearClusterValido(catalogo, id: 1),
-            CrearClusterValido(catalogo, id: 2)
-        };
-
-        _mockClusterRepositorio.Setup(r => r.ObtenerTodosClusters())
-            .Returns(clustersEsperados);
+        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id);
+        await _clusterService.ConfirmarDuplicados(item3.Id, item4.Id);
 
         // Act
         var resultado = await _clusterService.ObtenerTodosClusters();
@@ -336,121 +289,94 @@ public class ClusterServiceTests
         // Assert
         Assert.IsNotNull(resultado);
         Assert.AreEqual(2, resultado.Count);
-        _mockClusterRepositorio.Verify(r => r.ObtenerTodosClusters(), Times.Once);
-    }
-
-    [TestMethod]
-    public async Task ObtenerTodosClusters_CuandoNoHayClusters_DeberiaRetornarListaVacia()
-    {
-        // Arrange
-        _mockClusterRepositorio.Setup(r => r.ObtenerTodosClusters())
-            .Returns(new List<Cluster>());
-
-        // Act
-        var resultado = await _clusterService.ObtenerTodosClusters();
-
-        // Assert
-        Assert.IsNotNull(resultado);
-        Assert.AreEqual(0, resultado.Count);
     }
 
     #endregion
 
-    #region Test del Constructor
+    #region Tests para ObtenerStockTotalPorCluster
 
     [TestMethod]
-    public void Constructor_DeberiaInicializarCorrectamente()
+    public async Task ObtenerStockTotalPorCluster_DevuelveSumaCorrectaDeStocks()
     {
-        // Arrange & Act
-        var mockClusterRepo = new Mock<IClusterRepositorio>();
-        var gestorClusters = new GestorClusters(mockClusterRepo.Object);
+        // Arrange
+        var catalogo = await CrearYGuardarCatalogo();
+        
+        var item1 = await CrearItemCompleto(1, "iPhone 13", catalogo);
+        item1.Stock = 5;
+        await _itemRepositorio.Actualizar(item1);
+        
+        var item2 = await CrearItemCompleto(2, "iPhone 13", catalogo);  
+        item2.Stock = 3;
+        await _itemRepositorio.Actualizar(item2);
 
-        var service = new ClusterService(
-            gestorClusters,
-            _mockItemRepositorio.Object,
-            _mockAuditoriaService.Object,
-            _mockCatalogoService.Object
-        );
+        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id);
+
+        var cluster = await _clusterService.ObtenerClusterPorItem(item1.Id);
+        Assert.IsNotNull(cluster);
+
+        // Act
+        var stockTotal = await _clusterService.ObtenerStockTotalPorCluster(cluster.Id);
 
         // Assert
-        Assert.IsNotNull(service);
-    }
-
-    [TestMethod]
-    public
-        async Task ObtenerStockTotalPorCluster_DevuelveSumaCorrectaDeStocks()
-    {
-        var repo = new ClusterEnMemoriaRepository();
-        var gestor = new GestorClusters(repo);
-
-
-        var service = new ClusterService(
-            gestor,
-            _mockItemRepositorio.Object,
-            _mockAuditoriaService.Object,
-            _mockCatalogoService.Object
-        );
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-
-        var item1 = new Item
-        {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo,
-            Stock = 5
-        };
-
-        var item2 = new Item
-        {
-            Id = 3,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo,
-            Stock = 3
-        };
-
-        gestor.ConfirmarDuplicado(item1, item2);
-
-        int clusterId = repo.ObtenerClusterIdPorItem(item1.Id).Value;
-
-
-        var stockTotal = await service.ObtenerStockTotalPorCluster(clusterId);
-
         Assert.AreEqual(8, stockTotal); // 5 + 3 = 8
     }
 
     #endregion
-    
+
+    #region Tests para ActualizarCanonico
+
     [TestMethod]
-    public async Task Actualizar_CuandoCanonicoExiste_DeberiaActualizar()
+    public async Task ActualizarCanonico_CuandoCanonicoExiste_DeberiaActualizar()
     {
-        var catalogo = CrearCatalogo();
-        var canonicoId = 101;
-        var cluster = CrearClusterValido(catalogo, id: 1);
-        var canonicoReal = cluster.Canonico;
-        var canonicoIdReal = canonicoReal.Id;
+        // Arrange
+        var catalogo = await CrearYGuardarCatalogo();
+        var item1 = await CrearItemCompleto(1, "Item 1", catalogo);
+        var item2 = await CrearItemCompleto(2, "Item 2", catalogo);
 
-        _mockClusterRepositorio.Setup(r => r.ObtenerTodosClusters())
-            .Returns(new List<Cluster> { cluster });
+        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id);
 
-        _mockItemRepositorio.Setup(r => r.ObtenerPorId(canonicoIdReal))
-            .ReturnsAsync(canonicoReal);
+        var cluster = await _clusterService.ObtenerClusterPorItem(item1.Id);
+        var canonicoId = cluster.Canonico.Id;
 
         var nuevaImagenBase64 = "data:image/jpeg;base64,imagen_actualizada";
-        decimal precio = 55;
-        var stockMinimo = 1;
+        decimal nuevoPrecio = 55.99m;
+        var nuevoStockMinimo = 5;
 
-        // Act - usar el ID real del canónico
-        await _clusterService.ActualizarCanonico(canonicoIdReal, nuevaImagenBase64, precio, stockMinimo);
+        // Act
+        await _clusterService.ActualizarCanonico(canonicoId, nuevaImagenBase64, nuevoPrecio, nuevoStockMinimo);
+
+        // Assert - Verificar en la base de datos real
+        var canonicoActualizado = await _itemRepositorio.ObtenerPorId(canonicoId);
+        Assert.AreEqual(nuevaImagenBase64, canonicoActualizado.ImagenBase64);
+        Assert.AreEqual(nuevoPrecio, canonicoActualizado.Precio);
+        Assert.AreEqual(nuevoStockMinimo, canonicoActualizado.StockMinimo);
+    }
+
+    #endregion
+
+    #region Tests para FusionarMiembros
+
+    [TestMethod]
+    public async Task FusionarMiembros_CuandoItemsExisten_DeberiaFusionarCorrectamente()
+    {
+        // Arrange
+        var catalogo = await CrearYGuardarCatalogo();
+        var canonico = await CrearItemCompleto(1, "Canónico", catalogo);
+        var miembro = await CrearItemCompleto(2, "Miembro", catalogo);
+
+        _auditoriaService.Setup(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()))
+                         .Returns(Task.CompletedTask);
+
+        // Act
+        await _clusterService.FusionarMiembros(miembro.Id, canonico.Id);
 
         // Assert
-        Assert.AreEqual(nuevaImagenBase64, cluster.Canonico.ImagenBase64);
+        _auditoriaService.Verify(a => a.LogAccion("FusionarMiembros", It.IsAny<string>()), Times.Once);
         
-        Assert.AreEqual(precio, cluster.Canonico.Precio);
-        Assert.AreEqual(stockMinimo, cluster.Canonico.StockMinimo);
+        // Verificar que el miembro fue eliminado
+        var miembroEliminado = await _itemRepositorio.ObtenerPorId(miembro.Id);
+        Assert.IsNull(miembroEliminado);
+    }
 
-        
-    }
-        
-    }
+    #endregion
+}
