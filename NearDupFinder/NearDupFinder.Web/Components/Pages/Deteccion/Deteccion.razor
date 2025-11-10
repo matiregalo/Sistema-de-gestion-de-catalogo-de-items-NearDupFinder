@@ -4,6 +4,8 @@
 @using NearDupFinder.Aplicacion.Interfaces
 @using NearDupFinder.Dominio.Interfaces
 @using NearDupFinder.Dominio.Entidades
+@using System.Security.Claims
+
  
 @inject IDeteccionService  DeteccionService
 @inject IItemService ItemService
@@ -387,7 +389,7 @@
             "¿Confirmar Duplicado?",
             "Esta acción marcará los items como duplicados y los agrupará.",
             "Sí, confirmar");
-        
+
         if (!confirmado) return;
 
         try
@@ -395,11 +397,38 @@
             mensajeError = null;
             var deteccion = await DeteccionService.ObtenerDeteccionPorId(deteccionId);
             await DeteccionService.ConfirmarDeteccion(deteccionId);
-            await ClusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId);
             
+            // Obtener el ID del usuario autenticado
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            
+            
+            var userIdClaim =user.FindFirst(ClaimTypes.NameIdentifier);
+            //log
+            Console.WriteLine($"DEBUG UI: userIdClaim is null? {userIdClaim == null}");
+            if (userIdClaim != null)
+            {
+                Console.WriteLine($"DEBUG UI: userIdClaim.Value = {userIdClaim.Value}");
+            }
+            else
+            {
+                Console.WriteLine($"DEBUG UI: ALL CLAIMS:");
+                foreach (var claim in user.Claims)
+                {
+                    Console.WriteLine($"  - {claim.Type}: {claim.Value}");
+                }
+            }
+            
+
+            int usuarioId = userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
+            
+
+            // Pasa usuarioId
+            await ClusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId, usuarioId);
+
             await JS.InvokeVoidAsync("swalInterop.showSuccess", "Confirmado", "La detección fue confirmada y los items agrupados.");
-            
-            await CargarDetecciones(); 
+
+            await CargarDetecciones();
         }
         catch (Exception ex)
         {

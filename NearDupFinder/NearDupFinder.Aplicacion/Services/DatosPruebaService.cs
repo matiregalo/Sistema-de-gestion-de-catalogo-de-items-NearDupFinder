@@ -288,10 +288,15 @@ public class DatosPruebaService:IDatosPruebaService
 
         var detecciones = await _deteccionService.ObtenerDeteccionesPendientes();
 
+// Obtener un usuario revisor para asignar como creador del cluster
+        var usuarioRevisor = usuarios.FirstOrDefault(u => u.TieneRol(RolesConstantes.REVISOR_CATALOGO));
+        int usuarioId = usuarioRevisor?.Id ?? 1; // Default a 1 si no hay revisor disponible
+
         foreach (var deteccion in detecciones)
         {
             await _deteccionService.ConfirmarDeteccion(deteccion.Id);
-            await _clusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId);
+            //  Pasa usuarioId
+            await _clusterService.ConfirmarDuplicados(deteccion.ItemAId, deteccion.ItemBId, usuarioId);
         }
            
         #endregion

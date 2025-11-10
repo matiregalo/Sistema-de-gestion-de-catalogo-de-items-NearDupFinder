@@ -30,7 +30,7 @@ public class ClusterService : IClusterService
         
       
         
-        public async Task ConfirmarDuplicados(int itemAId, int itemBId)
+        public async Task ConfirmarDuplicados(int itemAId, int itemBId, int usuarioId)
         {
             var itemA = await _itemRepositorio.ObtenerPorId(itemAId); 
             var itemB = await _itemRepositorio.ObtenerPorId(itemBId); 
@@ -38,12 +38,12 @@ public class ClusterService : IClusterService
             if (itemA == null || itemB == null)
                 throw new ItemNotFoundException("Uno o ambos items no existen");
             
-            await _gestorClusters.ConfirmarDuplicado(itemA, itemB);
+            await _gestorClusters.ConfirmarDuplicado(itemA, itemB, usuarioId);
             
            
             await  _auditoriaService.LogAccion(
                 "Confirmar Duplicado",
-                $"Items {itemAId} y {itemBId} confirmados como duplicados"
+                $"Items {itemAId} y {itemBId} confirmados como duplicados por usuario {usuarioId}"
                 
            );
         }
