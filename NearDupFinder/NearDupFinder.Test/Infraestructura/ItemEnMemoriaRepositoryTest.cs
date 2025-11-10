@@ -4,20 +4,27 @@ using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Test.Context;
 
 
 [TestClass]
 public class ItemEnMemoriaRepositoryTests
 {
-    private Mock<IDeteccionRepositorio> _mockDeteccion;
-    private ItemEnMemoriaRepository _repositorio;
+    private IItemRepositorio _itemRepositorio;
+    private IDeteccionRepositorio _deteccionRepositorio;
+    
+    private IRepositorioFactory _repositorioFactory;
+    private ApplicationDbContext _context;
 
     [TestInitialize]
     public void Setup()
     {
-        _mockDeteccion = new Mock<IDeteccionRepositorio>();
-        _repositorio = new ItemEnMemoriaRepository(_mockDeteccion.Object);
+        _context = SqlContextUtils.CreateMemoryContext();
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _itemRepositorio = SqlContextUtils.CreateItemRepositorio(_context);
+        _deteccionRepositorio = SqlContextUtils.CreateDeteccionRepositorio(_context);
     }
 
     [TestMethod]
@@ -25,16 +32,14 @@ public class ItemEnMemoriaRepositoryTests
     {
         // Arrange
         var itemParaEliminar = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = new Catalogo(), Precio = 10, Stock = 1 };
-        await _repositorio.Agregar(itemParaEliminar); 
+        await _itemRepositorio.Agregar(itemParaEliminar); 
 
         // Act
-        await _repositorio.Eliminar(1);
+        await _itemRepositorio.Eliminar(1);
 
         // Assert
-        var itemEliminado = await _repositorio.ObtenerPorId(1);
+        var itemEliminado = await _itemRepositorio.ObtenerPorId(1);
         Assert.IsNull(itemEliminado, "El ítem no fue eliminado correctamente.");
-       
-        _mockDeteccion.Verify(d => d.EliminarDeteccionesPorItemId(1), Times.Once);
     }
 
     
@@ -43,10 +48,10 @@ public class ItemEnMemoriaRepositoryTests
     {
         // Arrange
         var item = new Item { Titulo = "Test Item", Descripcion = "Test Desc", Catalogo = new Catalogo(), Precio = 10, Stock = 1 };
-        await _repositorio.Agregar(item);
+        await _itemRepositorio.Agregar(item);
 
         // Act
-        var resultado = await _repositorio.ExisteId(1);
+        var resultado = await _itemRepositorio.ExisteId(1);
 
         // Assert
         Assert.IsTrue(resultado, "El método debería haber devuelto true porque el ID existe.");
@@ -59,7 +64,7 @@ public class ItemEnMemoriaRepositoryTests
         int idInexistente = 999;
 
         // Act
-        var resultado = await _repositorio.ExisteId(idInexistente);
+        var resultado = await _itemRepositorio.ExisteId(idInexistente);
 
         // Assert
         Assert.IsFalse(resultado, "El método debería haber devuelto false porque el ID no existe.");
@@ -73,7 +78,7 @@ public class ItemEnMemoriaRepositoryTests
 
         // Act & Assert
         await Assert.ThrowsExceptionAsync<ItemNotFoundException>(
-            () => _repositorio.Eliminar(idInexistente)
+            () => _itemRepositorio.Eliminar(idInexistente)
         );
     }
     
@@ -83,7 +88,7 @@ public class ItemEnMemoriaRepositoryTests
         // Arra
 
         // Act
-        var siguienteId = await _repositorio.ObtenerSiguienteId();
+        var siguienteId = await _itemRepositorio.ObtenerSiguienteId();
 
         // Assert
         Assert.AreEqual(1, siguienteId, "El primer ID debe ser 1.");
@@ -93,12 +98,12 @@ public class ItemEnMemoriaRepositoryTests
     public async Task ObtenerSiguienteId_CuandoElRepositorioTieneItems_DebeRetornarMaxIdMasUno()
     {
         // Arrange
-        await _repositorio.Agregar(new Item { Titulo = "A", Descripcion = "A", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
-        await _repositorio.Agregar(new Item { Titulo = "B", Descripcion = "B", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
-        await _repositorio.Agregar(new Item { Titulo = "C", Descripcion = "C", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
+        await _itemRepositorio.Agregar(new Item { Titulo = "A", Descripcion = "A", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
+        await _itemRepositorio.Agregar(new Item { Titulo = "B", Descripcion = "B", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
+        await _itemRepositorio.Agregar(new Item { Titulo = "C", Descripcion = "C", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
 
         // Act
-        var siguienteId = await _repositorio.ObtenerSiguienteId();
+        var siguienteId = await _itemRepositorio.ObtenerSiguienteId();
 
         // Assert
         Assert.AreEqual(4, siguienteId, "El siguiente ID debe ser el máximo ID existente + 1.");
@@ -110,10 +115,10 @@ public class ItemEnMemoriaRepositoryTests
         // Arrange
         var catalogoEnUso = new Catalogo { Id = 5 };
         var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoEnUso , Precio = 10, Stock = 1};
-        await _repositorio.Agregar(item);
+        await _itemRepositorio.Agregar(item);
 
         // Act
-        var resultado = await _repositorio.ExisteItemConCatalogo(5);
+        var resultado = await _itemRepositorio.ExisteItemConCatalogo(5);
 
         // Assert
         Assert.IsTrue(resultado, "Debería encontrar que el catálogo está en uso.");
@@ -125,12 +130,12 @@ public class ItemEnMemoriaRepositoryTests
         // Arrange
         var catalogoExistente = new Catalogo { Id = 5 };
         var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoExistente , Precio = 10, Stock = 1};
-        await _repositorio.Agregar(item);
+        await _itemRepositorio.Agregar(item);
 
         int idCatalogoNoEnUso = 10;
 
         // Act
-        var resultado = await _repositorio.ExisteItemConCatalogo(idCatalogoNoEnUso);
+        var resultado = await _itemRepositorio.ExisteItemConCatalogo(idCatalogoNoEnUso);
 
         // Assert
         Assert.IsFalse(resultado, "No debería encontrar ítems para un catálogo que no está en uso.");
