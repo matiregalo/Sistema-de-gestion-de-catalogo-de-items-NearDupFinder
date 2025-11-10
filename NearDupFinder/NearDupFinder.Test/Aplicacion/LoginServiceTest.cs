@@ -12,8 +12,11 @@ using NearDupFinder.Test.Context;
 [TestClass]
 public class LoginServiceTests
 {
+    private IUsuarioRepositorio _usuarioRepositorio;
+
+    private IRepositorioFactory _repositorioFactory;
+
     private ApplicationDbContext _context;
-    private UsuarioRepositorio _repo;
     private Seguridad _seguridad;
     private LoginService _loginService;
 
@@ -21,8 +24,9 @@ public class LoginServiceTests
     public void Setup()
     {
         _context = SqlContextUtils.CreateMemoryContext();
-        _repo = new UsuarioRepositorio(_context);
-        _seguridad = new Seguridad(_repo);
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _usuarioRepositorio = SqlContextUtils.CreateUsuarioRepositorio(_context);
+        _seguridad = new Seguridad(_usuarioRepositorio);
         _loginService = new LoginService(_seguridad);
     }
 
