@@ -322,4 +322,46 @@ public class ItemServiceTests
             // Assert
             Assert.IsTrue(resultado);
         }
+        [TestMethod]
+        public async Task ReducirStock_CuandoStockBaja_VerificaNotificacion()
+        {
+            // Arrange
+            var mockFactory = new Mock<IRepositorioFactory>();
+            var mockRepoItem = new Mock<IItemRepositorio>();
+            var mockAuditoria = new Mock<IAuditoriaService>();
+            var mockCatalogo = new Mock<ICatalogoService>();
+            var mockCsv = new Mock<ICsvParserService>();
+            var mockDeteccion = new Mock<IDeteccionRepositorio>();
+            var mockNotificacion = new Mock<INotificacionService>();
+
+            var catalogo = new Catalogo { Id = 1, Titulo = "Electrónica" };
+            var item = new Item
+            {
+                Id = 1,
+                Titulo = "Laptop",
+                Descripcion = "Laptop de prueba",
+                Catalogo = catalogo,
+                Stock = 25,
+                StockMinimo = 20,
+                Precio = 1000
+            };
+
+            mockFactory.Setup(f => f.CrearItemRepositorio()).Returns(mockRepoItem.Object);
+            mockRepoItem.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(item);
+
+            var service = new ItemService(
+                mockFactory.Object,
+                mockAuditoria.Object,
+                mockCsv.Object,
+                mockCatalogo.Object,
+                mockDeteccion.Object,
+                mockNotificacion.Object
+            );
+
+            // Act
+            await service.ReducirStock(1, 10);
+
+            // Assert
+            mockNotificacion.Verify(n => n.VerificarStockYNotificar(1), Times.Once);
+        }
     }
