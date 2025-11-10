@@ -84,6 +84,9 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.Property<int>("CatalogoId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CreadorId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CanonicoId");
@@ -143,6 +146,39 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.HasIndex("CatalogoId");
 
                     b.ToTable("Detecciones");
+                });
+
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Notificacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Leida")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("ItemId", "UsuarioId", "Leida");
+
+                    b.ToTable("Notificaciones");
                 });
 
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Usuario", b =>
