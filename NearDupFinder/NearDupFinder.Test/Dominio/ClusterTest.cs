@@ -179,5 +179,40 @@ public void CrearClusterAsignaCatalogoIdCorrectamente()
     // Assert
     Assert.AreEqual(5, cluster.CatalogoId);
 }
+
+[TestMethod]
+public void Constructor_ConCreadorId_AsignaCreadorCorrectamente()
+{
+    // Arrange
+    var catalogo = new Catalogo { Id = 1, Titulo = "Electrónica" };
+    var items = new List<Item>
+    {
+        new Item { Id = 1, Titulo = "A", Descripcion = "Desc A", Catalogo = catalogo, Precio = 100, Stock = 10 },
+        new Item { Id = 2, Titulo = "B", Descripcion = "Desc B", Catalogo = catalogo, Precio = 100, Stock = 10 }
+    };
+    int creadorId = 5;
+
+    // Act
+    var cluster = new Cluster(items, creadorId);
+
+    // Assert
+    Assert.AreEqual(creadorId, cluster.CreadorId);
+}
+
+[TestMethod]
+[ExpectedException(typeof(ArgumentException))]
+public void Constructor_ConCreadorIdInvalido_LanzaExcepcion()
+{
+    // Arrange
+    var catalogo = new Catalogo { Id = 1, Titulo = "Electrónica" };
+    var items = new List<Item>
+    {
+        new Item { Id = 1, Titulo = "A", Descripcion = "Desc A", Catalogo = catalogo, Precio = 100, Stock = 10 },
+        new Item { Id = 2, Titulo = "B", Descripcion = "Desc B", Catalogo = catalogo, Precio = 100, Stock = 10 }
+    };
+
+    // Act & Assert
+    var cluster = new Cluster(items, 0);
+}
     
 }
