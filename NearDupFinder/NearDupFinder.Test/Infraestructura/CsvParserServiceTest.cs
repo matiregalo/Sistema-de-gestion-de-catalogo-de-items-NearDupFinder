@@ -29,9 +29,8 @@ namespace ProyectoOb.Infraestructura;
 
             // Ass
             Assert.IsNotNull(result);
-            var lista = result.ToList();
+            var lista = result.Items;
             Assert.AreEqual(2, lista.Count);
-
             Assert.AreEqual(1, lista[0].Id);
             Assert.AreEqual("Titulo1", lista[0].Titulo);
             Assert.AreEqual("Marca1", lista[0].Marca);
@@ -51,9 +50,11 @@ namespace ProyectoOb.Infraestructura;
             // Act
             var result = await _service.ParseItems(stream);
 
+            var lista = result.Items;
+
             // Ass
             Assert.IsNotNull(result);
-            Assert.AreEqual(0, result.Count());
+            Assert.AreEqual(0, lista.Count());
         }
 
         [TestMethod]
@@ -70,7 +71,7 @@ namespace ProyectoOb.Infraestructura;
             var result = await _service.ParseItems(stream);
 
             // Assert
-            var lista = result.ToList();
+            var lista = result.Items;
             Assert.AreEqual(1, lista.Count); 
             Assert.AreEqual(1, lista[0].Id);
         }
@@ -87,7 +88,7 @@ namespace ProyectoOb.Infraestructura;
             var result = await _service.ParseItems(stream);
 
             // Assert
-            var lista = result.ToList();
+            var lista = result.Items;
             Assert.AreEqual(1, lista.Count);
             Assert.IsNull(lista[0].Id);
             Assert.AreEqual("TituloX", lista[0].Titulo);
