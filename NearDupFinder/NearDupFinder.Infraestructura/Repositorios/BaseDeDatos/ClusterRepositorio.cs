@@ -21,6 +21,9 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             
             if (cluster == null)
                 throw new ArgumentNullException(nameof(cluster), "El cluster no puede ser nulo.");
+            //  LOG
+            Console.WriteLine($"DEBUG Agregar: cluster.CreadorId = {cluster.CreadorId}");
+            Console.WriteLine($"DEBUG Agregar: cluster.CatalogoId = {cluster.CatalogoId}");
 
             try
             {
@@ -38,7 +41,14 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 }
                
                 await _context.Clusters.AddAsync(cluster);
+                // LOG
+                var entry = _context.Entry(cluster);
+                Console.WriteLine($"DEBUG Before Save: CreadorId = {entry.Property("CreadorId").CurrentValue}");
+                
                 await _context.SaveChangesAsync();   
+                
+                // ✅ AGREGAR ESTE LOG
+                Console.WriteLine($"DEBUG After Save: cluster.CreadorId = {cluster.CreadorId}");
             }
             catch (DbUpdateException ex)
             {
@@ -51,22 +61,44 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         public async Task Actualizar(Cluster cluster)
         { 
             await using var _context = _contextFactory.CreateDbContext();
-            
+
             if (cluster == null)
                 throw new ArgumentNullException(nameof(cluster), "El cluster no puede ser nulo.");
 
-          
-            var clusterOriginal = await _context.Clusters.FindAsync(cluster.Id);
+            var clusterOriginal = await _context.Clusters
+                .Include(c => c.Canonico)  // ✅ Incluir Canonico para actualizar la referencia
+                .FirstOrDefaultAsync(c => c.Id == cluster.Id);
+
             if (clusterOriginal == null)
             {
                 throw new ItemNotFoundException($"No se encontró el cluster con Id {cluster.Id} para actualizar.");
             }
-            
-            _context.Entry(clusterOriginal).CurrentValues.SetValues(cluster);
+
+            // ✅ Usar reflexión para copiar propiedades con setter privado
+            var entry = _context.Entry(clusterOriginal);
+            entry.CurrentValues.SetValues(cluster);
+
+            // ✅ Copiar explícitamente las propiedades con setter privado
+            entry.Property("CreadorId").CurrentValue = cluster.GetType()
+                .GetProperty("CreadorId")!
+                .GetValue(cluster);
+
+            entry.Property("CatalogoId").CurrentValue = cluster.GetType()
+                .GetProperty("CatalogoId")!
+                .GetValue(cluster);
+
+            // ✅ Actualizar la referencia al Canónico
+            if (clusterOriginal.Canonico?.Id != cluster.Canonico?.Id)
+            {
+                var nuevoCanonigo = await _context.Items.FindAsync(cluster.Canonico.Id);
+                if (nuevoCanonigo != null)
+                {
+                    entry.Reference("Canonico").CurrentValue = nuevoCanonigo;
+                }
+            }
 
             try
             {
-                
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException ex)
@@ -192,6 +224,15 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 .Include(c => c.Miembros)
                 .Where(c => c.CatalogoId == catalogoId)
                 .ToListAsync();
+        }
+        
+        public async Task<Cluster?> ObtenerPorItemCanonicoId(int itemId)
+        {
+            await using var _context = _contextFactory.CreateDbContext();
+            return await _context.Clusters
+                .Include(c => c.Canonico)
+                .Include(c => c.Miembros)
+                .FirstOrDefaultAsync(c => c.Canonico.Id == itemId);
         }
 
      
