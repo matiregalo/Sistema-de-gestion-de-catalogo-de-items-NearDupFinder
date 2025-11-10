@@ -20,7 +20,7 @@ public class CatalagoTest
             string titulo = new string('A', 121);
             CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
             {
-                Catalogo catalogoProductos = new Catalogo(1,"titulo");
+                Catalogo catalogoProductos = new Catalogo(1,titulo);
             });
     
             Assert.AreEqual("El título debe tener entre 1 y 120 caracteres", exception.Message);
