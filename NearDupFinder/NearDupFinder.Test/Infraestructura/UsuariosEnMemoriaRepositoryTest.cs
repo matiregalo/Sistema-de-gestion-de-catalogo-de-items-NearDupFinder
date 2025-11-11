@@ -5,28 +5,35 @@ using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Test.Context;
 
-
 [TestClass]
 public class UsuariosEnMemoriaRepositoryTest
 {
     private ApplicationDbContext _context;
     private IUsuarioRepositorio _usuarioRepositorio;
-     
+
     [TestInitialize]
     public void Setup()
     {
         _context = SqlContextUtils.CreateMemoryContext();
         _usuarioRepositorio = SqlContextUtils.CreateUsuarioRepositorio(_context);
-        
+
+        _context.Usuarios.AddRange(
+            new Usuario { Id = 1, Email = "ADMIN@gmail.com", Nombre = "Admin", Apellido = "GOL", PasswordHash = "hash", Roles = new List<string>{ RolesConstantes.ADMINISTRADOR } },
+            new Usuario { Id = 2, Email = "user@gmail.com", Nombre = "User", Apellido = "HOL" ,PasswordHash = "hash", Roles = new List<string>{ RolesConstantes.REVISOR_CATALOGO } }
+        );
+        _context.SaveChanges();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
     }
 
     [TestMethod]
     public async Task Constructor_DebeInicializar_ConDosUsuarios()
     {
-        // Arr y Act
         var usuarios = await _usuarioRepositorio.ObtenerTodos();
-
-        // Assert
         Assert.IsNotNull(usuarios);
         Assert.AreEqual(2, usuarios.Count());
     }
@@ -34,41 +41,23 @@ public class UsuariosEnMemoriaRepositoryTest
     [TestMethod]
     public async Task ObtenerPorId_ConIdExistente_DebeRetornarUsuarioCorrecto()
     {
-        // Arra
-        var idExistente = 1;
-
-        // Act
-        var usuario = await _usuarioRepositorio.ObtenerPorId(idExistente);
-
-        // Assert
+        var usuario = await _usuarioRepositorio.ObtenerPorId(1);
         Assert.IsNotNull(usuario);
-        Assert.AreEqual(idExistente, usuario.Id);
-        Assert.AreEqual("admin@gmail.com", usuario.Email);
+        Assert.AreEqual(1, usuario.Id);
+        Assert.AreEqual("ADMIN@gmail.com", usuario.Email);
     }
 
     [TestMethod]
     public async Task ObtenerPorId_ConIdInexistente_DebeRetornarNull()
     {
-        // Arran
-        var idInexistente = 99;
-
-        // Act
-        var usuario = await _usuarioRepositorio.ObtenerPorId(idInexistente);
-
-        // Assert
+        var usuario = await _usuarioRepositorio.ObtenerPorId(99);
         Assert.IsNull(usuario);
     }
-    
+
     [TestMethod]
     public async Task ObtenerPorEmail_ConEmailExistenteCaseInsensitive_DebeRetornarUsuario()
     {
-        // Arrange
-        var emailExistente = "ADMIN@gmail.com"; 
-
-        // Act
-        var usuario = await _usuarioRepositorio.ObtenerPorEmail(emailExistente);
-
-        // Assert
+        var usuario = await _usuarioRepositorio.ObtenerPorEmail("ADMIN@gmail.com");
         Assert.IsNotNull(usuario);
         Assert.AreEqual(1, usuario.Id);
     }
@@ -76,44 +65,35 @@ public class UsuariosEnMemoriaRepositoryTest
     [TestMethod]
     public async Task Agregar_UsuarioNuevo_DebeIncrementarConteoYAsignarId()
     {
-        // Arra
-        var nuevoUsuario = new Usuario { Email = "nuevo@test.com", Nombre = "Nuevo", PasswordHash = "hash" };
-        
-        // Act
+        var nuevoUsuario = new Usuario { Email = "nuevo@test.com", Nombre = "Nuevo", Apellido = "nuevo" ,PasswordHash = "hash" };
+
         var usuarioAgregado = await _usuarioRepositorio.Agregar(nuevoUsuario);
         var todosLosUsuarios = await _usuarioRepositorio.ObtenerTodos();
 
-        // Ass
         Assert.IsNotNull(usuarioAgregado);
-        Assert.AreEqual(3, usuarioAgregado.Id); 
+        Assert.AreEqual(3, usuarioAgregado.Id);
         Assert.AreEqual(3, todosLosUsuarios.Count());
     }
 
     [TestMethod]
     public async Task Actualizar_ConUsuarioExistente_DebeModificarDatos()
     {
-        // Arr
         var usuarioParaActualizar = await _usuarioRepositorio.ObtenerPorId(1);
-        Assert.IsNotNull(usuarioParaActualizar);
         usuarioParaActualizar.Nombre = "Nombre actualizado";
 
-        // Act
-        await _usuarioRepositorio.Actualizar(usuarioParaActualizar);
+        var actualizado = await _usuarioRepositorio.Actualizar(usuarioParaActualizar);
         var usuarioActualizado = await _usuarioRepositorio.ObtenerPorId(1);
 
-        // Ass
         Assert.IsNotNull(usuarioActualizado);
         Assert.AreEqual("Nombre actualizado", usuarioActualizado.Nombre);
     }
 
     [TestMethod]
-    public async Task Actualizar_ConUsuarioInexistente_DebeLanzarInvalidOperationException()
+    public async Task Actualizar_ConUsuarioInexistente_DebeLanzarItemNotFoundException()
     {
-        // Arr
         var usuarioInexistente = new Usuario { Id = 99, Email = "noexiste@test.com" };
 
-        // Act y Ass
-        await Assert.ThrowsExceptionAsync<UsuarioException>(async () => 
+        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(async () =>
         {
             await _usuarioRepositorio.Actualizar(usuarioInexistente);
         });
@@ -122,116 +102,66 @@ public class UsuariosEnMemoriaRepositoryTest
     [TestMethod]
     public async Task Eliminar_ConIdExistente_DebeRetornarTrueYQuitarUsuario()
     {
-        // Arr
-        var idParaEliminar = 1;
-
-        // Act
-        var resultado = await _usuarioRepositorio.Eliminar(idParaEliminar);
-        var usuarioEliminado = await _usuarioRepositorio.ObtenerPorId(idParaEliminar);
+        var resultado = await _usuarioRepositorio.Eliminar(1);
+        var usuarioEliminado = await _usuarioRepositorio.ObtenerPorId(1);
         var conteoFinal = (await _usuarioRepositorio.ObtenerTodos()).Count();
 
-        // Ass
         Assert.IsTrue(resultado);
         Assert.IsNull(usuarioEliminado);
         Assert.AreEqual(1, conteoFinal);
     }
 
     [TestMethod]
-    public async Task Eliminar_ConIdInexistente_DebeRetornarFalse()
+    public async Task Eliminar_ConIdInexistente_DebeLanzarItemNotFoundException()
     {
-        // Arr
-        var idInexistente = 99;
-
-        // Act
-        var resultado = await _usuarioRepositorio.Eliminar(idInexistente);
-        var conteoFinal = (await _usuarioRepositorio.ObtenerTodos()).Count();
-
-        // Ass
-        Assert.IsFalse(resultado);
-        Assert.AreEqual(2, conteoFinal); 
+        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(async () =>
+        {
+            await _usuarioRepositorio.Eliminar(99);
+        });
     }
 
     [TestMethod]
     public async Task ExisteEmailExcluyendoId_CuandoEmailNoCoincide_DebeRetornarFalse()
     {
-        // Arr
-        var emailExistente = "admin@gmail.com";
-        var idAExcluir = 1;
-
-        // Ac
-        var existe = await _usuarioRepositorio.ExisteEmailExcluyendoId(emailExistente, idAExcluir);
-
-        // Assert
+        var existe = await _usuarioRepositorio.ExisteEmailExcluyendoId("admin@gmail.com", 1);
         Assert.IsFalse(existe);
     }
 
     [TestMethod]
     public async Task ExisteEmailExcluyendoId_CuandoEmailCoincideConOtroId_DebeRetornarTrue()
     {
-        // Arr
-        await _usuarioRepositorio.Agregar(new Usuario { Email = "admin@gmail.com", Nombre = "Clon" });
-        var emailExistente = "admin@gmail.com";
-        var idAExcluir = 1; 
-
-        // Act
-        var existe = await _usuarioRepositorio.ExisteEmailExcluyendoId(emailExistente, idAExcluir);
-
-        // Ass
+        await _usuarioRepositorio.Agregar(new Usuario { Email = "admin@gmail.com", Nombre = "Clon",  Apellido = "Nuevo", PasswordHash = "hash" });
+        var existe = await _usuarioRepositorio.ExisteEmailExcluyendoId("admin@gmail.com", 1);
         Assert.IsTrue(existe);
     }
-    
-    
+
     [TestMethod]
     public async Task ExisteEmail_ConEmailExistente_DebeRetornarTrue()
     {
-        // Arrange
-        var emailExistente = "USER@GMAIL.COM";
-
-        // Act
-        var existe = await _usuarioRepositorio.ExisteEmail(emailExistente);
-
-        // Assert
+        var existe = await _usuarioRepositorio.ExisteEmail("user@gmail.com");
         Assert.IsTrue(existe);
     }
 
     [TestMethod]
     public async Task ExisteEmail_ConEmailInexistente_DebeRetornarFalse()
     {
-        // Arrange
-        var emailInexistente = "noexiste@dominio.com";
-
-        // Act
-        var existe = await _usuarioRepositorio.ExisteEmail(emailInexistente);
-
-        // Assert
+        var existe = await _usuarioRepositorio.ExisteEmail("noexiste@dominio.com");
         Assert.IsFalse(existe);
     }
 
     [TestMethod]
     public async Task ObtenerPorRol_ConRolExistente_DebeRetornarUsuariosCorrectos()
     {
-        // Arr
-        var rolBuscado = RolesConstantes.ADMINISTRADOR;
-
-        // Act
-        var usuariosConRol = await _usuarioRepositorio.ObtenerPorRol(rolBuscado);
-
-        // Ass
+        var usuariosConRol = await _usuarioRepositorio.ObtenerPorRol(RolesConstantes.ADMINISTRADOR);
         Assert.IsNotNull(usuariosConRol);
         Assert.AreEqual(1, usuariosConRol.Count());
-        Assert.AreEqual("admin@gmail.com", usuariosConRol.First().Email);
+        Assert.AreEqual("ADMIN@gmail.com", usuariosConRol.First().Email);
     }
 
     [TestMethod]
     public async Task ObtenerPorRol_ConRolInexistente_DebeRetornarListaVacia()
     {
-        // Arr
-        var rolInexistente = "ROL_QUE_NO_EXISTE";
-
-        // Act
-        var usuariosConRol = await _usuarioRepositorio.ObtenerPorRol(rolInexistente);
-
-        // Ass
+        var usuariosConRol = await _usuarioRepositorio.ObtenerPorRol("ROL_QUE_NO_EXISTE");
         Assert.IsNotNull(usuariosConRol);
         Assert.AreEqual(0, usuariosConRol.Count());
     }

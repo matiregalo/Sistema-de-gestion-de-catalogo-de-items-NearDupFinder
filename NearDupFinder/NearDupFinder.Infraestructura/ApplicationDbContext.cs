@@ -15,10 +15,7 @@ public class ApplicationDbContext : DbContext
             Database.Migrate();
         }
         
-        if (Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
-        {
-        
-        }
+      
     } 
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Auditoria> Auditorias { get; set; }

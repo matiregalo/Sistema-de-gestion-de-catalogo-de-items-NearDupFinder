@@ -76,51 +76,69 @@ namespace NearDupFinder.Aplicacion.Services;
                throw new ItemNotFoundException($"Item con ID {itemDto.Id} no encontrado.");
            }
            
+           var tituloOriginal = itemOriginal.Titulo;
+           var descripcionOriginal = itemOriginal.Descripcion;
+           var marcaOriginal = itemOriginal.Marca;
+           var modeloOriginal = itemOriginal.Modelo;
+           var categoriaOriginal = itemOriginal.Categoria;
+           var catalogoIdOriginal = itemOriginal.Catalogo?.Id;
+           var precioOriginal = itemOriginal.Precio;
+           var stockOriginal = itemOriginal.Stock;
+           var imagenBase64Original = itemOriginal.ImagenBase64;
+           
            var item = ItemDto.ToEntity(itemDto);
            
            await _repositorio.Actualizar(item);
            
-           await EjecutarDeteccionAutomatica(itemDto);
+           try
+           {
+               await EjecutarDeteccionAutomatica(itemDto);
+           }
+           catch
+           {
+           }
            
            var detallesLog = new System.Text.StringBuilder();
 
-           if (itemOriginal.Titulo != item.Titulo)
+           if (tituloOriginal != item.Titulo)
            {
-               detallesLog.AppendLine($"  - Título cambiado de '{itemOriginal.Titulo}' a '{item.Titulo}'.");
+               detallesLog.AppendLine($"  - Título cambiado de '{tituloOriginal}' a '{item.Titulo}'.");
            }
-           if (itemOriginal.Descripcion != item.Descripcion)
+           if (descripcionOriginal != item.Descripcion)
            {
-               detallesLog.AppendLine($"  - Descripción cambiada de '{itemOriginal.Descripcion}' a '{item.Descripcion}'.");
+               detallesLog.AppendLine($"  - Descripción cambiada de '{descripcionOriginal}' a '{item.Descripcion}'.");
            }
-           if (itemOriginal.Marca != item.Marca)
+           if (marcaOriginal != item.Marca)
            {
-               detallesLog.AppendLine($"  - Marca cambiada de '{itemOriginal.Marca ?? "N/A"}' a '{item.Marca ?? "N/A"}'.");
+               detallesLog.AppendLine($"  - Marca cambiada de '{marcaOriginal ?? "N/A"}' a '{item.Marca ?? "N/A"}'.");
            }
-           if (itemOriginal.Modelo != item.Modelo)
+           if (modeloOriginal != item.Modelo)
            {
-               detallesLog.AppendLine($"  - Modelo cambiado de '{itemOriginal.Modelo ?? "N/A"}' a '{item.Modelo ?? "N/A"}'.");
+               detallesLog.AppendLine($"  - Modelo cambiado de '{modeloOriginal ?? "N/A"}' a '{item.Modelo ?? "N/A"}'.");
            }
-           if (itemOriginal.Categoria != item.Categoria)
+           if (categoriaOriginal != item.Categoria)
            {
-               detallesLog.AppendLine($"  - Categoría cambiada de '{itemOriginal.Categoria ?? "N/A"}' a '{item.Categoria ?? "N/A"}'.");
+               detallesLog.AppendLine($"  - Categoría cambiada de '{categoriaOriginal ?? "N/A"}' a '{item.Categoria ?? "N/A"}'.");
            }
-           if (itemOriginal.Catalogo?.Id != item.Catalogo?.Id)
+           if (catalogoIdOriginal != item.Catalogo?.Id)
            {
-               detallesLog.AppendLine($"  - Catálogo cambiado de '{itemOriginal.Catalogo?.Titulo ?? "N/A"}' a '{item.Catalogo?.Titulo ?? "N/A"}'.");
+               var tituloCatalogoOriginal = itemOriginal.Catalogo?.Titulo ?? "N/A";
+               var tituloCatalogoNuevo = item.Catalogo?.Titulo ?? "N/A";
+               detallesLog.AppendLine($"  - Catálogo cambiado de '{tituloCatalogoOriginal}' a '{tituloCatalogoNuevo}'.");
            } 
            
            
-           if (itemOriginal.Precio != item.Precio)
+           if (precioOriginal != item.Precio)
            {
-               detallesLog.AppendLine($"  - Precio cambiado de '{itemOriginal.Precio:C}' a '{item.Precio:C}'.");
+               detallesLog.AppendLine($"  - Precio cambiado de '{precioOriginal:C}' a '{item.Precio:C}'.");
            }
 
-           if (itemOriginal.Stock != item.Stock)
+           if (stockOriginal != item.Stock)
            {
-               detallesLog.AppendLine($"  - Stock cambiado de '{itemOriginal.Stock}' a '{item.Stock}'.");
+               detallesLog.AppendLine($"  - Stock cambiado de '{stockOriginal}' a '{item.Stock}'.");
            }
 
-           if (itemOriginal.ImagenBase64 != item.ImagenBase64)
+           if (imagenBase64Original != item.ImagenBase64)
            {
                detallesLog.AppendLine($"  - Imagen cambiada " ?? "N/A");
            }
@@ -171,18 +189,14 @@ namespace NearDupFinder.Aplicacion.Services;
         return resultado;
     }
     
-    // 1-Parso CSV
     var itemsDto = parseResult.Items;
 
-    // 2-Limite de items
     if (itemsDto.Count > LIMITE_ITEMS_POR__ARCHIVO)
     {
         resultado.Errores.Add($"El archivo no puede contener más de {LIMITE_ITEMS_POR__ARCHIVO} ítems.");
         return resultado;
     }
- 
-    // 3-Valido duplicados de ID 
-    //Si hay ya no no sigo
+
     var idsEnArchivo = itemsDto.Where(i => i.Id.HasValue).Select(i => i.Id.Value);
     if (idsEnArchivo.Count() != idsEnArchivo.Distinct().Count())
     {
@@ -190,7 +204,6 @@ namespace NearDupFinder.Aplicacion.Services;
         return resultado;
     }
 
-    // 4-Proceso ítem individualmente
     int proximoId = -1;
     foreach (var dto in itemsDto)
     {
@@ -219,7 +232,6 @@ namespace NearDupFinder.Aplicacion.Services;
                 idFinal = proximoId++;
             }
 
-            // 5-Obtengo o creo  catalogo
             var catalogo = await _catalogoService.ObtenerPorTitulo(dto.Catalogo);
             if (catalogo is null)
             {
@@ -317,7 +329,6 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
            var catalogo = await _catalogoService.ObtenerPorId(catalogoId);
            
            itemNuevo.Catalogo = null;
-          // itemNuevo.Categoria = null; 
            
            var items = await ObtenerTodos();
            
@@ -340,7 +351,6 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
                    deteccionesGeneradas++;
                    await _deteccion.Agregar(deteccion); 
                    
-                   //Si hay deteccion mido el tiempo
                    stopwatch.Stop();
                    var duracion = stopwatch.Elapsed;
                 

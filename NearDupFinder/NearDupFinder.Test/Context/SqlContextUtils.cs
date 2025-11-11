@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
@@ -12,7 +13,9 @@ namespace NearDupFinder.Test.Context
         {
             var optionsBuilder = new DbContextOptionsBuilder<ApplicationDbContext>();
             optionsBuilder.UseInMemoryDatabase(Guid.NewGuid().ToString());
-            return new ApplicationDbContext(optionsBuilder.Options);
+            optionsBuilder.ConfigureWarnings(warnings => 
+                warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning));
+            return new NonDisposingDbContext(optionsBuilder.Options);
         }
         public static IDbContextFactory<ApplicationDbContext> CreateDbContextFactory(ApplicationDbContext context)
         {
@@ -72,7 +75,6 @@ namespace NearDupFinder.Test.Context
             return new DeteccionRepositorio(contextFactory);
         }
 
-        // Implementaciones internas de las factories
         private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>
         {
             private readonly ApplicationDbContext _context;
@@ -88,7 +90,29 @@ namespace NearDupFinder.Test.Context
             }
         }
         
-        // NUEVA: Factory COMPLETA para tests que necesitan múltiples servicios
+        private class NonDisposingDbContext : ApplicationDbContext
+        {
+            public NonDisposingDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
+            {
+            }
+
+            protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+            {
+                base.OnConfiguring(optionsBuilder);
+                optionsBuilder.ConfigureWarnings(warnings => 
+                    warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning));
+            }
+
+            public override void Dispose()
+            {
+            }
+
+            public override ValueTask DisposeAsync()
+            {
+                return ValueTask.CompletedTask;
+            }
+        }
+        
         private class TestCompleteRepositoryFactory : IRepositorioFactory
         {
             private readonly ICatalogoRepositorio _catalogoRepositorio;
@@ -123,4 +147,9 @@ namespace NearDupFinder.Test.Context
         }
     }
 }
-    
+
+
+
+
+
+

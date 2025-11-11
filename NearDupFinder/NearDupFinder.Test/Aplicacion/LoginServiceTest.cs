@@ -33,8 +33,7 @@ public class LoginServiceTests
     [TestMethod]
     public async Task Autenticar_ConUsuarioEnBD_DebeRetornarUsuario()
     {
-        // Arrange
-        var email = "test@ejemplo.com";
+       var email = "test@ejemplo.com";
         var password = "clave123";
         var apellido = "Gomez";
         var nombre = "Juan";
@@ -43,10 +42,8 @@ public class LoginServiceTests
         _context.Usuarios.Add(new Usuario { Nombre=nombre,Apellido =apellido,Email = email, PasswordHash = hash });
         await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _loginService.Autenticar(email, password);
+       var resultado = await _loginService.Autenticar(email, password);
 
-        // Assert
         Assert.IsNotNull(resultado);
         Assert.AreEqual(email, resultado.Usuario.Email);
     }
@@ -54,8 +51,7 @@ public class LoginServiceTests
     [TestMethod]
     public async Task Autenticar_ConPasswordIncorrecto_DebeRetornarNull()
     {
-        // Arrange
-        var email = "test@ejemplo.com";
+      var email = "test@ejemplo.com";
         var password = "clave123";
         var apellido = "Gomez";
         var nombre = "Juan";
@@ -64,10 +60,8 @@ public class LoginServiceTests
         _context.Usuarios.Add(new Usuario {Nombre=nombre,Apellido =apellido, Email = email, PasswordHash = hash });
         await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _loginService.Autenticar(email, "incorrecta");
+       var resultado = await _loginService.Autenticar(email, "incorrecta");
 
-        // Assert
         Assert.IsNull(resultado);
     }
 }

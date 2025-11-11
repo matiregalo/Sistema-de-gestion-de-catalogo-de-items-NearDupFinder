@@ -62,7 +62,7 @@ public class ItemServiceTests
             Categoria = "Electronica",
             Catalogo = _catalogoDePrueba,
             Stock=0,
-            Precio = 0
+            Precio = 100
         };
         _itemDePrueba = new Item
         {
@@ -74,7 +74,7 @@ public class ItemServiceTests
             Categoria = "Electronica",
             Catalogo = _catalogoDePrueba,
             Stock=0,
-            Precio = 0
+            Precio = 100
         };
     }
 #region Agregar Tests
@@ -82,11 +82,8 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Agregar_ConItemValido_DebeLlamarRepositorioDeteccionYAuditoria()
     {
-        // Arrange
-        // Act
         await _itemService.Agregar(_itemDePruebaDto);
 
-        // Assert
         var itemGuardado = await _itemRepositorio.ObtenerPorId(_itemDePruebaDto.Id);
         Assert.IsNotNull(itemGuardado);
         Assert.AreEqual(_itemDePruebaDto.Titulo, itemGuardado.Titulo);
@@ -103,13 +100,10 @@ public class ItemServiceTests
     [TestMethod]
     public async Task ObtenerPorId_DebeLlamarRepositorio()
     {
-        // Arrange
         await _itemRepositorio.Agregar(_itemDePrueba);
 
-        // Act
         var result = await _itemService.ObtenerPorId(1);
 
-        // Assert
         Assert.IsNotNull(result);
         Assert.AreEqual(1, result.Id);
     }
@@ -117,13 +111,10 @@ public class ItemServiceTests
     [TestMethod]
     public async Task ObtenerTodos_DebeLlamarRepositorio()
     {
-        // Arrange
         await _itemRepositorio.Agregar(_itemDePrueba);
 
-        // Act
         var result = await _itemService.ObtenerTodos();
 
-        // Assert
         Assert.AreEqual(1, result.Count());
     }
 
@@ -134,7 +125,6 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Actualizar_CuandoItemNoExiste_DebeLanzarItemNotFoundException()
     {
-        // Act & Assert
         await Assert.ThrowsExceptionAsync<ItemNotFoundException>(
             () => _itemService.Actualizar(_itemDePruebaDto));
     }
@@ -142,7 +132,8 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Actualizar_ConCambiosEnItem_DebeAuditarCambios()
     {
-        // Arrange
+        await _repositorioFactory.CrearCatalogoRepositorio().Agregar(_catalogoDePrueba);
+        
         var itemOriginal = new Item 
         { 
             Id = 1, 
@@ -155,20 +146,19 @@ public class ItemServiceTests
         
         await _itemRepositorio.Agregar(itemOriginal);
         
+        var catalogoCompleto = new Catalogo { Id = _catalogoDePrueba.Id, Titulo = _catalogoDePrueba.Titulo };
         var itemEditado = new ItemDto
         { 
             Id = 1, 
             Titulo = "Laptop Nueva", 
             Descripcion = "Modelo nuevo", 
-            Catalogo = _catalogoDePrueba, 
+            Catalogo = catalogoCompleto, 
             Precio = 10, 
             Stock = 1 
         };
 
-        // Act
         await _itemService.Actualizar(itemEditado);
 
-        // Assert
         var itemActualizado = await _itemRepositorio.ObtenerPorId(1);
         Assert.AreEqual("Laptop Nueva", itemActualizado.Titulo);
         
@@ -185,7 +175,6 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Eliminar_CuandoItemNoExiste_DebeLanzarItemNotFoundException()
     {
-        // Act & Assert
         await Assert.ThrowsExceptionAsync<ItemNotFoundException>(
             () => _itemService.Eliminar(99));
     }
@@ -193,13 +182,10 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Eliminar_ConItemValido_DebeLlamarRepositorioYAuditoria()
     {
-        // Arrange
         await _itemRepositorio.Agregar(_itemDePrueba);
 
-        // Act
         await _itemService.Eliminar(1);
 
-        // Assert
         var itemEliminado = await _itemRepositorio.ObtenerPorId(1);
         Assert.IsNull(itemEliminado);
         
@@ -215,17 +201,14 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Importar_ConMasDe15Items_DebeRetornarError()
     {
-        // Arrange
         var listaDto = Enumerable.Range(1, 16).Select(i => new ItemCsvDto()).ToList();
         var csvParseResult = new CsvParseResult();
         csvParseResult.Items.AddRange(listaDto);
 
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(csvParseResult);
         
-        // Act
         var resultado = await _itemService.ImportarItemsDesdeCsv(new MemoryStream());
 
-        // Assert
         Assert.IsFalse(resultado.Exitoso);
         Assert.AreEqual("El archivo no puede contener más de 15 ítems.", resultado.Errores.First());
     }
@@ -233,7 +216,6 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Importar_ConIDsDuplicadosEnArchivo_DebeRetornarError()
     {
-        // Arrange
         var listaDto = new List<ItemCsvDto>
         {
             new ItemCsvDto { Id = 1, Titulo = "A" },
@@ -243,10 +225,8 @@ public class ItemServiceTests
         csvParseResult.Items.AddRange(listaDto);
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(csvParseResult);
         
-        // Act
         var resultado = await _itemService.ImportarItemsDesdeCsv(new MemoryStream());
 
-        // Assert
         Assert.IsFalse(resultado.Exitoso);
         Assert.AreEqual("El archivo CSV contiene IDs duplicados.", resultado.Errores.First());
     }
@@ -254,7 +234,6 @@ public class ItemServiceTests
     [TestMethod]
     public async Task Importar_ConCamposObligatoriosVacios_DebeRegistrarErrorYContinuar()
     {
-        // Arrange
         var listaDto = new List<ItemCsvDto>
         {
             new ItemCsvDto { Titulo = "", Descripcion = "Desc", Catalogo = "Cat", Precio = 10, Stock = 1 }, 
@@ -264,10 +243,8 @@ public class ItemServiceTests
         csvParseResult.Items.AddRange(listaDto);
         _mockCsvParser.Setup(p => p.ParseItems(It.IsAny<Stream>())).ReturnsAsync(csvParseResult);
         
-        // Act
         var resultado = await _itemService.ImportarItemsDesdeCsv(new MemoryStream());
 
-        // Assert
         Assert.IsTrue(resultado.Exitoso);
         Assert.AreEqual(1, resultado.ItemsImportados);
         Assert.AreEqual(1, resultado.Errores.Count);
@@ -281,14 +258,13 @@ public class ItemServiceTests
     [TestMethod]
     public async Task ReducirStock_CuandoCantidadValida_DecrementaStockYLlamaRepositorio()
     {
-        // Arrange
-        _itemDePruebaDto.Stock = 10;
+        await _repositorioFactory.CrearCatalogoRepositorio().Agregar(_catalogoDePrueba);
+        
+        _itemDePrueba.Stock = 10;
         await _itemRepositorio.Agregar(_itemDePrueba);
 
-        // Act
         await _itemService.ReducirStock(1, 3);
 
-        // Assert
         var itemActualizado = await _itemRepositorio.ObtenerPorId(1);
         Assert.AreEqual(7, itemActualizado.Stock);
     }
@@ -296,10 +272,8 @@ public class ItemServiceTests
     [TestMethod]
     public async Task ReducirStock_CuandoCantidadEsCeroOLess_DebeLanzarArgumentException()
     {
-        // Arrange
         await _itemRepositorio.Agregar(_itemDePrueba);
 
-        // Act & Assert
         await Assert.ThrowsExceptionAsync<ArgumentException>(
             () => _itemService.ReducirStock(1, -5));
     }
@@ -307,11 +281,9 @@ public class ItemServiceTests
     [TestMethod]
     public async Task ReducirStock_CuandoStockInsuficiente_DebeLanzarInvalidOperationException()
     {
-        // Arrange
         _itemDePruebaDto.Stock = 2;
         await _itemRepositorio.Agregar(_itemDePrueba);
 
-        // Act & Assert
         await Assert.ThrowsExceptionAsync<InvalidOperationException>(
             () => _itemService.ReducirStock(1, 5));
     }

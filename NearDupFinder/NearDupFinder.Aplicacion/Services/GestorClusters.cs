@@ -35,7 +35,7 @@ public class GestorClusters
             }
             else
             {
-                UnirClusters(itemA, itemB);
+                await UnirClusters(itemA, itemB);
             }
         }
         
@@ -127,12 +127,14 @@ public class GestorClusters
             var cluster = await _repositorio.ObtenerPorId(clusterId.Value);
             if (cluster == null) return;
             
-           // cluster.Miembros.Remove(item);
            await  _repositorio.RemoverItemDeCluster(item.Id);
+           
+           cluster = await _repositorio.ObtenerPorId(clusterId.Value);
+           if (cluster == null) return; 
             
             if (cluster.Miembros.Count < 2)
             {
-                var miembros = cluster.Miembros.ToList();;
+                var miembros = cluster.Miembros.ToList();
                 foreach (var miembro in miembros)
                 {
                     await _repositorio.RemoverItemDeCluster(miembro.Id);
