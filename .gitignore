@@ -87,3 +87,8 @@ UpgradeLog*.XML
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+
+# Archivos de base de datos locales
+*.mdf
+*.ldf
