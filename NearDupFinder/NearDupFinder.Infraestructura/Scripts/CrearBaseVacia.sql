@@ -1,6 +1,6 @@
 USE [master]
 GO
-/****** Object:  Database [NearDupFinderDB]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Database [NearDupFinderDB]    Script Date: 11/11/2025 19:00:18 ******/
 CREATE DATABASE [NearDupFinderDB]
  CONTAINMENT = NONE
  ON  PRIMARY 
@@ -84,7 +84,7 @@ ALTER DATABASE [NearDupFinderDB] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, C
 GO
 USE [NearDupFinderDB]
 GO
-/****** Object:  Table [dbo].[__EFMigrationsHistory]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[__EFMigrationsHistory]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -98,7 +98,7 @@ CREATE TABLE [dbo].[__EFMigrationsHistory](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Auditorias]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[Auditorias]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -115,7 +115,7 @@ CREATE TABLE [dbo].[Auditorias](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Catalogos]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[Catalogos]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -130,14 +130,14 @@ CREATE TABLE [dbo].[Catalogos](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Clusters]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[Clusters]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 CREATE TABLE [dbo].[Clusters](
 	[Id] [int] IDENTITY(1,1) NOT NULL,
-	[CanonicoId] [int] NOT NULL,
+	[CanonicoId] [int] NULL,
 	[CatalogoId] [int] NOT NULL,
  CONSTRAINT [PK_Clusters] PRIMARY KEY CLUSTERED 
 (
@@ -145,7 +145,7 @@ CREATE TABLE [dbo].[Clusters](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Detecciones]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[Detecciones]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -170,7 +170,7 @@ CREATE TABLE [dbo].[Detecciones](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Items]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[Items]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -194,7 +194,7 @@ CREATE TABLE [dbo].[Items](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Usuarios]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Table [dbo].[Usuarios]    Script Date: 11/11/2025 19:00:18 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -213,25 +213,25 @@ CREATE TABLE [dbo].[Usuarios](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
-/****** Object:  Index [IX_Clusters_CanonicoId]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Index [IX_Clusters_CanonicoId]    Script Date: 11/11/2025 19:00:18 ******/
 CREATE NONCLUSTERED INDEX [IX_Clusters_CanonicoId] ON [dbo].[Clusters]
 (
 	[CanonicoId] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
-/****** Object:  Index [IX_Detecciones_CatalogoId]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Index [IX_Detecciones_CatalogoId]    Script Date: 11/11/2025 19:00:18 ******/
 CREATE NONCLUSTERED INDEX [IX_Detecciones_CatalogoId] ON [dbo].[Detecciones]
 (
 	[CatalogoId] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
-/****** Object:  Index [IX_Items_CatalogoId]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Index [IX_Items_CatalogoId]    Script Date: 11/11/2025 19:00:18 ******/
 CREATE NONCLUSTERED INDEX [IX_Items_CatalogoId] ON [dbo].[Items]
 (
 	[CatalogoId] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 GO
-/****** Object:  Index [IX_Items_ClusterId]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Index [IX_Items_ClusterId]    Script Date: 11/11/2025 19:00:18 ******/
 CREATE NONCLUSTERED INDEX [IX_Items_ClusterId] ON [dbo].[Items]
 (
 	[ClusterId] ASC
@@ -239,7 +239,7 @@ CREATE NONCLUSTERED INDEX [IX_Items_ClusterId] ON [dbo].[Items]
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [IX_Usuarios_Email]    Script Date: 11/11/2025 10:56:31 ******/
+/****** Object:  Index [IX_Usuarios_Email]    Script Date: 11/11/2025 19:00:18 ******/
 CREATE UNIQUE NONCLUSTERED INDEX [IX_Usuarios_Email] ON [dbo].[Usuarios]
 (
 	[Email] ASC
@@ -247,7 +247,6 @@ CREATE UNIQUE NONCLUSTERED INDEX [IX_Usuarios_Email] ON [dbo].[Usuarios]
 GO
 ALTER TABLE [dbo].[Clusters]  WITH CHECK ADD  CONSTRAINT [FK_Clusters_Items_CanonicoId] FOREIGN KEY([CanonicoId])
 REFERENCES [dbo].[Items] ([Id])
-ON DELETE CASCADE
 GO
 ALTER TABLE [dbo].[Clusters] CHECK CONSTRAINT [FK_Clusters_Items_CanonicoId]
 GO
@@ -264,6 +263,7 @@ ALTER TABLE [dbo].[Items] CHECK CONSTRAINT [FK_Items_Catalogos_CatalogoId]
 GO
 ALTER TABLE [dbo].[Items]  WITH CHECK ADD  CONSTRAINT [FK_Items_Clusters_ClusterId] FOREIGN KEY([ClusterId])
 REFERENCES [dbo].[Clusters] ([Id])
+ON DELETE SET NULL
 GO
 ALTER TABLE [dbo].[Items] CHECK CONSTRAINT [FK_Items_Clusters_ClusterId]
 GO
