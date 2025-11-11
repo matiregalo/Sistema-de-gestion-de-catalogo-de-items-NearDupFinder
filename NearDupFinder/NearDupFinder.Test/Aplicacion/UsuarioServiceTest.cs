@@ -20,12 +20,13 @@ using NearDupFinder.Test.Context;
 public class UsuarioServiceTests
 {
     private ApplicationDbContext _context;
-    private UsuarioRepositorio _usuarioRepositorio;
+    private IUsuarioRepositorio _usuarioRepositorio;
     private IAuditoriaService _auditoriaFake;
     private IRepositorioFactory _repositorioFactory;
     private UsuarioService _usuarioService;
     private IDbContextFactory<ApplicationDbContext> _contextFactory;
-
+    
+    
     private UsuarioDto _usuarioDtoDePrueba;
     private Usuario _usuarioDePrueba;
     private UsuarioDto _usuarioRegistroDtoDePrueba;
@@ -34,9 +35,9 @@ public class UsuarioServiceTests
     public void Setup()
     {
         _context = SqlContextUtils.CreateMemoryContext();
-        _usuarioRepositorio = new UsuarioRepositorio(_context);
+        _usuarioRepositorio = SqlContextUtils.CreateUsuarioRepositorio(_context);
         _auditoriaFake = new AuditoriaServiceFake();
-        _repositorioFactory = new RepositorioFactory(_context, _contextFactory);
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
         _usuarioService = new UsuarioService(_auditoriaFake, _repositorioFactory);
 
         _usuarioDePrueba = new Usuario

@@ -1,150 +1,126 @@
-﻿using Moq;
+﻿using NearDupFinder.Aplicacion.DTOs;
 using NearDupFinder.Aplicacion.Services;
+using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
+using NearDupFinder.Test.Context;
 
 namespace ProyectoOb.Aplicacion;
 
 [TestClass]
 public class ServicioEstadosDuplicacionTest
 {
-    private Mock<IDeteccionRepositorio> _mockDeteccionRepo;
-        private Mock<IClusterRepositorio> _mockClusterRepo; 
-        private GestorClusters _gestorClusters; 
-        private EstadoDuplicacionServiceService _serviceService;
+    private IDeteccionRepositorio _deteccionRepositorio;
+    private IClusterRepositorio _clusterRepositorio;
+    private GestorClusters _gestorClusters;
+    private EstadoDuplicacionServiceService _estadoDuplicacionServiceService;
+    private IRepositorioFactory _repositoryFactory;
+    private ApplicationDbContext _context;
+    private IItemRepositorio _itemRepositorio;
+    private ICatalogoRepositorio _catalogoRepositorio;
 
-        [TestInitialize]
-        public void Setup()
-        {
-            _mockDeteccionRepo = new Mock<IDeteccionRepositorio>();
-            _mockClusterRepo = new Mock<IClusterRepositorio>(); 
-            
-            
-            _gestorClusters = new GestorClusters(_mockClusterRepo.Object);
-            
-            _serviceService = new EstadoDuplicacionServiceService(
-                _mockDeteccionRepo.Object, 
-                _gestorClusters);
-        }
+    [TestInitialize]
+    public void Setup()
+    {
+        _context = SqlContextUtils.CreateMemoryContext();
+        _repositoryFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _clusterRepositorio = SqlContextUtils.CreateClusterRepositorio(_context);
+        _deteccionRepositorio = SqlContextUtils.CreateDeteccionRepositorio(_context);
+        _itemRepositorio = SqlContextUtils.CreateItemRepositorio(_context);
+        _catalogoRepositorio = _repositoryFactory.CrearCatalogoRepositorio();
+        
+        _gestorClusters = new GestorClusters(_clusterRepositorio);
+        _estadoDuplicacionServiceService =
+            new EstadoDuplicacionServiceService(_deteccionRepositorio, _gestorClusters);
+    }
 
-        [TestMethod]
-        public async Task ObtenerEstadoItem_ItemEnCluster_RetornaEnCluster()
-        {
-            // Arrange
-            var item = new Item { Id = 1, Titulo = "Test Item" };
-            
-            
-            _mockClusterRepo
-                .Setup(r => r.ObtenerClusterIdPorItem(1))
-                .Returns(10); // Retorna un ID de cluster cualquiera (ej: 10)
-            
-            _mockDeteccionRepo
-                .Setup(r => r.TieneDeteccionesPendientes(1))
-                .ReturnsAsync(false);
+    [TestMethod]
+    public async Task ObtenerEstadoItem_ItemEnCluster_RetornaEnCluster()
+    {
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+        await _catalogoRepositorio.Agregar(catalogo);
+        
+        var item = new Item { Id = 1, Titulo = "Test Item", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item);
+        
+        var item2 = new Item { Id = 2, Titulo = "Test Item 2", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item2);
+        
+        var cluster = new Cluster(new List<Item> { item, item2 });
+        await _clusterRepositorio.Agregar(cluster);
 
-            // Act
-            var resultado = await _serviceService.ObtenerEstadoItem(item);
+        var itemDto = ItemDto.FromEntity(item);
 
-            // Assert
-            Assert.AreEqual("En clúster", resultado);
-        }
+        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
 
-        [TestMethod]
-        public async Task ObtenerEstadoItem_ItemConDeteccionesPendientes_RetornaConCandidatos()
-        {
-            // Arrange
-            var item = new Item { Id = 1, Titulo = "Test Item" };
-            
-            
-            _mockClusterRepo
-                .Setup(r => r.ObtenerClusterIdPorItem(1))
-                .Returns((int?)null); // Retorna null = no está en ningún cluster
-            
-            _mockDeteccionRepo
-                .Setup(r => r.TieneDeteccionesPendientes(1))
-                .ReturnsAsync(true);
+        Assert.AreEqual("En clúster", resultado);
+    }
 
-            // Act
-            var resultado = await _serviceService.ObtenerEstadoItem(item);
+    [TestMethod]
+    public async Task ObtenerEstadoItem_ItemConDeteccionesPendientes_RetornaConCandidatos()
+    {
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+        await _catalogoRepositorio.Agregar(catalogo);
+        
+        var item = new Item { Id = 1, Titulo = "Test Item", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item);
+        
+        var item2 = new Item { Id = 2, Titulo = "Test Item 2", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item2);
+        
+        var deteccion = new Deteccion(item, item2);
+        await _deteccionRepositorio.Agregar(deteccion);
 
-            // Assert
-            Assert.AreEqual("Con candidatos", resultado);
-        }
+        var itemDto = ItemDto.FromEntity(item);
 
-        [TestMethod]
-        public async Task ObtenerEstadoItem_ItemSinClusterNiDetecciones_RetornaSinCandidatos()
-        {
-            // Arrange
-            var item = new Item { Id = 1, Titulo = "Test Item" };
-            
-            // Item NO está en cluster
-            _mockClusterRepo
-                .Setup(r => r.ObtenerClusterIdPorItem(1))
-                .Returns((int?)null);
-            
-            _mockDeteccionRepo
-                .Setup(r => r.TieneDeteccionesPendientes(1))
-                .ReturnsAsync(false);
+        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
 
-            // Act
-            var resultado = await _serviceService.ObtenerEstadoItem(item);
+        Assert.AreEqual("Con candidatos", resultado);
+    }
 
-            // Assert
-            Assert.AreEqual("Sin candidatos", resultado);
-        }
+    [TestMethod]
+    public async Task ObtenerEstadoItem_ItemSinClusterNiDetecciones_RetornaSinCandidatos()
+    {
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+        await _catalogoRepositorio.Agregar(catalogo);
+        
+        var item = new Item { Id = 1, Titulo = "Test Item", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item);
 
-        [TestMethod]
-        public async Task ObtenerEstadoItem_PrioridadClusterSobreDetecciones_RetornaEnCluster()
-        {
-            // Arrange
-            var item = new Item { Id = 1, Titulo = "Test Item" };
-            
-            // ⬅️ Item SÍ está en cluster
-            _mockClusterRepo
-                .Setup(r => r.ObtenerClusterIdPorItem(1))
-                .Returns(10);
-            
-            // Y también tiene detecciones pendientes
-            _mockDeteccionRepo
-                .Setup(r => r.TieneDeteccionesPendientes(1))
-                .ReturnsAsync(true);
+        var itemDto = ItemDto.FromEntity(item);
 
-            // Act
-            var resultado = await _serviceService.ObtenerEstadoItem(item);
+        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
 
-            // Assert
-            Assert.AreEqual("En clúster", resultado);
-        }
+        Assert.AreEqual("Sin candidatos", resultado);
+    }
 
-        [TestMethod]
-        public async Task ObtenerEstadoItem_VerificaOrdenDeEvaluacion()
-        {
-            // Arrange
-            var item = new Item { Id = 1 };
-            
-            _mockClusterRepo
-                .Setup(r => r.ObtenerClusterIdPorItem(1))
-                .Returns((int?)null);
-            
-            _mockDeteccionRepo
-                .Setup(r => r.TieneDeteccionesPendientes(1))
-                .ReturnsAsync(false);
+    [TestMethod]
+    public async Task ObtenerEstadoItem_PrioridadClusterSobreDetecciones_RetornaEnCluster()
+    {
+        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
+        await _catalogoRepositorio.Agregar(catalogo);
+        
+        var item = new Item { Id = 1, Titulo = "Test Item", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item);
+        
+        var item2 = new Item { Id = 2, Titulo = "Test Item 2", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item2);
+        
+        var item3 = new Item { Id = 3, Titulo = "Test Item 3", Descripcion = "Desc", Precio = 100, Stock = 0, Catalogo = catalogo };
+        await _itemRepositorio.Agregar(item3);
+        
+        var cluster = new Cluster(new List<Item> { item, item2 });
+        await _clusterRepositorio.Agregar(cluster);
+        
+        var deteccion = new Deteccion(item, item3);
+        await _deteccionRepositorio.Agregar(deteccion);
 
-            // Act
-            await _serviceService.ObtenerEstadoItem(item);
+        var itemDto = ItemDto.FromEntity(item);
 
-            // Assert - Verificar que se llaman los métodos del repositorio
-            _mockClusterRepo.Verify(
-                r => r.ObtenerClusterIdPorItem(1), 
-                Times.Once,
-                "Debe verificar si el item pertenece a un cluster");
-            
-            _mockDeteccionRepo.Verify(
-                r => r.TieneDeteccionesPendientes(1), 
-                Times.Once,
-                "Debe verificar si hay detecciones pendientes");
-        }
-    
+        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
+
+        Assert.AreEqual("En clúster", resultado);
+    }
 }
-    

@@ -1,5 +1,6 @@
 using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Aplicacion.Services;
@@ -31,7 +32,15 @@ public class DeteccionService:IDeteccionService
 
     public async Task ConfirmarDeteccion(int deteccionId)
     {
-        var deteccion = await _deteccion.ObtenerPorId(deteccionId);
+        Deteccion? deteccion;
+        try
+        {
+            deteccion = await _deteccion.ObtenerPorId(deteccionId);
+        }
+        catch (ItemNotFoundException)
+        {
+            return;
+        }
        
         if (deteccion == null)
         {
@@ -55,7 +64,15 @@ Se confirmó la detección de duplicado entre:
 
     public async Task DescartarDeteccion(int deteccionId)
     {
-        var deteccion = await _deteccion.ObtenerPorId(deteccionId);
+        Deteccion? deteccion;
+        try
+        {
+            deteccion = await _deteccion.ObtenerPorId(deteccionId);
+        }
+        catch (ItemNotFoundException)
+        {
+            return;
+        }
       
         if (deteccion == null) 
             return;

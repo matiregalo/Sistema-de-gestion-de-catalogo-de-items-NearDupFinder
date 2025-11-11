@@ -1,138 +1,344 @@
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Authorization;
 using Moq;
+using NearDupFinder.Aplicacion;
+using NearDupFinder.Aplicacion.DTOs;
 using NearDupFinder.Aplicacion.Interfaces;
-using NearDupFinder.Dominio;
+using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Test.Context;
+using ProyectoOb;
+
+namespace NearDupFinder.Test;
+using NearDupFinder.Dominio;
+ 
 using NearDupFinder.Infraestructura.Repositorios;
 
-
 [TestClass]
-public class ItemEnMemoriaRepositoryTests
+public class ItemEnMemoriaRepositoryTest
 {
-    private Mock<IDeteccionRepositorio> _mockDeteccion;
-    private ItemEnMemoriaRepository _repositorio;
-
+    private IItemRepositorio _itemRepositorio;
+    private Catalogo catalogoTest;
+    private IDeteccionRepositorio _deteccionRepositorio;
+    private IRepositorioFactory _repositorioFactory;
+    private ApplicationDbContext _context;
+    private ICatalogoRepositorio _catalogoRepositorio;
+    
+    private IItemService _itemService;
+    private IAuditoriaService auditoriaService; 
+    private ICatalogoService catalogoService; 
+    private ICsvParserService csvParserService;
+ 
+    
+    
     [TestInitialize]
     public void Setup()
     {
-        _mockDeteccion = new Mock<IDeteccionRepositorio>();
-        _repositorio = new ItemEnMemoriaRepository(_mockDeteccion.Object);
+        _context = SqlContextUtils.CreateMemoryContext();
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _itemRepositorio = SqlContextUtils.CreateItemRepositorio(_context);
+        _deteccionRepositorio = SqlContextUtils.CreateDeteccionRepositorio(_context);
+        _catalogoRepositorio = _repositorioFactory.CrearCatalogoRepositorio();
+        
+        _context.Database.EnsureDeleted();
+        _context.Database.EnsureCreated();
+    
+        catalogoTest = new Catalogo 
+        { 
+            Titulo = "Catalogo Test",
+            Descripcion = "Test"
+        };
+    }
+    
+    private async Task<Catalogo> ObtenerOCrearCatalogo()
+    {
+        if (catalogoTest.Id > 0)
+        {
+            return catalogoTest;
+        }
+        
+        await _catalogoRepositorio.Agregar(catalogoTest);
+        return catalogoTest;
+    }
+    #region add
+    
+    [TestMethod]
+    public async Task AddItemValido()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        
+        var item = new Item
+        {
+            Titulo = "Producto Test",
+            Descripcion = "Descripcion Test",
+            Catalogo = catalogo,
+            Precio = 10,
+            Stock = 1,
+        };
+
+        Assert.AreEqual(0, item.Id);
+
+        await _itemRepositorio.Agregar(item);
+        var itemAgregado = await _itemRepositorio.ObtenerPorId(item.Id);
+
+        Assert.IsNotNull(itemAgregado);
+        Assert.AreEqual(1, item.Id); 
+        Assert.AreEqual(item.Titulo, itemAgregado.Titulo);
     }
 
     [TestMethod]
-    public async Task Eliminar_ConIdExistente_DebeEliminarElItemYLlamarAlRepositorioDeDeteccion()
+    public async Task Add_DosItems_IdsConsecutivos()
     {
-        // Arrange
-        var itemParaEliminar = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = new Catalogo(), Precio = 10, Stock = 1 };
-        await _repositorio.Agregar(itemParaEliminar); 
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        item2.Titulo = "Producto 2";
 
-        // Act
-        await _repositorio.Eliminar(1);
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+        
+        var todos = await _itemRepositorio.ObtenerTodos();
 
-        // Assert
-        var itemEliminado = await _repositorio.ObtenerPorId(1);
-        Assert.IsNull(itemEliminado, "El ítem no fue eliminado correctamente.");
+        Assert.AreEqual(1, item1.Id);
+        Assert.AreEqual(2, item2.Id);
+        Assert.AreEqual(2, todos.Count());
+    }
+    
+    [TestMethod]
+    public async Task Add_ItemDespuesDeDelete_ReutilizaIdsCorrectamente()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+
+        await _itemRepositorio.Agregar(item1); 
+        await _itemRepositorio.Agregar(item2); 
+
+        await _itemRepositorio.Eliminar(item1.Id);
+
+        var item3 = CrearItemValido(catalogo);
+        await _itemRepositorio.Agregar(item3); 
+
+        Assert.AreEqual(3, item3.Id);
+    }
+    
+    [TestMethod]
+    public async Task ItemNoExistenteNull()
+    {
+        var item = await _itemRepositorio.ObtenerPorId(999);
+        Assert.IsNull(item);
+    }
+
+    [TestMethod]
+    public async Task ItemsListaVacia()
+    {
+        var items = await _itemRepositorio.ObtenerTodos();
+        Assert.IsNotNull(items);
+        Assert.AreEqual(0, ((List<Item>)items).Count);
+    }
+    
+    [TestMethod]
+    public async Task Add_ItemConTituloNull()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        
+        var item = new Item
+        {
+            Titulo = null, 
+            Descripcion = "Descripcion valida",
+            Catalogo = catalogo,
+            Precio = 10,
+            Stock = 1
+        };
+
        
-        _mockDeteccion.Verify(d => d.EliminarDeteccionesPorItemId(1), Times.Once);
-    }
+        var excepcion = await Assert.ThrowsExceptionAsync<InvalidItemException>(async () => await _itemRepositorio.Agregar(item));
 
-    
-    [TestMethod]
-    public async Task ExisteId_CuandoElIdExiste_DebeRetornarTrue()
-    {
-        // Arrange
-        var item = new Item { Titulo = "Test Item", Descripcion = "Test Desc", Catalogo = new Catalogo(), Precio = 10, Stock = 1 };
-        await _repositorio.Agregar(item);
-
-        // Act
-        var resultado = await _repositorio.ExisteId(1);
-
-        // Assert
-        Assert.IsTrue(resultado, "El método debería haber devuelto true porque el ID existe.");
-    }
-
-    [TestMethod]
-    public async Task ExisteId_CuandoElIdNoExiste_DebeRetornarFalse()
-    {
-        // Arrange
-        int idInexistente = 999;
-
-        // Act
-        var resultado = await _repositorio.ExisteId(idInexistente);
-
-        // Assert
-        Assert.IsFalse(resultado, "El método debería haber devuelto false porque el ID no existe.");
+        Assert.AreEqual("El titulo es obligatorio",excepcion.Message);
     }
     
     [TestMethod]
-    public async Task Eliminar_ConIdInexistente_DebeLanzarItemNotFoundException()
+    public async Task Add_ItemConDescripcionVacia()
     {
-        // Arrange
-        int idInexistente = 999;
+        var catalogo = await ObtenerOCrearCatalogo();
+        
+        var item = new Item
+        {
+            Titulo = "Título valido",
+            Descripcion = "", 
+            Catalogo = catalogo,
+            Precio = 10,
+            Stock = 1
+        };
 
-        // Act & Assert
-        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(
-            () => _repositorio.Eliminar(idInexistente)
-        );
+        var excepcion = await Assert.ThrowsExceptionAsync<InvalidItemException>(async () => await _itemRepositorio.Agregar(item));
+
+        Assert.AreEqual("La descripcion es obligatorio", excepcion.Message);
     }
     
-    [TestMethod]
-    public async Task ObtenerSiguienteId_CuandoElRepositorioEstaVacio_DebeRetornar1()
-    {
-        // Arra
-
-        // Act
-        var siguienteId = await _repositorio.ObtenerSiguienteId();
-
-        // Assert
-        Assert.AreEqual(1, siguienteId, "El primer ID debe ser 1.");
-    }
-
-    [TestMethod]
-    public async Task ObtenerSiguienteId_CuandoElRepositorioTieneItems_DebeRetornarMaxIdMasUno()
-    {
-        // Arrange
-        await _repositorio.Agregar(new Item { Titulo = "A", Descripcion = "A", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
-        await _repositorio.Agregar(new Item { Titulo = "B", Descripcion = "B", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
-        await _repositorio.Agregar(new Item { Titulo = "C", Descripcion = "C", Catalogo = new Catalogo() , Precio = 10, Stock = 1});
-
-        // Act
-        var siguienteId = await _repositorio.ObtenerSiguienteId();
-
-        // Assert
-        Assert.AreEqual(4, siguienteId, "El siguiente ID debe ser el máximo ID existente + 1.");
-    }
     
     [TestMethod]
-    public async Task ExisteItemConCatalogo_CuandoUnItemUsaElCatalogo_DebeRetornarTrue()
+    public async Task Add_ItemConCatalogoNull()
     {
-        // Arrange
-        var catalogoEnUso = new Catalogo { Id = 5 };
-        var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoEnUso , Precio = 10, Stock = 1};
-        await _repositorio.Agregar(item);
+        var item = new Item
+        {
+            Titulo = "Titulo valido",
+            Descripcion = "Descripcion valida",
+            Catalogo = null,
+            Precio = 10,
+            Stock = 1
+        };
 
-        // Act
-        var resultado = await _repositorio.ExisteItemConCatalogo(5);
+       
+        var excepcion = await Assert.ThrowsExceptionAsync<InvalidItemException>(async () => await _itemRepositorio.Agregar(item));
 
-        // Assert
-        Assert.IsTrue(resultado, "Debería encontrar que el catálogo está en uso.");
+        Assert.AreEqual("El catalogo es obligatorio",excepcion.Message);
+    }
+    #endregion
+    #region update
+    [TestMethod]
+    public async Task Update_ItemExistente_DebeActualizarse()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item = CrearItemValido(catalogo);
+        await _itemRepositorio.Agregar(item);
+            
+        
+        item.Titulo = "Título Actualizado";
+        item.Descripcion = "Descripción Actualizada";
+        await  _itemRepositorio.Actualizar(item);
+            
+        
+        var itemActualizado = await  _itemRepositorio.ObtenerPorId(item.Id);
+        Assert.AreEqual("Título Actualizado", itemActualizado.Titulo);
+        Assert.AreEqual("Descripción Actualizada", itemActualizado.Descripcion);
     }
 
     [TestMethod]
-    public async Task ExisteItemConCatalogo_CuandoNingunItemUsaElCatalogo_DebeRetornarFalse()
+    public async Task Update_ItemNoExiste_DebeLanzarExcepcion()
     {
-        // Arrange
-        var catalogoExistente = new Catalogo { Id = 5 };
-        var item = new Item { Titulo = "Test", Descripcion = "Test", Catalogo = catalogoExistente , Precio = 10, Stock = 1};
-        await _repositorio.Agregar(item);
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item = CrearItemValido(catalogo);
+        
+        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(async () => await _itemRepositorio.Actualizar(item));
+    }
+    #endregion 
+    
+    
+    #region delete
+    [TestMethod]
+    public async Task Delete_ItemExistente_DebeEliminarse()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item = CrearItemValido(catalogo);
+        await _itemRepositorio.Agregar(item);
+        await _itemRepositorio.Eliminar(item.Id);
+        
+        var itemEliminado = await _itemRepositorio.ObtenerPorId(item.Id);
+        Assert.IsNull(itemEliminado);
+    }
 
-        int idCatalogoNoEnUso = 10;
+    [TestMethod]
+    public async Task Delete_ItemNoExiste_DebeLanzarExcepcion()
+    {
+        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(async () => await _itemRepositorio.Eliminar(999));
+    }
 
-        // Act
-        var resultado = await _repositorio.ExisteItemConCatalogo(idCatalogoNoEnUso);
+    [TestMethod]
+    public async Task Delete_DebeReducirCantidad()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        item2.Titulo = "Producto 2";
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+        await _itemRepositorio.Eliminar(item1.Id);
+        var items = await _itemRepositorio.ObtenerTodos();
+        Assert.AreEqual(1, items.Count());
+        Assert.AreEqual(item2.Id, items.First().Id);
+    }
 
-        // Assert
-        Assert.IsFalse(resultado, "No debería encontrar ítems para un catálogo que no está en uso.");
+   
+    
+    #endregion 
+    
+    private Item CrearItemValido(Catalogo catalogo = null)
+    {
+        return new Item
+        {
+            Titulo = "Producto Test",
+            Descripcion = "Descripción Test",
+            Catalogo = catalogo ?? catalogoTest,
+            Precio = 10,
+            Stock = 1,
+        };
+    }
+     
+    [TestMethod]
+    public async Task Add_ItemConSimilitudAlta_DebeCrearDeteccion()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+       
+        var mockRepo = new Mock<IAuditoriaRepositorio>();
+        var mockAuthStateProvider = new Mock<AuthenticationStateProvider>();
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+
+        var userEmail = "usuario.logueado@test.com";
+        var claims = new[] { new Claim(ClaimTypes.Email, userEmail) };
+        var identity = new ClaimsIdentity(claims, "TestAuthentication");
+        var claimsPrincipal = new ClaimsPrincipal(identity);
+        var authState = new AuthenticationState(claimsPrincipal);
+        
+        mockAuthStateProvider
+            .Setup(x => x.GetAuthenticationStateAsync())
+            .ReturnsAsync(authState);
+
+        auditoriaService = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
+        catalogoService = new CatalogoService(_repositorioFactory);
+        _itemService = new ItemService(_repositorioFactory, auditoriaService, csvParserService, catalogoService, _deteccionRepositorio);
+
+        
+        var item1 = new Item()
+        {
+            Titulo = "iPhone 13 128GB Negro",
+            Descripcion = "Smartphone Apple 128GB color negro",
+            Marca = "Apple",
+            Modelo = "13 128GB",
+            Catalogo = catalogo,
+            Precio = 10,
+            Stock = 1,
+        };
+
+        var item2 = new Item
+        {
+            Titulo = "iPhone 13 128GB Negro",
+            Descripcion = "Teléfono Apple 128GB color negro", 
+            Marca = "Apple",
+            Modelo = "13 128GB",
+            Catalogo = catalogo,
+            Precio = 10,
+            Stock = 1,
+        };
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+
+        var itemDto1 = ItemDto.FromEntity(item1);
+        var itemDto2 = ItemDto.FromEntity(item2);
+
+
+        await _itemService.EjecutarDeteccionAutomatica(itemDto1);
+        await _itemService.EjecutarDeteccionAutomatica(itemDto2);
+        
+        var lista = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(2,lista.Count());
+        var deteccion = lista.First();
+        Assert.AreEqual("Pendiente", deteccion.Estado);
+        Assert.IsTrue(deteccion.Score >= 0.60);
     }
 }
+    

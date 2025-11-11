@@ -59,15 +59,15 @@ public class ClusterTest
             Catalogo = catalogo,
             ImagenBase64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD",
             Precio = 5,
-            StockMinimo = 0
+            StockMinimo = 1
         };
             
         var cluster = new Cluster(new List<Item> { item1, item2 });
 
-        cluster.ActualizarCanonico("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADASDADAEDDSAD", 6, 1 );
+        cluster.ActualizarCanonico("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADASDADAEDDSAD", 6, 0 );
         Assert.AreEqual(6, cluster.Canonico.Precio);
         Assert.AreEqual("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAADASDADAEDDSAD", cluster.Canonico.ImagenBase64);
-        Assert.AreEqual(1, cluster.Canonico.StockMinimo);
+        Assert.AreEqual(0, cluster.Canonico.StockMinimo);
 
     }
     //test faltantes

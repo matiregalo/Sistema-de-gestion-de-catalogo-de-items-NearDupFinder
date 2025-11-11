@@ -9,10 +9,13 @@ public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
-        if (Database.ProviderName != "Microsoft.EntityFrameworkCore.InMemory")
+
+        if (!Database.IsInMemory())
         {
-        
+            Database.Migrate();
         }
+        
+      
     } 
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Auditoria> Auditorias { get; set; }

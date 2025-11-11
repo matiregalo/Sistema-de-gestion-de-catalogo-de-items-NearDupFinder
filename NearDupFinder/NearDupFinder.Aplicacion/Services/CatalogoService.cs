@@ -11,6 +11,9 @@ public class CatalogoService: ICatalogoService
 
         public CatalogoService(IRepositorioFactory fabrica)
         {
+            if (fabrica == null)
+                throw new ArgumentNullException(nameof(fabrica));
+            
             _repositorio = fabrica.CrearCatalogoRepositorio();
         }
 

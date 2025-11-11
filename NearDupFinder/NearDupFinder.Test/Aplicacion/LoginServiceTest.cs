@@ -12,8 +12,11 @@ using NearDupFinder.Test.Context;
 [TestClass]
 public class LoginServiceTests
 {
+    private IUsuarioRepositorio _usuarioRepositorio;
+
+    private IRepositorioFactory _repositorioFactory;
+
     private ApplicationDbContext _context;
-    private UsuarioRepositorio _repo;
     private Seguridad _seguridad;
     private LoginService _loginService;
 
@@ -21,16 +24,16 @@ public class LoginServiceTests
     public void Setup()
     {
         _context = SqlContextUtils.CreateMemoryContext();
-        _repo = new UsuarioRepositorio(_context);
-        _seguridad = new Seguridad(_repo);
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _usuarioRepositorio = SqlContextUtils.CreateUsuarioRepositorio(_context);
+        _seguridad = new Seguridad(_usuarioRepositorio);
         _loginService = new LoginService(_seguridad);
     }
 
     [TestMethod]
     public async Task Autenticar_ConUsuarioEnBD_DebeRetornarUsuario()
     {
-        // Arrange
-        var email = "test@ejemplo.com";
+       var email = "test@ejemplo.com";
         var password = "clave123";
         var apellido = "Gomez";
         var nombre = "Juan";
@@ -39,10 +42,8 @@ public class LoginServiceTests
         _context.Usuarios.Add(new Usuario { Nombre=nombre,Apellido =apellido,Email = email, PasswordHash = hash });
         await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _loginService.Autenticar(email, password);
+       var resultado = await _loginService.Autenticar(email, password);
 
-        // Assert
         Assert.IsNotNull(resultado);
         Assert.AreEqual(email, resultado.Usuario.Email);
     }
@@ -50,8 +51,7 @@ public class LoginServiceTests
     [TestMethod]
     public async Task Autenticar_ConPasswordIncorrecto_DebeRetornarNull()
     {
-        // Arrange
-        var email = "test@ejemplo.com";
+      var email = "test@ejemplo.com";
         var password = "clave123";
         var apellido = "Gomez";
         var nombre = "Juan";
@@ -60,10 +60,8 @@ public class LoginServiceTests
         _context.Usuarios.Add(new Usuario {Nombre=nombre,Apellido =apellido, Email = email, PasswordHash = hash });
         await _context.SaveChangesAsync();
 
-        // Act
-        var resultado = await _loginService.Autenticar(email, "incorrecta");
+       var resultado = await _loginService.Autenticar(email, "incorrecta");
 
-        // Assert
         Assert.IsNull(resultado);
     }
 }
