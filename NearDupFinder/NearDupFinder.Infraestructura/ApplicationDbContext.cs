@@ -8,14 +8,7 @@ namespace NearDupFinder.Infraestructura;
 public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
-    {
-
-        if (!Database.IsInMemory())
-        {
-            Database.Migrate();
-        }
-        
-      
+    { 
     } 
     public DbSet<Usuario> Usuarios { get; set; }
     public DbSet<Auditoria> Auditorias { get; set; }
@@ -44,5 +37,17 @@ public class ApplicationDbContext : DbContext
     
             entity.HasIndex(u => u.Email).IsUnique();
         });
+        
+        modelBuilder.Entity<Cluster>()
+            .HasOne(c => c.Canonico)
+            .WithMany()
+            .HasForeignKey(c => c.CanonicoId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Item>()
+            .HasOne(i => i.Cluster)
+            .WithMany(c => c.Miembros)
+            .HasForeignKey(i => i.ClusterId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -108,18 +108,30 @@
             try
             {
                 _verificado = true;  
-
             
                 bool hayDatos = await DatosService.HayDatosCargadosAsync();
 
+                
                 if (!hayDatos)
                 { 
-                    await JS.InvokeVoidAsync("swalInterop.showLoading", "Generando datos de prueba...", "Por favor espere un momento.");
-                    await DatosService.CargarDatosDePruebaAsync();
-                    await JS.InvokeVoidAsync("Swal.close");  
-                    await JS.InvokeVoidAsync("Swal.fire", "Datos cargados", "Se han generado los datos de prueba correctamente.", "success");
+                    bool confirmar = await JS.InvokeAsync<bool>(
+                        "swalInterop.showConfirm",
+                        "Sin datos cargados",
+                        "No se encontraron datos en el sistema. ¿Desea generar datos de prueba automáticamente?",
+                        "Sí, generar datos"
+                    );
 
-                
+                    if (confirmar)
+                    {
+                        await JS.InvokeVoidAsync("swalInterop.showLoading", "Generando datos de prueba...", "Por favor espere un momento...");
+                        await DatosService.CargarDatosDePruebaAsync();
+                        await JS.InvokeVoidAsync("Swal.close");
+                        await JS.InvokeVoidAsync("Swal.fire", "Datos cargados", "Se han generado los datos de prueba correctamente.", "success");
+                    }
+                    else
+                    {
+                        await JS.InvokeVoidAsync("Swal.fire", "Acción cancelada", "No se generaron datos de prueba.", "info");
+                    }
                 }
             }
             catch (Exception ex)
