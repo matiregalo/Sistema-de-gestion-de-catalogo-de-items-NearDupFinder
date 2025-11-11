@@ -530,6 +530,13 @@
     {
         try
         {
+            if (precioCanonico == null || stockMinimo == null)
+            {
+                await JS.InvokeVoidAsync("swalInterop.showError", "Datos incompletos",
+                    "Debes ingresar el precio y el stock mínimo antes de confirmar la fusión.");
+                return;
+            }
+
             // Actualizar imagen, stock mínimo y precio
             await ClusterService.ActualizarCanonico(
                 clusterComparar.Canonico.Id,
