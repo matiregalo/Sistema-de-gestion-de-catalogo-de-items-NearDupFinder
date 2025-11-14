@@ -1,11 +1,15 @@
-﻿using NearDupFinder.Dominio.Exceptions;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using NearDupFinder.Dominio.Exceptions;
 
 namespace NearDupFinder.Dominio.Entidades;
 
 public class Cluster
 {
     public int Id { get; set; }
-    public Item Canonico { get; private set; }
+    
+    public int? CanonicoId { get; set; }  
+    public Item? Canonico { get; set; }
+ 
     public List<Item> Miembros { get; set; }
     public int CatalogoId { get; private set; }
     public int CreadorId { get; private set; }

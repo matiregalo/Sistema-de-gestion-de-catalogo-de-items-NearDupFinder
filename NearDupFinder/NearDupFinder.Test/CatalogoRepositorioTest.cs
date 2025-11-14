@@ -1,101 +1,104 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Test.Context;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System;
+using System.Threading.Tasks;
+using NearDupFinder.Infraestructura;
 
- 
 [TestClass]
 public class CatalogoRepositorioTest
 {
-    [TestMethod]
-    public async Task crearCatalogo()
+    private ICatalogoRepositorio _catalogoRepositorio;
+    private ApplicationDbContext _context;
+
+    [TestInitialize]
+    public void Setup()
     {
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-        Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
-        await catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
-        var lista = await catalogoRepositorio.GetAll();
-        
-        Assert.AreEqual(1, lista.Count);
-        Assert.AreEqual(nuevoCatalogoProducto, lista[0]);
+        _context = SqlContextUtils.CreateMemoryContext();
+        _catalogoRepositorio = SqlContextUtils.CreateCatalogoRepositorio(_context);
     }
 
     [TestMethod]
-    public void AgregaCatalogoNull_ArgumentNullException()
+    public async Task CrearCatalogo_DeberiaAgregarCorrectamente()
     {
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-        ArgumentNullException exception = Assert.ThrowsException<ArgumentNullException>(() =>
-        {
-            catalogoRepositorio.AddCatalogo(null);
-        });
-        Assert.AreEqual("Value cannot be null. (Parameter 'catalogo')", exception.Message);
+        var nuevoCatalogo = new Catalogo(1, "titulo", "descripcion");
+        await _catalogoRepositorio.Agregar(nuevoCatalogo);
+
+        var lista = await _catalogoRepositorio.ObtenerTodos();
+
+        Assert.AreEqual(1, lista.Count);
+        Assert.AreEqual("titulo", lista[0].Titulo);
+        Assert.AreEqual("descripcion", lista[0].Descripcion);
     }
+
     [TestMethod]
-    public void RemoveCatalogoNoExiste_CatalogoProductosException()
+    public void AgregaCatalogoNull_DeberiaLanzarArgumentNullException()
     {
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-        Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
-        CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
+        var ex = Assert.ThrowsExceptionAsync<ArgumentNullException>(async () =>
         {
-            catalogoRepositorio.Remove(nuevoCatalogoProducto);
-        });
-        Assert.AreEqual("El catálogo no existe.", exception.Message);
+            await _catalogoRepositorio.Agregar(null);
+        }).Result;
+
+        Assert.AreEqual("catalogo", ex.ParamName);
     }
+
     [TestMethod]
-    public async Task RemoveCatalogoExiste()
+    public void EliminarCatalogoNoExistente_DeberiaLanzarItemNotFoundException()
     {
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-        Catalogo nuevoCatalogoProducto = new Catalogo("titulo", "descripcion");
-        await catalogoRepositorio.AddCatalogo(nuevoCatalogoProducto);
-        await catalogoRepositorio.Remove(nuevoCatalogoProducto);
-        var lista = await catalogoRepositorio.GetAll();
+        var ex = Assert.ThrowsExceptionAsync<ItemNotFoundException>(async () =>
+        {
+            await _catalogoRepositorio.Eliminar(999);
+        }).Result;
+
+        StringAssert.Contains(ex.Message, "No se encontró el catálogo");
+    }
+
+    [TestMethod]
+    public async Task EliminarCatalogoExistente_DeberiaEliminarCorrectamente()
+    {
+        var nuevoCatalogo = new Catalogo(1, "titulo", "descripcion");
+        await _catalogoRepositorio.Agregar(nuevoCatalogo);
+
+        await _catalogoRepositorio.Eliminar(nuevoCatalogo.Id);
+        var lista = await _catalogoRepositorio.ObtenerTodos();
+
         Assert.AreEqual(0, lista.Count);
     }
-    [TestMethod]
-    public async Task UpdateCatalogo_ValoresValidos_DeberiaActualizar()
-    {
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-        Catalogo catalogo = new Catalogo("titulo", "descripcion");
-        
-        await catalogoRepositorio.AddCatalogo(catalogo);
-        catalogo.Actualizar("titulo nuevo","descripcion nueva");
-        await catalogoRepositorio.Update(catalogo);
 
-        var lista = await catalogoRepositorio.GetAll();
-        
+    [TestMethod]
+    public async Task ActualizarCatalogo_ValoresValidos_DeberiaActualizar()
+    {
+        var catalogo = new Catalogo(1, "titulo", "descripcion");
+        await _catalogoRepositorio.Agregar(catalogo);
+
+        catalogo.Actualizar("titulo nuevo", "descripcion nueva");
+        await _catalogoRepositorio.Actualizar(catalogo);
+
+        var lista = await _catalogoRepositorio.ObtenerTodos();
+
         Assert.AreEqual("titulo nuevo", lista[0].Titulo);
         Assert.AreEqual("descripcion nueva", lista[0].Descripcion);
     }
-    
-    
+
     [TestMethod]
-    public async Task ObtenerPorTitulo_CuandoElTituloExiste_DebeRetornarElCatalogo()
+    public async Task ObtenerPorTitulo_CuandoExiste_DeberiaRetornarCatalogo()
     {
-        // Arrange
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-        var catalogoExistente = new Catalogo { Titulo = "Catálogo de Electrónica", Descripcion = "Test" };
-        await catalogoRepositorio.AddCatalogo(catalogoExistente);
+        var catalogoExistente = new Catalogo(1, "Electrónica", "Test");
+        await _catalogoRepositorio.Agregar(catalogoExistente);
 
-        var tituloABuscar = "Catálogo de Electrónica";
+        var resultado = await _catalogoRepositorio.ObtenerPorTitulo("Electrónica");
 
-        // Act
-        var resultado = await catalogoRepositorio.ObtenerPorTitulo(tituloABuscar);
-
-        // Assert
-        Assert.IsNotNull(resultado, "El catálogo no debería ser nulo porque el título existe.");
-        Assert.AreEqual(tituloABuscar, resultado.Titulo, "El título del catálogo encontrado no coincide con el buscado.");
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual("Electrónica", resultado.Titulo);
     }
 
     [TestMethod]
-    public async Task ObtenerPorTitulo_CuandoElTituloNoExiste_DebeRetornarNull()
+    public async Task ObtenerPorTitulo_CuandoNoExiste_DeberiaRetornarNull()
     {
-        // Arrange
-        var tituloInexistente = "Título que no existe";
-        CatalogoEnMemoriaRepositorio catalogoRepositorio = new CatalogoEnMemoriaRepositorio();
-
-        // Act
-        var resultado = await catalogoRepositorio.ObtenerPorTitulo(tituloInexistente);
-
-        // Assert
-        Assert.IsNull(resultado, "El resultado debería ser nulo porque el título no existe en el repositorio.");
+        var resultado = await _catalogoRepositorio.ObtenerPorTitulo("Inexistente");
+        Assert.IsNull(resultado);
     }
-    
 }

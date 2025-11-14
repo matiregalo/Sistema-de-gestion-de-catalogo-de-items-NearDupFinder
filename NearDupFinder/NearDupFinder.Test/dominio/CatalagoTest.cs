@@ -9,7 +9,7 @@ public class CatalagoTest
     {
         CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
         {
-            Catalogo catalogoProductos = new Catalogo("");
+            Catalogo catalogoProductos = new Catalogo(1,"");
         });
 
         Assert.AreEqual("El título es obligatorio", exception.Message);
@@ -20,7 +20,7 @@ public class CatalagoTest
             string titulo = new string('A', 121);
             CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
             {
-                Catalogo catalogoProductos = new Catalogo(titulo);
+                Catalogo catalogoProductos = new Catalogo(1,titulo);
             });
     
             Assert.AreEqual("El título debe tener entre 1 y 120 caracteres", exception.Message);
@@ -28,7 +28,7 @@ public class CatalagoTest
         [TestMethod]
         public void CatalogoProductos_TituloValido_SinDescripcion()
         {
-            Catalogo catalogoProductos = new Catalogo("Producto válido");
+            Catalogo catalogoProductos = new Catalogo(1, "Producto válido");
             Assert.AreEqual("Producto válido", catalogoProductos.Titulo);
             Assert.IsNull(catalogoProductos.Descripcion);
         }
@@ -36,7 +36,7 @@ public class CatalagoTest
         [TestMethod]
         public void CatalogoProductos_DescOpc()
         {
-            Catalogo catalogoProductos = new Catalogo("Mi producto", "Detalle del producto");
+            Catalogo catalogoProductos = new Catalogo(1, "Mi producto", "Detalle del producto");
             Assert.AreEqual("Mi producto", catalogoProductos.Titulo);
             Assert.AreEqual("Detalle del producto", catalogoProductos.Descripcion);
         }
@@ -48,7 +48,7 @@ public class CatalagoTest
                 string titulo = new string('A', 100);
                 CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
                 {
-                    Catalogo catalogoProductos = new Catalogo(titulo, descripcion);
+                    Catalogo catalogoProductos = new Catalogo(1, titulo, descripcion);
                 });
         
                 Assert.AreEqual("La descripción no puede exceder 400 caracteres", exception.Message);
@@ -58,7 +58,7 @@ public class CatalagoTest
                 {
                     string descripcion = new string('D', 40);
                     string titulo = new string('A', 100);
-                        Catalogo catalogoProductos = new Catalogo(titulo, descripcion);
+                        Catalogo catalogoProductos = new Catalogo(1, titulo, descripcion);
                         catalogoProductos.Actualizar("titulo", "descripción");
             
                     Assert.AreEqual(catalogoProductos.Titulo, "titulo");
@@ -69,7 +69,7 @@ public class CatalagoTest
                 {
                     string descripcion = new string('D', 40);
                     string titulo = new string('A', 100);
-                    Catalogo catalogoProductos = new Catalogo(titulo, descripcion);
+                    Catalogo catalogoProductos = new Catalogo(1, titulo, descripcion);
                     string tituloNuevo = new string('A', 121);
                     CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
                     {
@@ -83,7 +83,7 @@ public class CatalagoTest
                 {
                     string descripcion = new string('D', 40);
                     string titulo = new string('A', 100);
-                    Catalogo catalogoProductos = new Catalogo(titulo, descripcion);
+                    Catalogo catalogoProductos = new Catalogo(1, titulo, descripcion);
                     string descNueva = new string('A', 4001);
                     CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
                     {
@@ -97,7 +97,7 @@ public class CatalagoTest
                 {
                     string descripcion = new string('D', 40);
                     string titulo = new string('A', 100);
-                    Catalogo catalogoProductos = new Catalogo(titulo, descripcion);
+                    Catalogo catalogoProductos = new Catalogo(1, titulo, descripcion);
                     string tituloNuevo = "";
                     CatalogoException exception = Assert.ThrowsException<CatalogoException>(() =>
                     {

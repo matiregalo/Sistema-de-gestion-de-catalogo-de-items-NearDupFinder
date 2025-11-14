@@ -19,7 +19,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             _clusterRepositorio = clusterRepositorio;
         }
 
-        public async Task Agregar(Item item)
+        public async Task Agregar(Item item) 
         { 
             await using var _context = _contextFactory.CreateDbContext();
             
@@ -33,6 +33,10 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 
                 await _context.Items.AddAsync(item);
                 await _context.SaveChangesAsync();
+            }
+            catch (InvalidItemException)
+            {
+                throw;
             }
             catch (DbUpdateException ex)
             {  
@@ -54,7 +58,9 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
     
     try
     {
-        var existente = await _context.Items.FindAsync(item.Id);
+        var existente = await _context.Items
+            .Include(i => i.Catalogo)
+            .FirstOrDefaultAsync(i => i.Id == item.Id);
         if (existente == null)
         {
             throw new ItemNotFoundException($"Item con ID {item.Id} no encontrado.");
@@ -62,7 +68,26 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
         
         await _deteccion.EliminarDeteccionesPorItemId(item.Id);
       
+        if (item.Catalogo != null && item.Catalogo.Id > 0)
+        {
+            var catalogoReal = await _context.Catalogos.FindAsync(item.Catalogo.Id);
+            if (catalogoReal != null)
+            {
+                existente.Catalogo = catalogoReal;
+            }
+        }
+        
         _context.Entry(existente).CurrentValues.SetValues(item);
+        
+        if (existente.Catalogo == null && item.Catalogo != null && item.Catalogo.Id > 0)
+        {
+            var catalogoReal = await _context.Catalogos.FindAsync(item.Catalogo.Id);
+            if (catalogoReal != null)
+            {
+                existente.Catalogo = catalogoReal;
+            }
+        }
+        
         await _context.SaveChangesAsync();
       
         await transaction.CommitAsync();

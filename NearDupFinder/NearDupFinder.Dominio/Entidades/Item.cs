@@ -1,4 +1,5 @@
-﻿using NearDupFinder.Dominio.Exceptions;
+﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 
 namespace NearDupFinder.Dominio;
 
@@ -19,6 +20,11 @@ public class Item
     public string? ImagenBase64 { get; set; }  
     public decimal Precio { get; set; }        
     public int Stock { get; set; }
+    
+    
+    
+    public int? ClusterId { get; set; }   
+    public Cluster? Cluster { get; set; }  
     
     public void Validar()
     {  

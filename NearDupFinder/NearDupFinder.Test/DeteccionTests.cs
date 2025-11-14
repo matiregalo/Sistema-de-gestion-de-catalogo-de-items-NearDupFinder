@@ -8,6 +8,11 @@ public class DeteccionTests
 {
     private Catalogo catalogoTest;
 
+    [TestInitialize]
+    public void Setup()
+    {
+        catalogoTest = new Catalogo { Id = 1, Titulo = "Catálogo Test" };
+    }
     private Item CrearItemValido(string marca = "", string modelo = "")
     {
         return new Item

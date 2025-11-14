@@ -1,860 +1,504 @@
-﻿using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Entidades;
+﻿using NearDupFinder.Dominio.Entidades;
 using Moq;
+using NearDupFinder.Aplicacion.Servicios;
+using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
+using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
+using NearDupFinder.Test.Context;
 
 namespace NearDupFinder.Test.Dominio;
+
 [TestClass]
 public class GestorClustersTest
 {
-    [TestMethod]
-    public void ConfirmarDuplicadoItemsSinCluster()
+    private Catalogo _catalogo;
+    private IClusterRepositorio _clusterRepositorio;
+    private ApplicationDbContext _context;
+    private GestorClusters _gestor;
+    private IRepositorioFactory _repositoryFactory;
+    private IItemRepositorio _itemRepositorio;
+    private ICatalogoRepositorio _catalogoRepositorio;
+    private bool _catalogoGuardado;
+
+    [TestInitialize]
+    public void Setup()
     {
-        // Arrange
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-            
-        var item1 = new Item
-        {
-            Id = 1,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone",
-            Catalogo = catalogo
-        };
-            
-        var item2 = new Item
-        {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo
-        };
-            
-        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-            
-        // Act
-        gestor.ConfirmarDuplicado(item1, item2);
-            
-        // Assert
-        Assert.IsTrue(gestor.PerteneceACluster(item1));
-        Assert.IsTrue(gestor.PerteneceACluster(item2));
-        Assert.AreEqual(gestor.ObtenerCluster(item1), gestor.ObtenerCluster(item2));
+        _context = SqlContextUtils.CreateMemoryContext();
+        _repositoryFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _clusterRepositorio = SqlContextUtils.CreateClusterRepositorio(_context);
+        _itemRepositorio = SqlContextUtils.CreateItemRepositorio(_context);
+        _catalogoRepositorio = _repositoryFactory.CrearCatalogoRepositorio();
+        _gestor = new GestorClusters(_clusterRepositorio);
+        _catalogoGuardado = false;
+        
+        _context.Database.EnsureDeleted();
+        _context.Database.EnsureCreated();
+        
+        _catalogo = new Catalogo { Titulo = "Test Catalogo" };
     }
-    [TestMethod]
-    public void ConfirmarDuplicadoTransitividadABBCCreaClusterConTresItems()
+
+    private Item CrearItem(int id, string titulo = "iPhone", string descripcion = "Smartphone", 
+                          string marca = null, string modelo = null, string categoria = null, int stock = 0)
     {
-        // Arrange
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-        var itemA = new Item
+        return new Item
         {
-            Id = 1,
-            Titulo = "iPhone",
-            Descripcion = "Smartphone",
-            Catalogo = catalogo
+            Id = 0, 
+            Titulo = titulo,
+            Descripcion = descripcion,
+            Marca = marca,
+            Modelo = modelo,
+            Categoria = categoria,
+            Catalogo = _catalogo,
+            Stock = stock,
+            Precio = 100 
         };
+    }
     
-        var itemB = new Item
+    private async Task<Item> CrearYGuardarItem(int id, string titulo = "iPhone", string descripcion = "Smartphone", 
+                          string marca = null, string modelo = null, string categoria = null, int stock = 0)
+    {
+        if (!_catalogoGuardado)
         {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo
-        };
-    
-        var itemC = new Item
-        {
-            Id = 3,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple 128GB",
-            Catalogo = catalogo
-        };
-    
-        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-        // Act
-        gestor.ConfirmarDuplicado(itemA, itemB); // Cluster {A, B}
-        gestor.ConfirmarDuplicado(itemB, itemC); //  union  {A, B, C}
-    
-        // Assert
-        var cluster = gestor.ObtenerCluster(itemA);
+            await _catalogoRepositorio.Agregar(_catalogo);
+            _catalogoGuardado = true;
+        }
+        
+        var item = CrearItem(id, titulo, descripcion, marca, modelo, categoria, stock);
+        await _itemRepositorio.Agregar(item);
+        return item;
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoItemsSinCluster()
+    {
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        Assert.IsTrue(await _gestor.PerteneceACluster(item1));
+        Assert.IsTrue(await _gestor.PerteneceACluster(item2));
+        var cluster1 = await _gestor.ObtenerCluster(item1);
+        var cluster2 = await _gestor.ObtenerCluster(item2);
+        Assert.IsNotNull(cluster1);
+        Assert.IsNotNull(cluster2);
+        Assert.AreEqual(cluster1.Id, cluster2.Id);
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoTransitividadABBCCreaClusterConTresItems()
+    {
+        var itemA = await CrearYGuardarItem(1, "iPhone");
+        var itemB = await CrearYGuardarItem(2, "iPhone 13", "Smartphone Apple");
+        var itemC = await CrearYGuardarItem(3, "iPhone 13", "Smartphone Apple 128GB");
+
+        await _gestor.ConfirmarDuplicado(itemA, itemB);
+        await _gestor.ConfirmarDuplicado(itemB, itemC);
+
+        var cluster = await _gestor.ObtenerCluster(itemA);
         Assert.IsNotNull(cluster);
         Assert.AreEqual(3, cluster.Miembros.Count);
-        Assert.IsTrue(cluster.Miembros.Contains(itemA));
-        Assert.IsTrue(cluster.Miembros.Contains(itemB));
-        Assert.IsTrue(cluster.Miembros.Contains(itemC));
-    
-        // Todos deben estar en el mismo cluster
-        Assert.AreEqual(cluster, gestor.ObtenerCluster(itemB));
-        Assert.AreEqual(cluster, gestor.ObtenerCluster(itemC));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == itemA.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == itemB.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == itemC.Id));
+        var clusterB = await _gestor.ObtenerCluster(itemB);
+        var clusterC = await _gestor.ObtenerCluster(itemC);
+        Assert.IsNotNull(clusterB);
+        Assert.IsNotNull(clusterC);
+        Assert.AreEqual(cluster.Id, clusterB.Id);
+        Assert.AreEqual(cluster.Id, clusterC.Id);
     }
+
     [TestMethod]
-    public void ExcluirItemMiembroNoCanonicoDeCluster()
+    public async Task ExcluirItemMiembroNoCanonicoDeCluster()
     {
-        // Arrange
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-        var item1 = new Item
-        {
-            Id = 1,
-            Titulo = "iPhone",
-            Descripcion = "Smartphone",
-            Catalogo = catalogo
-        };
-    
-        var item2 = new Item
-        {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple con características",
-            Catalogo = catalogo
-        };
-    
-        var item3 = new Item
-        {
-            Id = 3,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo
-        };
-    
-        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-        gestor.ConfirmarDuplicado(item1, item2);
-        gestor.ConfirmarDuplicado(item2, item3);
-    
-        // Act
-        gestor.ExcluirItem(item1); // Excluir  no-canonico
-    
-        // Assert
-        Assert.IsFalse(gestor.PerteneceACluster(item1));
-        Assert.IsTrue(gestor.PerteneceACluster(item2));
-        Assert.IsTrue(gestor.PerteneceACluster(item3));
-    
-        var cluster = gestor.ObtenerCluster(item2);
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple con características");
+        var item3 = await CrearYGuardarItem(3, descripcion: "Smartphone Apple");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item2, item3);
+
+        await _gestor.ExcluirItem(item1);
+
+        Assert.IsFalse(await _gestor.PerteneceACluster(item1));
+        Assert.IsTrue(await _gestor.PerteneceACluster(item2));
+        Assert.IsTrue(await _gestor.PerteneceACluster(item3));
+
+        var cluster = await _gestor.ObtenerCluster(item2);
         Assert.AreEqual(2, cluster.Miembros.Count);
-        Assert.IsFalse(cluster.Miembros.Contains(item1));
+        Assert.IsFalse(cluster.Miembros.Any(m => m.Id == item1.Id));
     }
+
     [TestMethod]
-    public void ExcluirItemCanonicoDeCluster()
+    public async Task ExcluirItemCanonicoDeCluster()
     {
-        // Arrange
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-        var item1 = new Item
-        {
-            Id = 1,
-            Titulo = "iPhone",
-            Descripcion = "Smartphone corto",
-            Catalogo = catalogo
-        };
-    
-        var item2 = new Item
-        {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple con características extendidas y detalladas",
-            Catalogo = catalogo
-        };
-    
-        var item3 = new Item
-        {
-            Id = 3,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple medio",
-            Catalogo = catalogo
-        };
-    
-        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-        gestor.ConfirmarDuplicado(item1, item2);
-        gestor.ConfirmarDuplicado(item2, item3);
-    
-        var clusterAntes = gestor.ObtenerCluster(item2);
-        Assert.AreEqual(item2, clusterAntes.Canonico); // item2 es canonico
-    
-        // Act
-        gestor.ExcluirItem(item2); // Excluir el canonico
-    
-        // Assert
-        Assert.IsFalse(gestor.PerteneceACluster(item2));
-        Assert.IsTrue(gestor.PerteneceACluster(item1));
-        Assert.IsTrue(gestor.PerteneceACluster(item3));
-    
-        var clusterDespues = gestor.ObtenerCluster(item3);
+        var item1 = await CrearYGuardarItem(1, descripcion: "Smartphone corto");
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple con características extendidas y detalladas");
+        var item3 = await CrearYGuardarItem(3, descripcion: "Smartphone Apple medio");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item2, item3);
+
+        var clusterAntes = await _gestor.ObtenerCluster(item2);
+        Assert.AreEqual(item2.Id, clusterAntes.Canonico.Id);
+
+        await _gestor.ExcluirItem(item2);
+
+        Assert.IsFalse(await _gestor.PerteneceACluster(item2));
+        Assert.IsTrue(await _gestor.PerteneceACluster(item1));
+        Assert.IsTrue(await _gestor.PerteneceACluster(item3));
+
+        var clusterDespues = await _gestor.ObtenerCluster(item3);
         Assert.AreEqual(2, clusterDespues.Miembros.Count);
-        Assert.AreEqual(item3, clusterDespues.Canonico); // item3 es el nuevo canonico
+        Assert.AreEqual(item3.Id, clusterDespues.Canonico.Id);
     }
-    
+
     [TestMethod]
     [ExpectedException(typeof(ArgumentException))]
-    public void ConfirmarDuplicadoItemsDeDiferentesCatalogos_()
+    public async Task ConfirmarDuplicadoItemsDeDiferentesCatalogos_()
     {
-        // Arrange
-        var catalogo1 = new Catalogo { Id = 1, Titulo = "Catálogo Electrónica" };
-        var catalogo2 = new Catalogo { Id = 2, Titulo = "Catálogo Ropa" };
-    
-        var item1 = new Item
-        {
-            Id = 1,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone",
-            Catalogo = catalogo1
-        };
-    
-        var item2 = new Item
-        {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo2 // Catalogo diferente
-        };
-    
-        var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-        // Act - lanzar excepcion
-        gestor.ConfirmarDuplicado(item1, item2);
+        var catalogo2 = new Catalogo { Titulo = "Catálogo Ropa" };
+        await _catalogoRepositorio.Agregar(catalogo2);
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2);
+        item2.Catalogo = catalogo2;
+        await _itemRepositorio.Actualizar(item2);
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
     }
+
     [TestMethod]
-public void ObtenerClusterItemSinCluster()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    var item = new Item
+    public async Task ObtenerClusterItemSinCluster()
     {
-        Id = 1,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    var cluster = gestor.ObtenerCluster(item);
-    
-    // Assert
-    Assert.IsNull(cluster);
-}
+        var item = await CrearYGuardarItem(1);
 
-[TestMethod]
-public void ExcluirItemClusterConDosItems()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var item2 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    gestor.ConfirmarDuplicado(item1, item2);
-    
-    // Act
-    gestor.ExcluirItem(item1);
-    
-    // Assert
-    Assert.IsFalse(gestor.PerteneceACluster(item1));
-    Assert.IsFalse(gestor.PerteneceACluster(item2)); // El cluster se elimino
-    Assert.IsNull(gestor.ObtenerCluster(item2));
-}
+        var cluster = await _gestor.ObtenerCluster(item);
 
-[TestMethod]
-public void FusionarTodosLosCamposDelCanonicoLlenos()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var canonico = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple completo",
-        Marca = "Apple",
-        Modelo = "A2482",
-        Categoria = "Smartphones",
-        Catalogo = catalogo
-    };
-    
-    var miembro = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Marca = "Apple Inc",
-        Modelo = "A2482-B",
-        Categoria = "Teléfonos móviles",
-        Catalogo = catalogo
-    };
-    
-    var miembros = new List<Item> { canonico, miembro };
-    
-    // Act
-    FusionadorItems.Fusionar(canonico, miembros);
-    
-    // Assert
-    Assert.AreEqual("Apple", canonico.Marca); // Mantiene el valor original
-    Assert.AreEqual("A2482", canonico.Modelo);
-    Assert.AreEqual("Smartphones", canonico.Categoria);
-}
-[TestMethod]
-public void ConfirmarDuplicadoCanonicoConCamposVacios()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone Apple con todas las características",
-        Marca = "", // vacio
-        Modelo = "",
-        Categoria = "",
-        Catalogo = catalogo
-    };
-    
-    var item2 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone",
-        Marca = "Apple",
-        Modelo = "A2482",
-        Categoria = "Smartphones",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    gestor.ConfirmarDuplicado(item1, item2);
-    
-    // Assert
-    var cluster = gestor.ObtenerCluster(item1);
-    Assert.AreEqual(item1, cluster.Canonico); // item1 es canonico por descripcion
-    Assert.AreEqual("Apple", cluster.Canonico.Marca); // Fusionado
-    Assert.AreEqual("A2482", cluster.Canonico.Modelo); // Fusionado
-    Assert.AreEqual("Smartphones", cluster.Canonico.Categoria); // Fusionado
-}
-[TestMethod]
-public void ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCorrectamente()
-{
-    // Arrange
-    var catalogo1 = new Catalogo { Id = 1, Titulo = "Electrónica" };
-    var catalogo2 = new Catalogo { Id = 2, Titulo = "Ropa" };
-    
-    var item1Cat1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo1
-    };
-    
-    var item2Cat1 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple",
-        Catalogo = catalogo1
-    };
-    
-    var item1Cat2 = new Item
-    {
-        Id = 3,
-        Titulo = "Remera",
-        Descripcion = "Prenda de vestir",
-        Catalogo = catalogo2
-    };
-    
-    var item2Cat2 = new Item
-    {
-        Id = 4,
-        Titulo = "Remera Nike",
-        Descripcion = "Prenda de vestir deportiva",
-        Catalogo = catalogo2
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    gestor.ConfirmarDuplicado(item1Cat1, item2Cat1);
-    gestor.ConfirmarDuplicado(item1Cat2, item2Cat2);
-    
-    // Act
-    var clustersCat1 = gestor.ObtenerClustersPorCatalogo(1);
-    var clustersCat2 = gestor.ObtenerClustersPorCatalogo(2);
-    
-    // Assert
-    Assert.AreEqual(1, clustersCat1.Count);
-    Assert.AreEqual(1, clustersCat2.Count);
-    Assert.AreEqual(2, gestor.ObtenerTodosClusters().Count);
-}
+        Assert.IsNull(cluster);
+    }
 
-
-[TestMethod]
-[ExpectedException(typeof(ArgumentException))]
-public void ConfirmarDuplicadoItemANulo()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    Item item1 = null;
-    var item2 = new Item
+    [TestMethod]
+    public async Task ExcluirItemClusterConDosItems()
     {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    gestor.ConfirmarDuplicado(item1, item2);
-    
-   
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        await _gestor.ExcluirItem(item1);
+
+        Assert.IsFalse(await _gestor.PerteneceACluster(item1));
+        Assert.IsFalse(await _gestor.PerteneceACluster(item2));
+        Assert.IsNull(await _gestor.ObtenerCluster(item2));
+    }
+
+    [TestMethod]
+    public void FusionarTodosLosCamposDelCanonicoLlenos()
+    {
+        var canonico = CrearItem(1, marca: "Apple", modelo: "A2482", categoria: "Smartphones");
+        var miembro = CrearItem(2, marca: "Apple Inc", modelo: "A2482-B", categoria: "Teléfonos móviles");
+        var miembros = new List<Item> { canonico, miembro };
+
+        FusionadorItems.Fusionar(canonico, miembros);
+
+        Assert.AreEqual("Apple", canonico.Marca);
+        Assert.AreEqual("A2482", canonico.Modelo);
+        Assert.AreEqual("Smartphones", canonico.Categoria);
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoCanonicoConCamposVacios()
+    {
+        var item1 = await CrearYGuardarItem(1, descripcion: "Smartphone Apple con todas las características", 
+                             marca: "", modelo: "", categoria: "");
+        var item2 = await CrearYGuardarItem(2, marca: "Apple", modelo: "A2482", categoria: "Smartphones");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        var cluster = await _gestor.ObtenerCluster(item1);
+        Assert.AreEqual(item1.Id, cluster.Canonico.Id);
+        Assert.AreEqual("Apple", cluster.Canonico.Marca);
+        Assert.AreEqual("A2482", cluster.Canonico.Modelo);
+        Assert.AreEqual("Smartphones", cluster.Canonico.Categoria);
+    }
+
+    [TestMethod]
+    public async Task ObtenerClustersPorCatalogoVariosClustersDiferentesCatalogosFiltraCorrectamente()
+    {
+        var catalogo2 = new Catalogo { Titulo = "Ropa" };
+        await _catalogoRepositorio.Agregar(catalogo2);
+        
+        var item1Cat1 = await CrearYGuardarItem(1);
+        var item2Cat1 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+        
+        var item1Cat2 = await CrearYGuardarItem(3, "Remera", "Prenda de vestir");
+        item1Cat2.Catalogo = catalogo2;
+        await _itemRepositorio.Actualizar(item1Cat2);
+        
+        var item2Cat2 = await CrearYGuardarItem(4, "Remera Nike", "Prenda de vestir deportiva");
+        item2Cat2.Catalogo = catalogo2;
+        await _itemRepositorio.Actualizar(item2Cat2);
+
+        await _gestor.ConfirmarDuplicado(item1Cat1, item2Cat1);
+        await _gestor.ConfirmarDuplicado(item1Cat2, item2Cat2);
+
+        var clustersCat1 = await _gestor.ObtenerClustersPorCatalogo(_catalogo.Id);
+        var clustersCat2 = await _gestor.ObtenerClustersPorCatalogo(catalogo2.Id);
+
+        Assert.AreEqual(1, clustersCat1.Count);
+        Assert.AreEqual(1, clustersCat2.Count);
+        Assert.AreEqual(2, (await _gestor.ObtenerTodosClusters()).Count);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public async Task ConfirmarDuplicadoItemANulo()
+    {
+        Item item1 = null;
+        var item2 = CrearItem(2);
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public async Task ConfirmarDuplicadoItemBNuloLanzaExcepcion()
+    {
+        var item1 = CrearItem(1);
+        Item item2 = null;
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoItemAEnClusterItemBSinClusterAgregaBaClusterDeA()
+    {
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+        var item3 = await CrearYGuardarItem(3, "iPhone 13 Pro", "Smartphone Premium");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        await _gestor.ConfirmarDuplicado(item1, item3);
+
+        var cluster = await _gestor.ObtenerCluster(item1);
+        Assert.IsNotNull(cluster);
+        Assert.AreEqual(3, cluster.Miembros.Count);
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item1.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item2.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item3.Id));
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoItemASinClusterItemBEnClusterAgregaAaClusterDeB()
+    {
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+        var item3 = await CrearYGuardarItem(3, "iPhone 13 Pro", "Smartphone Premium");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        await _gestor.ConfirmarDuplicado(item3, item2);
+
+        var cluster = await _gestor.ObtenerCluster(item2);
+        Assert.IsNotNull(cluster);
+        Assert.AreEqual(3, cluster.Miembros.Count);
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item1.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item2.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item3.Id));
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoAmbosItemsEnDiferentesClustersUneClusters()
+    {
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+        var item3 = await CrearYGuardarItem(3, "iPhone 13 Pro", "Smartphone Premium");
+        var item4 = await CrearYGuardarItem(4, "iPhone 13 Pro Max", "Smartphone Premium Max");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item3, item4);
+
+        await _gestor.ConfirmarDuplicado(item2, item3);
+
+        var cluster = await _gestor.ObtenerCluster(item1);
+        Assert.IsNotNull(cluster);
+        Assert.AreEqual(4, cluster.Miembros.Count);
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item1.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item2.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item3.Id));
+        Assert.IsTrue(cluster.Miembros.Any(m => m.Id == item4.Id));
+        var cluster2 = await _gestor.ObtenerCluster(item2);
+        var cluster3 = await _gestor.ObtenerCluster(item3);
+        var cluster4 = await _gestor.ObtenerCluster(item4);
+        Assert.IsNotNull(cluster2);
+        Assert.IsNotNull(cluster3);
+        Assert.IsNotNull(cluster4);
+        Assert.AreEqual(cluster.Id, cluster2.Id);
+        Assert.AreEqual(cluster.Id, cluster3.Id);
+        Assert.AreEqual(cluster.Id, cluster4.Id);
+        Assert.AreEqual(1, (await _gestor.ObtenerTodosClusters()).Count);
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDuplicadoAmbosItemsEnElMismoClusterNoHaceNada()
+    {
+        var item1 = await CrearYGuardarItem(1);
+        var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+        var clusterAntes = await _gestor.ObtenerCluster(item1);
+        int miembrosAntes = clusterAntes.Miembros.Count;
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        var clusterDespues = await _gestor.ObtenerCluster(item1);
+        Assert.AreEqual(miembrosAntes, clusterDespues.Miembros.Count);
+        Assert.AreEqual(1, (await _gestor.ObtenerTodosClusters()).Count);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ArgumentException))]
+    public async Task ExcluirItem_ItemNulo_LanzaExcepcion()
+    {
+        Item item = null;
+
+        await _gestor.ExcluirItem(item);
+    }
+
+    [TestMethod]
+    public async Task ExcluirItemItemSinClusterNoHaceNada()
+    {
+        var item1 = await CrearYGuardarItem(1);
+
+        await _gestor.ExcluirItem(item1);
+
+        Assert.IsFalse(await _gestor.PerteneceACluster(item1));
+        Assert.AreEqual(0, (await _gestor.ObtenerTodosClusters()).Count);
+    }
+
+    [TestMethod]
+    public async Task PerteneceAClusterItemSinCluster()
+    {
+        var item = await CrearYGuardarItem(1);
+
+        bool resultado = await _gestor.PerteneceACluster(item);
+
+        Assert.IsFalse(resultado);
+    }
+
+    [TestMethod]
+    public async Task ObtenerTodosClustersSinClusters()
+    {
+        var clusters = await _gestor.ObtenerTodosClusters();
+
+        Assert.IsNotNull(clusters);
+        Assert.AreEqual(0, clusters.Count);
+    }
+
+    [TestMethod]
+    public async Task ObtenerClustersPorCatalogoCatalogoSinClusters()
+    {
+        var clusters = await _gestor.ObtenerClustersPorCatalogo(999);
+
+        Assert.IsNotNull(clusters);
+        Assert.AreEqual(0, clusters.Count);
+    }
+
+    [TestMethod]
+    public async Task ObtenerStockTotalPorCluster_DevuelveSumaCorrectaDeStocks()
+    {
+        var item1 = await CrearYGuardarItem(2, stock: 5);
+        var item2 = await CrearYGuardarItem(3, stock: 3);
+
+        await _gestor.ConfirmarDuplicado(item1, item2);
+
+        int clusterId = (await _clusterRepositorio.ObtenerClusterIdPorItem(item1.Id)).Value;
+        int stockTotal = await _gestor.ObtenerStockTotalPorCluster(clusterId);
+
+        Assert.AreEqual(8, stockTotal);
+    }
 }
-
-[TestMethod]
-[ExpectedException(typeof(ArgumentException))]
-public void ConfirmarDuplicadoItemBNuloLanzaExcepcion()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    Item item2 = null;
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    gestor.ConfirmarDuplicado(item1, item2);
-    
-    
-}
-
-[TestMethod]
-public void ConfirmarDuplicadoItemAEnClusterItemBSinClusterAgregaBaClusterDeA()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var item2 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple",
-        Catalogo = catalogo
-    };
-    
-    var item3 = new Item
-    {
-        Id = 3,
-        Titulo = "iPhone 13 Pro",
-        Descripcion = "Smartphone Premium",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    gestor.ConfirmarDuplicado(item1, item2); // Cluster {1, 2}
-    
-    // Act
-    gestor.ConfirmarDuplicado(item1, item3); // item1 en cluster, item3 sin cluster
-    
-    // Assert
-    var cluster = gestor.ObtenerCluster(item1);
-    Assert.IsNotNull(cluster);
-    Assert.AreEqual(3, cluster.Miembros.Count);
-    Assert.IsTrue(cluster.Miembros.Contains(item1));
-    Assert.IsTrue(cluster.Miembros.Contains(item2));
-    Assert.IsTrue(cluster.Miembros.Contains(item3));
-}
-
-[TestMethod]
-public void ConfirmarDuplicadoItemASinClusterItemBEnClusterAgregaAaClusterDeB()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var item2 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple",
-        Catalogo = catalogo
-    };
-    
-    var item3 = new Item
-    {
-        Id = 3,
-        Titulo = "iPhone 13 Pro",
-        Descripcion = "Smartphone Premium",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    gestor.ConfirmarDuplicado(item1, item2); // Cluster {1, 2}
-    
-    // Act
-    gestor.ConfirmarDuplicado(item3, item2); // item3 sin cluster, item2 en cluster
-    
-    // Assert
-    var cluster = gestor.ObtenerCluster(item2);
-    Assert.IsNotNull(cluster);
-    Assert.AreEqual(3, cluster.Miembros.Count);
-    Assert.IsTrue(cluster.Miembros.Contains(item1));
-    Assert.IsTrue(cluster.Miembros.Contains(item2));
-    Assert.IsTrue(cluster.Miembros.Contains(item3));
-}
-
-[TestMethod]
-public void ConfirmarDuplicadoAmbosItemsEnDiferentesClustersUneClusters()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var item2 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple",
-        Catalogo = catalogo
-    };
-    
-    var item3 = new Item
-    {
-        Id = 3,
-        Titulo = "iPhone 13 Pro",
-        Descripcion = "Smartphone Premium",
-        Catalogo = catalogo
-    };
-    
-    var item4 = new Item
-    {
-        Id = 4,
-        Titulo = "iPhone 13 Pro Max",
-        Descripcion = "Smartphone Premium Max",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    gestor.ConfirmarDuplicado(item1, item2); // Cluster A {1, 2}
-    gestor.ConfirmarDuplicado(item3, item4); // Cluster B {3, 4}
-    
-    // Act
-    gestor.ConfirmarDuplicado(item2, item3); // Unir clusters A y B
-    
-    // Assert
-    var cluster = gestor.ObtenerCluster(item1);
-    Assert.IsNotNull(cluster);
-    Assert.AreEqual(4, cluster.Miembros.Count);
-    Assert.IsTrue(cluster.Miembros.Contains(item1));
-    Assert.IsTrue(cluster.Miembros.Contains(item2));
-    Assert.IsTrue(cluster.Miembros.Contains(item3));
-    Assert.IsTrue(cluster.Miembros.Contains(item4));
-    
-    // Todos en el mismo cluster
-    Assert.AreEqual(cluster, gestor.ObtenerCluster(item2));
-    Assert.AreEqual(cluster, gestor.ObtenerCluster(item3));
-    Assert.AreEqual(cluster, gestor.ObtenerCluster(item4));
-    
-    // Solo  un cluster
-    Assert.AreEqual(1, gestor.ObtenerTodosClusters().Count);
-}
-
-[TestMethod]
-public void ConfirmarDuplicadoAmbosItemsEnElMismoClusterNoHaceNada()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var item2 = new Item
-    {
-        Id = 2,
-        Titulo = "iPhone 13",
-        Descripcion = "Smartphone Apple",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    gestor.ConfirmarDuplicado(item1, item2);
-    
-    var clusterAntes = gestor.ObtenerCluster(item1);
-    int miembrosAntes = clusterAntes.Miembros.Count;
-    
-    // Act
-    gestor.ConfirmarDuplicado(item1, item2); // Intentar confirmar nuevamente
-    
-    // Assert
-    var clusterDespues = gestor.ObtenerCluster(item1);
-    Assert.AreEqual(miembrosAntes, clusterDespues.Miembros.Count);
-    Assert.AreEqual(1, gestor.ObtenerTodosClusters().Count);
-}
-
-[TestMethod]
-[ExpectedException(typeof(ArgumentException))]
-public void ExcluirItem_ItemNulo_LanzaExcepcion()
-{
-    // Arrange
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    Item item = null;
-    
-    // Act
-    gestor.ExcluirItem(item);
-    
-}
-
-[TestMethod]
-public void ExcluirItemItemSinClusterNoHaceNada()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item1 = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    gestor.ExcluirItem(item1); // Item no pertenece a ningun cluster
-    
-    // Assert
-    Assert.IsFalse(gestor.PerteneceACluster(item1));
-    Assert.AreEqual(0, gestor.ObtenerTodosClusters().Count);
-}
-
-[TestMethod]
-public void PerteneceAClusterItemSinCluster()
-{
-    // Arrange
-    var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-    
-    var item = new Item
-    {
-        Id = 1,
-        Titulo = "iPhone",
-        Descripcion = "Smartphone",
-        Catalogo = catalogo
-    };
-    
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    bool resultado = gestor.PerteneceACluster(item);
-    
-    // Assert
-    Assert.IsFalse(resultado);
-}
-
-[TestMethod]
-public void ObtenerTodosClustersSinClusters()
-{
-    // Arrange
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    var clusters = gestor.ObtenerTodosClusters();
-    
-    // Assert
-    Assert.IsNotNull(clusters);
-    Assert.AreEqual(0, clusters.Count);
-}
-
-[TestMethod]
-public void ObtenerClustersPorCatalogoCatalogoSinClusters()
-{
-    // Arrange
-    var gestor = new GestorClusters(new ClusterEnMemoriaRepository());
-    
-    // Act
-    var clusters = gestor.ObtenerClustersPorCatalogo(999);
-    
-    // Assert
-    Assert.IsNotNull(clusters);
-    Assert.AreEqual(0, clusters.Count);
-}
-
-
-//usando moq
 
 [TestClass]
 public class GestorClustersConMocksTest
 {
-    [TestMethod]
-    public void AgregarItemAClusterExistenteCuandoClusterIdNoExiste()
+    private Catalogo _catalogo;
+
+    [TestInitialize]
+    public void Setup()
     {
-        // Arrange
-        var mockRepo = new Mock<IClusterRepositorio>();
-        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(It.IsAny<int>()))
-                .Returns((int?)null); // Simula que no encuentra el cluster
-        
-        var gestor = new GestorClusters(mockRepo.Object);
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test" };
-        var item1 = new Item { Id = 1, Titulo = "Test", Descripcion = "Test", Catalogo = catalogo };
-        var item2 = new Item { Id = 2, Titulo = "Test", Descripcion = "Test", Catalogo = catalogo };
-        
-        // Act
-        // Llamar directamente al metodo privado no es posible, pero se puede
-        // probar por ConfirmarDuplicado
-        
-        // Assert
-        mockRepo.Verify(r => r.ObtenerClusterPorId(It.IsAny<int>()), Times.Never);
+        _catalogo = new Catalogo { Id = 1, Titulo = "Test" };
     }
-    
-    [TestMethod]
-    public void AgregarItemAClusterExistenteCuandoClusterEsNull()
+
+    private Item CrearItem(int id)
     {
-        // Arrange
+        return new Item { Id = id, Titulo = "Test", Descripcion = "Test", Catalogo = _catalogo };
+    }
+
+    [TestMethod]
+    public async Task AgregarItemAClusterExistenteCuandoClusterIdNoExiste()
+    {
         var mockRepo = new Mock<IClusterRepositorio>();
         mockRepo.Setup(r => r.ObtenerClusterIdPorItem(It.IsAny<int>()))
-                .Returns(1);
-        mockRepo.Setup(r => r.ObtenerClusterPorId(1))
-                .Returns((Cluster)null); // Simula que el cluster fue eliminado
-        
+            .ReturnsAsync((int?)null);
+
         var gestor = new GestorClusters(mockRepo.Object);
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test" };
-        var item1 = new Item { Id = 1, Titulo = "Test", Descripcion = "Test", Catalogo = catalogo };
-        var item2 = new Item { Id = 2, Titulo = "Test", Descripcion = "Test", Catalogo = catalogo };
-        
-        // Act & Assert
-        // El metodo debe retornar sin lanzar excepción
+        var item1 = CrearItem(1);
+        var item2 = CrearItem(2);
+
+        mockRepo.Verify(r => r.ObtenerPorId(It.IsAny<int>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task AgregarItemAClusterExistenteCuandoClusterEsNull()
+    {
+        var mockRepo = new Mock<IClusterRepositorio>();
+        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(It.IsAny<int>()))
+            .ReturnsAsync(1);
+        mockRepo.Setup(r => r.ObtenerPorId(1))
+            .ReturnsAsync((Cluster)null);
+
+        var gestor = new GestorClusters(mockRepo.Object);
+        var item1 = CrearItem(1);
+        var item2 = CrearItem(2);
+
         mockRepo.Verify(r => r.AsignarItemACluster(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
     }
-    
+
     [TestMethod]
-    public void UnirClusters_CuandoUnClusterNoExiste_RetornaSinHacerNada()
+    public async Task UnirClusters_CuandoUnClusterNoExiste_RetornaSinHacerNada()
     {
-        // Arrange
         var mockRepo = new Mock<IClusterRepositorio>();
-        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(1)).Returns(1);
-        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(2)).Returns(2);
-        mockRepo.Setup(r => r.ObtenerClusterPorId(1))
-                .Returns((Cluster)null); // ClusterA no existe
-        mockRepo.Setup(r => r.ObtenerClusterPorId(2))
-                .Returns(new Cluster(new List<Item> { 
-                    new Item { Id = 2, Titulo = "Test", Descripcion = "Test", 
-                              Catalogo = new Catalogo { Id = 1 } },
-                    new Item { Id = 3, Titulo = "Test2", Descripcion = "Test2", 
-                              Catalogo = new Catalogo { Id = 1 } }
-                }));
-        
+        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(1)).ReturnsAsync(1);
+        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(2)).ReturnsAsync(2);
+        mockRepo.Setup(r => r.ObtenerPorId(1))
+            .ReturnsAsync((Cluster)null);
+        mockRepo.Setup(r => r.ObtenerPorId(2))
+            .ReturnsAsync(new Cluster(new List<Item> { CrearItem(2), CrearItem(3) }));
+
         var gestor = new GestorClusters(mockRepo.Object);
-        
-        // Act & Assert
-        mockRepo.Verify(r => r.EliminarCluster(It.IsAny<int>()), Times.Never);
+
+        mockRepo.Verify(r => r.Eliminar(It.IsAny<int>()), Times.Never);
     }
-    
+
     [TestMethod]
-    public void ExcluirItem_CuandoClusterNoExiste_RetornaSinHacerNada()
+    public async Task ExcluirItem_CuandoClusterNoExiste_RetornaSinHacerNada()
     {
-        // Arrange
         var mockRepo = new Mock<IClusterRepositorio>();
-        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(1)).Returns(1);
-        mockRepo.Setup(r => r.ObtenerClusterPorId(1))
-                .Returns((Cluster)null); // Cluster no existe
-        
+        mockRepo.Setup(r => r.ObtenerClusterIdPorItem(1)).ReturnsAsync(1);
+        mockRepo.Setup(r => r.ObtenerPorId(1))
+            .ReturnsAsync((Cluster)null);
+
         var gestor = new GestorClusters(mockRepo.Object);
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test" };
-        var item = new Item { Id = 1, Titulo = "Test", Descripcion = "Test", Catalogo = catalogo };
-        
-        // Act
-        gestor.ExcluirItem(item);
-        
-        // Assert
+        var item = CrearItem(1);
+
+        await gestor.ExcluirItem(item);
+
         mockRepo.Verify(r => r.RemoverItemDeCluster(It.IsAny<int>()), Times.Never);
-        mockRepo.Verify(r => r.EliminarCluster(It.IsAny<int>()), Times.Never);
+        mockRepo.Verify(r => r.Eliminar(It.IsAny<int>()), Times.Never);
     }
-    [TestMethod]
-    public void ObtenerStockTotalPorCluster_DevuelveSumaCorrectaDeStocks()
-    {
-        var repo = new ClusterEnMemoriaRepository();
-        var gestor = new GestorClusters(repo);
-
-        var catalogo = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
-
-        var item1 = new Item
-        {
-            Id = 2,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo,
-            Stock = 5
-        };
-    
-        var item2 = new Item
-        {
-            Id = 3,
-            Titulo = "iPhone 13",
-            Descripcion = "Smartphone Apple",
-            Catalogo = catalogo,
-            Stock = 3
-        };
-
-        gestor.ConfirmarDuplicado(item1, item2);
-
-        int clusterId = repo.ObtenerClusterIdPorItem(item1.Id).Value;
-        
-        repo.AsignarItemACluster(item1.Id,clusterId);
-        repo.AsignarItemACluster(item2.Id, clusterId);
-        
-        int stockTotal = gestor.ObtenerStockTotalPorCluster(clusterId);
-
-        Assert.AreEqual(8, stockTotal); // 5 + 3 = 8
-    }
-}
-
-
 }

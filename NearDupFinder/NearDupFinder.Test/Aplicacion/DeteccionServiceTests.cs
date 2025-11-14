@@ -2,7 +2,10 @@
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Infraestructura;
+using NearDupFinder.Test.Context;
 
 namespace ProyectoOb.Aplicacion;
 
@@ -10,172 +13,201 @@ namespace ProyectoOb.Aplicacion;
 public class DeteccionServiceTests
 {
     private Mock<IAuditoriaService> _mockAuditoriaService;
-        private Mock<IDeteccionRepositorio> _mockDeteccionRepo;
-        private DeteccionService _service;
+    private IDeteccionRepositorio _deteccionRepositorio;
+    private DeteccionService _service;
+    private IRepositorioFactory _repositorioFactory;
+    private ApplicationDbContext _context;
 
-        [TestInitialize]
-        public void Setup()
-        {
-            _mockAuditoriaService = new Mock<IAuditoriaService>();
-            _mockDeteccionRepo = new Mock<IDeteccionRepositorio>();
-            _service = new DeteccionService(_mockAuditoriaService.Object, _mockDeteccionRepo.Object);
-        }
 
-        [TestMethod]
-        public async Task AgregarDeteccion_LlamaAlRepositorio()
-        {
-            // Arrange
-            var item1 = new Item { Id = 1 };
-            var item2 = new Item { Id = 2 };
-            var deteccion = new Deteccion(item1, item2);
+    private Catalogo _catalogoTest;
 
-            // Act
-            await _service.AgregarDeteccion(deteccion);
-
-            // Assert
-            _mockDeteccionRepo.Verify(r => r.AgregarDeteccion(deteccion), Times.Once);
-        }
-
-        [TestMethod]
-        public async Task ObtenerDeteccionesPendientes_RetornaListaDelRepositorio()
-        {
-            // Arrange
-            var detecciones = new List<Deteccion>
-            {
-                new Deteccion(new Item { Id = 1 }, new Item { Id = 2 }),
-                new Deteccion(new Item { Id = 3 }, new Item { Id = 4 })
-            };
-            _mockDeteccionRepo.Setup(r => r.ObtenerDeteccionesPendientes()).ReturnsAsync(detecciones);
-
-            // Act
-            var resultado = await _service.ObtenerDeteccionesPendientes();
-
-            // Assert
-            Assert.AreEqual(2, resultado.Count);
-            Assert.AreEqual(detecciones, resultado);
-        }
-
-        [TestMethod]
-        public async Task ObtenerDeteccionPorId_RetornaDeteccionDelRepositorio()
-        {
-            // Arrange
-            var deteccion = new Deteccion(new Item { Id = 1 }, new Item { Id = 2 });
-            _mockDeteccionRepo.Setup(r => r.ObtenerDeteccionPorId(1)).ReturnsAsync(deteccion);
-
-            // Act
-            var resultado = await _service.ObtenerDeteccionPorId(1);
-
-            // Assert
-            Assert.AreEqual(deteccion, resultado);
-        }
-
-        [TestMethod]
-        public async Task ConfirmarDeteccion_DeteccionExistente_ConfirmaYRegistraAuditoria()
-        {
-            // Arrange
-            var item1 = new Item { Id = 1 };
-            var item2 = new Item { Id = 2 };
-            var deteccion = new Deteccion(item1, item2)
-            {
-                Id = 10  // Solo establece el Id que sí es público
-            };
-    
-            _mockDeteccionRepo.Setup(r => r.ObtenerDeteccionPorId(10)).ReturnsAsync(deteccion);
-
-            // Act
-            await _service.ConfirmarDeteccion(10);
-
-            // Assert
-            _mockDeteccionRepo.Verify(r => r.ConfirmarDeteccion(10), Times.Once);
-            _mockAuditoriaService.Verify(a => a.LogAccion(
-                    It.Is<string>(s => s.Contains("Confirmación de detección")),
-                    It.Is<string>(s => s.Contains("Score de similitud:"))),  // Verifica que exista, sin valor específico
-                Times.Once);
-        }
-
-        [TestMethod]
-        public async Task ConfirmarDeteccion_DeteccionNoExiste_NoHaceNada()
-        {
-            // Arrange
-            _mockDeteccionRepo.Setup(r => r.ObtenerDeteccionPorId(999)).ReturnsAsync((Deteccion)null);
-
-            // Act
-            await _service.ConfirmarDeteccion(999);
-
-            // Assert
-            _mockDeteccionRepo.Verify(r => r.ConfirmarDeteccion(It.IsAny<int>()), Times.Never);
-            _mockAuditoriaService.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-        }
-
-        [TestMethod]
-        public async Task DescartarDeteccion_DeteccionExistente_DescartaYRegistraAuditoria()
-        {
-            // Arrange
-            // Crear items con el mismo catálogo para evitar la excepción en el constructor
-            var catalogo = new Catalogo { Id = 1 };
-            var item1 = new Item { Id = 1, Catalogo = catalogo };
-            var item2 = new Item { Id = 2, Catalogo = catalogo };
-    
-            var deteccion = new Deteccion(item1, item2)
-            {
-                Id = 10  // Solo asignamos el Id que es público
-            };
-            // ItemAId, ItemBId y Score ya se establecieron en el constructor
-    
-            _mockDeteccionRepo.Setup(r => r.ObtenerDeteccionPorId(10)).ReturnsAsync(deteccion);
-
-            // Act
-            await _service.DescartarDeteccion(10);
-
-            // Assert
-            _mockDeteccionRepo.Verify(r => r.DescartarDeteccion(10), Times.Once);
-            _mockAuditoriaService.Verify(a => a.LogAccion(
-                    It.Is<string>(s => s.Contains("Descarte de detección")),
-                    It.Is<string>(s => s.Contains("Score de similitud:"))),  // Verifica que existe, sin valor específico
-                Times.Once);
-        }
-
-        [TestMethod]
-        public async Task DescartarDeteccion_DeteccionNoExiste_NoHaceNada()
-        {
-            // Arrange
-            _mockDeteccionRepo.Setup(r => r.ObtenerDeteccionPorId(999)).ReturnsAsync((Deteccion)null);
-
-            // Act
-            await _service.DescartarDeteccion(999);
-
-            // Assert
-            _mockDeteccionRepo.Verify(r => r.DescartarDeteccion(It.IsAny<int>()), Times.Never);
-            _mockAuditoriaService.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
-        }
-
-        [TestMethod]
-        public async Task TieneDeteccionesPendientes_RetornaResultadoDelRepositorio()
-        {
-            // Arrange
-            _mockDeteccionRepo.Setup(r => r.TieneDeteccionesPendientes(1)).ReturnsAsync(true);
-
-            // Act
-            var resultado = await _service.TieneDeteccionesPendientes(1);
-
-            // Assert
-            Assert.IsTrue(resultado);
-        }
-
-        [TestMethod]
-        public async Task EliminarDeteccionesPorItemId_EliminaYRegistraAuditoria()
-        {
-            // Arrange
-            int itemId = 5;
-
-            // Act
-            await _service.EliminarDeteccionesPorItemId(itemId);
-
-            // Assert
-            _mockDeteccionRepo.Verify(r => r.EliminarDeteccionesPorItemId(itemId), Times.Once);
-            _mockAuditoriaService.Verify(a => a.LogAccion(
-                It.Is<string>(s => s.Contains("Limpieza de detecciones")),
-                It.Is<string>(s => s.Contains($"ID: {itemId}"))),
-                Times.Once);
-        }
+    [TestInitialize]
+    public void Setup()
+    {
+        _context = SqlContextUtils.CreateMemoryContext();
+        _mockAuditoriaService = new Mock<IAuditoriaService>();
+        _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
+        _deteccionRepositorio = SqlContextUtils.CreateDeteccionRepositorio(_context);
+        _service = new DeteccionService(_mockAuditoriaService.Object, _repositorioFactory);
+        
+        _catalogoTest = new Catalogo { Id = 1, Titulo = "Test Catalogo" };
     }
+    
+    private Item CrearItemTest(int id, string titulo = "Item Test", string descripcion = "Descripcion Test")
+    {
+        return new Item
+        {
+            Id = id,
+            Titulo = titulo,
+            Descripcion = descripcion,
+            Marca = "Marca Test",
+            Modelo = "Modelo Test",
+            Catalogo = _catalogoTest,
+            Precio = 100,
+            Stock = 0
+        };
+    }
+
+    [TestMethod]
+    public async Task AgregarDeteccion_LlamaAlRepositorio()
+    {
+        var item1 = CrearItemTest(1);
+        var item2 = CrearItemTest(2);
+        var deteccion = new Deteccion(item1, item2);
+
+        await _service.AgregarDeteccion(deteccion);
+        
+        var detecciones = await _deteccionRepositorio.ObtenerPendientes();
+        var deteccionGuardada = detecciones.FirstOrDefault();
+        Assert.IsNotNull(deteccionGuardada);
+        Assert.AreEqual(item1.Id, deteccionGuardada.ItemAId);
+        Assert.AreEqual(item2.Id, deteccionGuardada.ItemBId);
+    }
+    
+
+    [TestMethod]
+    public async Task ObtenerDeteccionesPendientes_RetornaListaDelRepositorio()
+    {
+        var item1 = CrearItemTest(1);
+        var item2 = CrearItemTest(2);
+        var item3 = CrearItemTest(3);
+        var item4 = CrearItemTest(4);
+
+        var deteccion1 = new Deteccion(item1, item2);
+        var deteccion2 = new Deteccion(item3, item4);
+
+        await _deteccionRepositorio.Agregar(deteccion1);
+        await _deteccionRepositorio.Agregar(deteccion2);
+        var resultado = await _service.ObtenerDeteccionesPendientes();
+
+        Assert.AreEqual(2, resultado.Count);
+        Assert.IsTrue(resultado.Any(d => d.ItemAId == 1 && d.ItemBId == 2));
+        Assert.IsTrue(resultado.Any(d => d.ItemAId == 3 && d.ItemBId == 4));
+        
+    }
+
+    [TestMethod]
+    public async Task ObtenerDeteccionPorId_RetornaDeteccionDelRepositorio()
+    {
+        var deteccion = new Deteccion(CrearItemTest(1), CrearItemTest(2)) { Id = 1 };
+        await _deteccionRepositorio.Agregar(deteccion);
+
+        var resultado = await _service.ObtenerDeteccionPorId(1);
+
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual(1, resultado.Id);
+        Assert.AreEqual(1, resultado.ItemAId);
+        Assert.AreEqual(2, resultado.ItemBId);
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDeteccion_DeteccionExistente_ConfirmaYRegistraAuditoria()
+    {
+        
+        var item1 = CrearItemTest(1);
+        var item2 = CrearItemTest(2);
+        var deteccion = new Deteccion(item1, item2)
+        {
+            Id = 10 
+        };
+
+        await _deteccionRepositorio.Agregar(deteccion);
+
+        await _service.ConfirmarDeteccion(10);
+
+        var deteccionConfirmada = await _deteccionRepositorio.ObtenerPorId(10);
+        Assert.IsNotNull(deteccionConfirmada);
+
+        _mockAuditoriaService.Verify(a => a.LogAccion(
+                It.Is<string>(s => s.Contains("Confirmación de detección")),
+                It.Is<string>(s => s.Contains("Score de similitud:"))), // Verifica que exista, sin valor específico
+            Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ConfirmarDeteccion_DeteccionNoExiste_NoHaceNada()
+    {
+ 
+        await _service.ConfirmarDeteccion(999);
+
+
+        _mockAuditoriaService.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        
+        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(
+            async () => await _deteccionRepositorio.ObtenerPorId(999));
+    }
+
+    [TestMethod]
+    public async Task DescartarDeteccion_DeteccionExistente_DescartaYRegistraAuditoria()
+    {
+        var item1 = CrearItemTest(1);
+        var item2 = CrearItemTest(2);
+
+        var deteccion = new Deteccion(item1, item2)
+        {
+            Id = 10 
+        };
+        await _deteccionRepositorio.Agregar(deteccion);
+        
+        await _service.DescartarDeteccion(10);
+
+        var deteccionDescartada = await _deteccionRepositorio.ObtenerPorId(10);
+        Assert.IsNotNull(deteccionDescartada);
+
+        _mockAuditoriaService.Verify(a => a.LogAccion(
+                It.Is<string>(s => s.Contains("Descarte de detección")),
+                It.Is<string>(s => s.Contains("Score de similitud:"))), // Verifica que existe, sin valor específico
+            Times.Once);
+    }
+
+    [TestMethod]
+    public async Task DescartarDeteccion_DeteccionNoExiste_NoHaceNada()
+    {
+        await _service.DescartarDeteccion(999);
+
+        _mockAuditoriaService.Verify(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+        
+        await Assert.ThrowsExceptionAsync<ItemNotFoundException>(
+            async () => await _deteccionRepositorio.ObtenerPorId(999));
+    }
+
+    [TestMethod]
+    public async Task TieneDeteccionesPendientes_RetornaResultadoDelRepositorio()
+    {
+        var item1 = CrearItemTest(1);
+        var item2 = CrearItemTest(2);
+        var deteccion = new Deteccion(item1, item2) { Id = 1 };
+
+        await _deteccionRepositorio.Agregar(deteccion);
+
+        var resultado = await _service.TieneDeteccionesPendientes(1);
+
+        Assert.IsTrue(resultado);
+    }
+
+    [TestMethod]
+    public async Task EliminarDeteccionesPorItemId_EliminaYRegistraAuditoria()
+    {
+        var item1 = CrearItemTest(1);
+        var item2 = CrearItemTest(2);
+        var item3 = CrearItemTest(3);
+        var item4 = CrearItemTest(4);
+        var deteccion = new Deteccion(item1, item2) { Id = 1 };
+        var deteccion2 = new Deteccion(item3, item4) { Id = 2 };
+
+        await _deteccionRepositorio.Agregar(deteccion);
+        await _deteccionRepositorio.Agregar(deteccion2);
+
+        var deteccionesAntes = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(2, deteccionesAntes.Count);
+        
+        await _service.EliminarDeteccionesPorItemId(3);
+        var deteccionesRestantes = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(1, deteccionesRestantes.Count);
+       
+        _mockAuditoriaService.Verify(a => a.LogAccion(
+                It.Is<string>(s => s.Contains("Limpieza de detecciones")),
+                It.Is<string>(s => s.Contains($"ID: 3"))),
+            Times.Once);
+    }
+}

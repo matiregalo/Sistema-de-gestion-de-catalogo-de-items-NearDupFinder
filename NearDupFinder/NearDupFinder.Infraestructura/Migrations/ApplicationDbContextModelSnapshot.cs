@@ -78,7 +78,7 @@ namespace NearDupFinder.Infraestructura.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("CanonicoId")
+                    b.Property<int?>("CanonicoId")
                         .HasColumnType("int");
 
                     b.Property<int>("CatalogoId")
@@ -275,8 +275,7 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.HasOne("NearDupFinder.Dominio.Item", "Canonico")
                         .WithMany()
                         .HasForeignKey("CanonicoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Canonico");
                 });
@@ -298,11 +297,14 @@ namespace NearDupFinder.Infraestructura.Migrations
                         .WithMany()
                         .HasForeignKey("CatalogoId");
 
-                    b.HasOne("NearDupFinder.Dominio.Entidades.Cluster", null)
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Cluster", "Cluster")
                         .WithMany("Miembros")
-                        .HasForeignKey("ClusterId");
+                        .HasForeignKey("ClusterId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Catalogo");
+
+                    b.Navigation("Cluster");
                 });
 
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Cluster", b =>

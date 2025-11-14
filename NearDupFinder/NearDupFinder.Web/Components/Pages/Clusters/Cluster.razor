@@ -3,7 +3,7 @@
 
 @using NearDupFinder.Aplicacion.Services
 @using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
- 
+
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.JSInterop
@@ -29,14 +29,13 @@
                     </h2>
                 </div>
             </div>
-            
+
             @if (!clusters.Any())
             {
                 <div class="text-center py-5">
-                        <span class="oi oi-info me-2"></span>
-                        No hay clusters para mostrar
-                    </div>
-
+                    <span class="oi oi-info me-2"></span>
+                    No hay clusters para mostrar
+                </div>
             }
             else
             {
@@ -53,7 +52,7 @@
                                     <span class="badge bg-primary">@cluster.Miembros.Count items</span>
                                 </div>
                                 <div class="card-body">
-                                   
+
                                     <div class="canonico-section mb-3 p-3 bg-warning bg-opacity-10 rounded">
                                         <h6 class="text-warning mb-2">
                                             <span class="oi oi-star me-1"></span>
@@ -63,7 +62,7 @@
                                             <div>
                                                 <strong>@cluster.Canonico?.Titulo</strong>
                                                 <div class="small text-muted">
-                                                    ID: @cluster.Canonico?.Id | 
+                                                    ID: @cluster.Canonico?.Id |
                                                     @cluster.Canonico?.Marca @cluster.Canonico?.Modelo
                                                 </div>
                                             </div>
@@ -81,7 +80,7 @@
                                                     <div class="flex-grow-1">
                                                         <strong class="small">@miembro.Titulo</strong>
                                                         <div class="text-muted extra-small">
-                                                            ID: @miembro.Id | 
+                                                            ID: @miembro.Id |
                                                             @miembro.Marca @miembro.Modelo
                                                         </div>
                                                     </div>
@@ -90,7 +89,7 @@
                                                             title="Fusionar este miembro">
                                                         <span class="oi oi-arrow-thick-right"></span>
                                                     </button>
-                                                    <button class="btn btn-sm btn-outline-danger ms-1" 
+                                                    <button class="btn btn-sm btn-outline-danger ms-1"
                                                             @onclick="(() => ExcluirDelCluster(miembro.Id))"
                                                             title="Excluir del cluster">
                                                         <span class="oi oi-eject"></span>
@@ -137,96 +136,91 @@
                                 Selecciona qué imagen conservar.
                             </div>
 
+
                             <div class="row">
+                                <!-- Opción: Sin imagen -->
                                 <div class="col-md-6 mb-4">
                                     <div
-                                        class="card h-100 @(string.IsNullOrEmpty(imagenSeleccionada) ? "border-width: 2px;" : "")"
-                                        style="@(string.IsNullOrEmpty(imagenSeleccionada) ? "border-width: 2px;" : "")">
+                                        class="card h-100 @(imagenSeleccionada == "" ? "border-primary border-2" : "border-1")">
                                         <div class="card-body text-center">
-                                            <div class="form-check mb-3">
-                                                <input class="form-check-input" type="radio"
-                                                       name="imagenSeleccionada"
-                                                       id="sinImagen"
-                                                      
-                                                       value=""
-                                                       checked="@(string.IsNullOrEmpty(imagenSeleccionada))"
-                                                       @onchange="@((e) => { imagenSeleccionada = ""; StateHasChanged(); })" />
-                                                <label class="form-check-label fw-bold" for="sinImagen">
-                                                    Sin imagen
-                                                </label>
-                                            </div>
-                                            <div class="text-muted py-4">
+                                            <h6 class="card-title">Sin imagen</h6>
+                                            <div class="text-muted py-3">
                                                 <span class="oi oi-image display-4 d-block mb-2"></span>
                                                 El producto canónico no tendrá imagen asociada
                                             </div>
+                                            <button
+                                                class="btn @(imagenSeleccionada == "" ? "btn-primary" : "btn-outline-primary")"
+                                                @onclick='() => SeleccionarImagen("")'>
+                                                <span class="oi oi-check me-1"></span>
+                                                Seleccionar
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
 
+
+                                <!-- Opción: Imagen del ítem canónico -->
                                 @if (!string.IsNullOrEmpty(clusterComparar.Canonico?.ImagenBase64))
                                 {
                                     <div class="col-md-6 mb-4">
                                         <div
-                                            class="card h-100 @(imagenSeleccionada == clusterComparar.Canonico.ImagenBase64 ? "border-width: 2px;" : "")"
-                                            style="@(imagenSeleccionada == clusterComparar.Canonico.ImagenBase64 ? "border-width: 2px;" : "")">
-                                            <div class="card-body">
-                                                <div class="form-check mb-3">
-                                                    <input class="form-check-input" type="radio"
-                                                           name="imagenSeleccionada"
-                                                           id="imagenCanonica"
-                                                           value="@clusterComparar.Canonico.ImagenBase64"
-                                                           checked="@(imagenSeleccionada == clusterComparar.Canonico.ImagenBase64)"
-                                                           @onchange="@((e) => { imagenSeleccionada = clusterComparar.Canonico.ImagenBase64; StateHasChanged(); })" />
-                                                    <label class="form-check-label fw-bold" for="imagenCanonica">
-                                                        Imagen del Ítem Canónico
-                                                    </label>
-                                                </div>
+                                            class="card h-100 @(imagenSeleccionada == clusterComparar.Canonico.ImagenBase64 ? "border-primary border-2" : "border-1")">
+                                            <div class="card-body text-center">
+                                                <h6 class="card-title">Imagen del Ítem Canónico</h6>
 
-                                                <div class="mb-2">
+                                                <div class="mb-3">
                                                     <strong>@clusterComparar.Canonico.Titulo</strong>
                                                     <div class="small text-muted">ID: @clusterComparar.Canonico.Id</div>
                                                 </div>
 
-                                                <div class="text-center">
+
+                                                <div class="text-center mb-3">
                                                     <img src="@clusterComparar.Canonico.ImagenBase64"
                                                          class="img-fluid rounded"
-                                                         style="max-height: 200px; max-width: 100%;"
+                                                         style="max-height: 150px; max-width: 100%;"
                                                          alt="Imagen del ítem canónico"/>
                                                 </div>
+
+                                                <button
+                                                    class="btn @(imagenSeleccionada == clusterComparar.Canonico.ImagenBase64 ? "btn-primary" : "btn-outline-primary")"
+                                                    @onclick="() => SeleccionarImagen(clusterComparar.Canonico.ImagenBase64)">
+                                                    <span class="oi oi-check me-1"></span>
+                                                    Seleccionar
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
                                 }
 
+
+                                <!-- Opción: Imagen del ítem a fusionar -->
                                 @if (!string.IsNullOrEmpty(miembroAFusionar.ImagenBase64))
                                 {
                                     <div class="col-md-6 mb-4">
                                         <div
-                                            class="card h-100 @(imagenSeleccionada == miembroAFusionar.ImagenBase64 ? "border-width: 2px;" : "")"
-                                            style="@(imagenSeleccionada == miembroAFusionar.ImagenBase64 ? "border-width: 2px;" : "")">
-                                            <div class="card-body">
-                                                <div class="form-check mb-3">
-                                                    <input class="form-check-input" type="radio"
-                                                           name="imagenSeleccionada"
-                                                           value="@miembroAFusionar.ImagenBase64"
-                                                           checked="@(imagenSeleccionada == miembroAFusionar.ImagenBase64)"
-                                                           @onchange="@((e) => { imagenSeleccionada = miembroAFusionar.ImagenBase64; StateHasChanged(); })" />
-                                                    <label class="form-check-label fw-bold" for="imagenAFusionar">
-                                                        Imagen del Ítem a Fusionar
-                                                    </label>
-                                                </div>
+                                            class="card h-100 @(imagenSeleccionada == miembroAFusionar.ImagenBase64 ? "border-primary border-2" : "border-1")">
+                                            <div class="card-body text-center">
+                                                <h6 class="card-title">Imagen del Ítem a Fusionar</h6>
 
-                                                <div class="mb-2">
+                                                <div class="mb-3">
                                                     <strong>@miembroAFusionar.Titulo</strong>
                                                     <div class="small text-muted">ID: @miembroAFusionar.Id</div>
                                                 </div>
 
-                                                <div class="text-center">
+
+                                                <div class="text-center mb-3">
                                                     <img src="@miembroAFusionar.ImagenBase64"
                                                          class="img-fluid rounded"
-                                                         style="max-height: 200px; max-width: 100%;"
+                                                         style="max-height: 150px; max-width: 100%;"
                                                          alt="Imagen del ítem a fusionar"/>
                                                 </div>
+
+                                                <button
+                                                    class="btn @(imagenSeleccionada == miembroAFusionar.ImagenBase64 ? "btn-primary" : "btn-outline-primary")"
+                                                    @onclick="() => SeleccionarImagen(miembroAFusionar.ImagenBase64)">
+                                                    <span class="oi oi-check me-1"></span>
+                                                    Seleccionar
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -238,16 +232,17 @@
                                 <span class="oi oi-x me-1"></span>
                                 Cancelar
                             </button>
-                            <button type="button" class="btn btn-secondary" @onclick="ElegirStockYPrecio">
+                            <button type="button" class="btn btn-primary" @onclick="ElegirStockYPrecio"
+                                    disabled="@(imagenSeleccionada == null)">
                                 <span class="oi oi-arrow-right me-1"></span>
                                 Siguiente
                             </button>
-
                         </div>
                     </div>
                 </div>
             </div>
         }
+
         <!-- Segundo Modal - Configuración de Stock y Precio -->
         @if (mostrarModalStockPrecio && clusterComparar != null && miembroAFusionar != null)
         {
@@ -373,10 +368,10 @@
         }
     </Authorized>
     <NotAuthorized>
-            <p>No tiene permisos para acceder a la gestión de clusters.</p>
+        <p>No tiene permisos para acceder a la gestión de clusters.</p>
     </NotAuthorized>
     <Authorizing>
-            <p class="mt-2">Cargando clusters...</p>
+        <p class="mt-2">Cargando clusters...</p>
     </Authorizing>
 </AuthorizeView>
 
@@ -390,7 +385,7 @@
     private bool mostrarModalStockPrecio = false;
     private int? stockMinimo;
     private decimal? precioCanonico;
-    
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -413,13 +408,13 @@
     {
         titulosCatalogosCache.Clear();
         var catalogoIds = clusters.Select(c => c.CatalogoId).Distinct();
-        
+
         foreach (var catalogoId in catalogoIds)
         {
             var titulo = await ClusterService.ObtenerTituloCatalogoPorId(catalogoId);
             titulosCatalogosCache[catalogoId] = titulo ?? "Sin título";
         }
-        
+
         StateHasChanged();
     }
 
@@ -447,7 +442,7 @@
         {
             await ClusterService.ExcluirItemDeCluster(itemId);
             await JS.InvokeVoidAsync("swalInterop.showSuccess", "Excluido", "El item fue excluido del cluster.");
-            
+
             await CargarClusters();
             await CargarTitulosCatalogos();
             StateHasChanged();
@@ -460,19 +455,19 @@
 
     private async Task FusionarMiembro(int miembroId, int canonicoId)
     {
-            try
-            {
-                await ClusterService.FusionarMiembros(miembroId, canonicoId);
-                await JS.InvokeVoidAsync("swalInterop.showSuccess", "Fusionado", "Los items fueron fusionados.");
+        try
+        {
+            await ClusterService.FusionarMiembros(miembroId, canonicoId);
+            await JS.InvokeVoidAsync("swalInterop.showSuccess", "Fusionado", "Los items fueron fusionados.");
 
-                await CargarClusters();
-                await CargarTitulosCatalogos();
-                StateHasChanged();
-            }
-            catch (Exception ex)
-            {
-                await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
-            }
+            await CargarClusters();
+            await CargarTitulosCatalogos();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", ex.Message);
+        }
     }
 
     private void ElegirAtributos(NearDupFinder.Dominio.Entidades.Cluster cluster, NearDupFinder.Dominio.Item miembro)
@@ -484,7 +479,7 @@
         var imagenMiembro = miembro.ImagenBase64 ?? string.Empty;
         imagenSeleccionada = string.Empty;
 
-    
+
         mostrarModalAtributos = true;
         StateHasChanged();
     }
@@ -503,9 +498,9 @@
         var imagenCanonica = clusterComparar.Canonico?.ImagenBase64 ?? string.Empty;
         var imagenMiembro = miembroAFusionar?.ImagenBase64 ?? string.Empty;
 
-        if (imagenSeleccionada==null)
+        if (imagenSeleccionada == null)
         {
-            await JS.InvokeVoidAsync("swalInterop.showError", "Selección Requerida", 
+            await JS.InvokeVoidAsync("swalInterop.showError", "Selección Requerida",
                 "Por favor selecciona una opción de imagen para continuar.");
             return;
         }
@@ -530,6 +525,13 @@
     {
         try
         {
+            if (precioCanonico == null || stockMinimo == null)
+            {
+                await JS.InvokeVoidAsync("swalInterop.showError", "Datos incompletos",
+                    "Debes ingresar el precio y el stock mínimo antes de confirmar la fusión.");
+                return;
+            }
+
             // Actualizar imagen, stock mínimo y precio
             await ClusterService.ActualizarCanonico(
                 clusterComparar.Canonico.Id,
@@ -542,7 +544,6 @@
 
             await CargarClusters();
             CerrarModalStockPrecio();
-
         }
         catch (InvalidItemException ex)
         {
@@ -556,4 +557,12 @@
             StateHasChanged();
         }
     }
+
+    private void SeleccionarImagen(string imagen)
+    {
+        imagenSeleccionada = imagen;
+        StateHasChanged();
+    }
+
+
 }
