@@ -71,6 +71,8 @@ csx
 [Oo]bj/
 _UpgradeReport_Files/
 [Pp]ackages/
+*.mdf
+*.ldf
 
 # mstest test results
 TestResults
