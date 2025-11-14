@@ -8,6 +8,7 @@ namespace NearDupFinder.Dominio.Interfaces;
         ICatalogoRepositorio CrearCatalogoRepositorio();
         IDeteccionRepositorio CrearDeteccionRepositorio();
         IItemRepositorio CrearItemRepositorio();
+        INotificacionRepositorio CrearNotificacionRepositorio();
  
     }
  

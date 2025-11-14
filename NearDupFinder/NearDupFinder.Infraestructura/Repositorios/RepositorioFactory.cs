@@ -45,7 +45,11 @@ namespace NearDupFinder.Infraestructura.Repositorios
         {
             return new ClusterRepositorio(_contextFactory);
         }
+        public INotificacionRepositorio CrearNotificacionRepositorio()
+        {
+            return new NotificacionRepositorio(_contextFactory.CreateDbContext());
+        }
      
-        
     }
+    
 }

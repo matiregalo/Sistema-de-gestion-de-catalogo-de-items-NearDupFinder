@@ -1,0 +1,124 @@
+﻿@page "/notificaciones"
+@using NearDupFinder.Aplicacion.Interfaces
+@using NearDupFinder.Aplicacion.Dtos
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@inject INotificacionService NotificacionService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@attribute [Authorize(Roles = "REVISOR_CATALOGO")]
+
+<PageTitle>Notificaciones</PageTitle>
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>
+                    <i class="bi bi-bell me-2"></i>
+                    Notificaciones
+                </h3>
+                @if (notificaciones.Any())
+                {
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="MarcarTodasLeidas">
+                        <i class="bi bi-check-all me-1"></i>
+                        Marcar todas como leídas
+                    </button>
+                }
+            </div>
+
+            @if (cargando)
+            {
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Cargando notificaciones...</p>
+                </div>
+            }
+            else if (!notificaciones.Any())
+            {
+                <div class="alert alert-info d-flex align-items-center" role="alert">
+                    <i class="bi bi-info-circle me-3 fs-4"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1">No hay notificaciones</h5>
+                        <p class="mb-0">No tienes notificaciones pendientes en este momento.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="list-group">
+                    @foreach (var notif in notificaciones)
+                    {
+                        <div class="list-group-item list-group-item-action" style="cursor: pointer;" @onclick="() => MarcarLeida(notif.Id)">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                                        <h6 class="mb-0">Alerta de Stock Bajo</h6>
+                                    </div>
+                                    <p class="mb-2">@notif.Mensaje</p>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock me-1"></i>
+                                        @notif.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                                    </small>
+                                </div>
+                                <button class="btn btn-sm btn-outline-success ms-3" @onclick="() => MarcarLeida(notif.Id)" @onclick:stopPropagation="true">
+                                    <i class="bi bi-check"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<NotificacionDto> notificaciones = new();
+    private bool cargando = true;
+    private int usuarioId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int id))
+            {
+                usuarioId = id;
+                await CargarNotificaciones();
+            }
+        }
+
+        cargando = false;
+    }
+
+    private async Task CargarNotificaciones()
+    {
+        if (usuarioId > 0)
+        {
+            var resultado = await NotificacionService.ObtenerNotificacionesNoLeidas(usuarioId);
+            notificaciones = resultado.OrderByDescending(n => n.FechaCreacion).ToList();
+        }
+    }
+
+    private async Task MarcarLeida(int notificacionId)
+    {
+        await NotificacionService.MarcarComoLeida(notificacionId);
+        await CargarNotificaciones();
+    }
+
+    private async Task MarcarTodasLeidas()
+    {
+        foreach (var notif in notificaciones)
+        {
+            await NotificacionService.MarcarComoLeida(notif.Id);
+        }
+        await CargarNotificaciones();
+    }
+}

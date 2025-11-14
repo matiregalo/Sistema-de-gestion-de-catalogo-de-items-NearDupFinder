@@ -100,6 +100,8 @@ builder.Services.AddScoped<ICatalogoService, CatalogoService>();
 
 builder.Services.AddScoped<IReservaService, ReservaService>();
 
+// Notificaciones
+builder.Services.AddScoped<INotificacionService, NotificacionService>();
 
 // ============================================================
 //  HTTP CLIENT 

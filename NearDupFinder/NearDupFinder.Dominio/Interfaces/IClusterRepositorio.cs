@@ -16,4 +16,5 @@ namespace NearDupFinder.Dominio.Interfaces;
         Task<int?>ObtenerClusterIdPorItem(int itemId);
         Task AsignarItemACluster(int itemId, int clusterId);
         Task RemoverItemDeCluster(int itemId);
+        Task<Cluster?> ObtenerPorItemCanonicoId(int itemId);
     }

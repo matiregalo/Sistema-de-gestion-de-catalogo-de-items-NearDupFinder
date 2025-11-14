@@ -8,14 +8,15 @@ namespace NearDupFinder.Aplicacion.Servicios;
 
 public class GestorClusters
 {
-   private readonly IClusterRepositorio _repositorio;  
+    private readonly IClusterRepositorio _repositorio;  
         public GestorClusters(IClusterRepositorio repositorio)
         {
             _repositorio = repositorio;
         }
         
-        public async Task ConfirmarDuplicado(Item itemA, Item itemB)
+        public async Task ConfirmarDuplicado(Item itemA, Item itemB, int usuarioId)
         {
+            
             ValidarItems(itemA, itemB);
             
             bool aEnCluster = await  PerteneceACluster(itemA);
@@ -23,7 +24,7 @@ public class GestorClusters
             
             if (!aEnCluster && !bEnCluster)
             {
-                await  CrearNuevoCluster(itemA, itemB);
+                await  CrearNuevoCluster(itemA, itemB, usuarioId);
             }
             else if (aEnCluster && !bEnCluster)
             {
@@ -48,9 +49,10 @@ public class GestorClusters
                 throw new ArgumentException("Los items deben pertenecer al mismo catálogo");
         }
         
-        private async Task CrearNuevoCluster(Item itemA, Item itemB)
+        private async Task CrearNuevoCluster(Item itemA, Item itemB, int usuarioId)
         {
-            var nuevoCluster = new Cluster(new List<Item> { itemA, itemB });
+            
+            var nuevoCluster = new Cluster(new List<Item> { itemA, itemB }, usuarioId);
             
             await _repositorio.Agregar(nuevoCluster);  
             await _repositorio.AsignarItemACluster(itemA.Id, nuevoCluster.Id);

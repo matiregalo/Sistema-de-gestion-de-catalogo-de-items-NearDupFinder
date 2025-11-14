@@ -12,19 +12,29 @@ namespace NearDupFinder.Aplicacion.Services;
    public class ItemService :IItemService
    {
        private readonly IItemRepositorio _repositorio;
-       private readonly IAuditoriaService _auditoriaService; 
-       private readonly ICatalogoService _catalogoService; 
+       private readonly IAuditoriaService _auditoriaService;
+       private readonly ICatalogoService _catalogoService;
        private readonly ICsvParserService _csvParserService;
        private readonly IDeteccionRepositorio _deteccion;
+       private readonly INotificacionService _notificacionService;  
        private const int LIMITE_ITEMS_POR__ARCHIVO = 15;
-       public ItemService(IRepositorioFactory fabrica, IAuditoriaService auditoriaService, ICsvParserService csvParserService, ICatalogoService catalogoService,IDeteccionRepositorio deteccion)
+
+       public ItemService(
+           IRepositorioFactory fabrica,
+           IAuditoriaService auditoriaService,
+           ICsvParserService csvParserService,
+           ICatalogoService catalogoService,
+           IDeteccionRepositorio deteccion,
+           INotificacionService notificacionService)  
        {
            _repositorio = fabrica.CrearItemRepositorio();
-           _auditoriaService = auditoriaService; 
+           _auditoriaService = auditoriaService;
            _csvParserService = csvParserService;
-           _catalogoService=catalogoService;
+           _catalogoService = catalogoService;
            _deteccion = deteccion;
-       } 
+           _notificacionService = notificacionService;  
+       }
+
 
        public async Task Agregar(ItemDto itemDto)
        {
@@ -152,6 +162,7 @@ namespace NearDupFinder.Aplicacion.Services;
            }
            
        }
+       
 
        public async Task Eliminar(int id)
        {
@@ -394,15 +405,18 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
        }
    
 
-    public async Task ReducirStock(int itemId, int cantidad)
-    {
-        var item = await _repositorio.ObtenerPorId(itemId);
-        if (cantidad <= 0)
-            throw new ArgumentException("La cantidad debe ser mayor a cero");
-        if (item.Stock < cantidad)
-            throw new InvalidOperationException(
-                "Stock insuficiente");
-        item.Stock -= cantidad;
-        await _repositorio.Actualizar(item);
-    }
+       public async Task ReducirStock(int itemId, int cantidad)
+       {
+           var item = await _repositorio.ObtenerPorId(itemId);
+           if (cantidad <= 0)
+               throw new ArgumentException("La cantidad debe ser mayor a cero");
+           if (item.Stock < cantidad)
+               throw new InvalidOperationException("Stock insuficiente");
+
+           item.Stock -= cantidad;
+           await _repositorio.Actualizar(item);
+
+           // Verificar si se necesita notificar
+           await _notificacionService.VerificarStockYNotificar(itemId);
+       }
 }
