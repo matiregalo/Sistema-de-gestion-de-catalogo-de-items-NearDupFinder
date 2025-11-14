@@ -1,3 +1,0 @@
-id,titulo,marca,modelo,descripcion,categoria,catalogo
-601,"Auriculares, Inalámbricos",Sony,WH-1000XM5,"Cancelación de ruido, alta fidelidad",Audio,Electrónica
-602,Café de Etiopía,Juan Valdez,,Café en grano, tueste medio,Alimentos,Supermercado

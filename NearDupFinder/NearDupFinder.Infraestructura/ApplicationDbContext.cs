@@ -59,5 +59,19 @@ public class ApplicationDbContext : DbContext
             entity.Property(c => c.CatalogoId)
                 .Metadata.SetPropertyAccessMode(PropertyAccessMode.Field);
         });
+        
+        
+         modelBuilder.Entity<Cluster>()
+                    .HasOne(c => c.Canonico)
+                    .WithMany()
+                    .HasForeignKey(c => c.CanonicoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+        
+                modelBuilder.Entity<Item>()
+                    .HasOne(i => i.Cluster)
+                    .WithMany(c => c.Miembros)
+                    .HasForeignKey(i => i.ClusterId)
+                    .OnDelete(DeleteBehavior.SetNull);
+                
     }
 }

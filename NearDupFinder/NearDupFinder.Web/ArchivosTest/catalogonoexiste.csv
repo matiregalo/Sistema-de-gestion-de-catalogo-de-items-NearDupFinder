@@ -1,4 +1,0 @@
-id,titulo,marca,modelo,descripcion,categoria,catalogo
-301,Producto Valido 1,Marca X,Modelo Y,Descripcion OK,General,Catalogo Valido
-302,Producto Invalido,Marca Z,Modelo W,Este producto fallara,General,Catalogo Inventado
-303,Producto Valido 2,Marca X,Modelo Z,Descripcion OK,General,Catalogo Valido

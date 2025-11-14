@@ -1,5 +1,0 @@
-id,titulo,marca,modelo,descripcion,categoria,catalogo,imagenRuta,Precio,Stock
-101,iPhone 15 Pro,Apple,Pro,Celular de alta gama con chip A17,Celulares,Tecnologia,C:\temp\1.png,1299.99,50
-102,Samsung Galaxy S25,Samsung,,Smartphone con IA y camara avanzada,Celulares,Tecnologia,C:\temp\1.png,1199.00,65
-,Monitor Curvo 27 pulgadas,LG,UltraGear,Monitor para gaming de 144Hz,Monitores,Tecnologia,C:\temp\1.png,349.50,80
-104,Teclado Mecanico K8,Keychron,K8,Teclado inalambrico TKL,Perifericos,Tecnologia,C:\temp\1.png,94.99,120
