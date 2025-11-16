@@ -113,10 +113,10 @@
 
         @if (!string.IsNullOrEmpty(mensajeError))
         {
-            <div class="alert alert-danger">@mensajeError</div>
+            <div class="alert alert-danger">@( (MarkupString)mensajeError )</div>
         }
         
-        @if (todosLosUsuarios == null)
+        @if (cargando)
         {
             <div class="d-flex justify-content-center align-items-center my-5">
                 <div class="spinner-border text-primary" role="status"></div>
@@ -228,6 +228,16 @@
     private string? mensajeExito;
     private string filtro = "";
     private bool esNuevoUsuario => usuarioEditando.Id == 0; 
+    private bool _mostrarErrorPopup = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_mostrarErrorPopup)
+        { 
+            _mostrarErrorPopup = false; 
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
+        }
+    }
     
     protected override async Task OnInitializedAsync()
     {
@@ -259,17 +269,17 @@
     
     private async Task CargarUsuarios()
     {
-        cargando = true;
+        
         try
         {
+            cargando = true;
             todosLosUsuarios = (await UsuarioService.ObtenerTodos()).ToList();
             AplicarFiltro();
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al cargar usuarios: {ex.InnerException.Message}";
-            await JS.InvokeVoidAsync("swalInterop.showError", "Error",  mensajeError);
-
+            mensajeError = "Error al conectar con la base de datos. Por favor, intente más tarde."; 
+            _mostrarErrorPopup = true;
         }
         finally
         {

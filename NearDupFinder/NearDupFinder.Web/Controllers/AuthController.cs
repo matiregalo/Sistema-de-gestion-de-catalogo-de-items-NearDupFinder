@@ -34,23 +34,32 @@ public class AuthController : ControllerBase
             return Redirect(errorUrl);
         }
 
-        
-        var usuario = await _authService.Autenticar(model.Email, model.Password);
-        
-     
-        if (usuario is null)
+        try
         {
-            var errorUrl = $"/login?MensajeError={Uri.EscapeDataString("Email o contraseña incorrectos.")}";
+
+            var usuario = await _authService.Autenticar(model.Email, model.Password);
+
+
+            if (usuario is null)
+            {
+                var errorUrl = $"/login?MensajeError={Uri.EscapeDataString("Email o contraseña incorrectos.")}";
+                return Redirect(errorUrl);
+            }
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                usuario.Principal,
+                usuario.AuthProps
+            );
+
+            return LocalRedirect("/");
+        }
+        catch (Exception ex)
+        {
+            var errorUrl =
+                $"/login?MensajeError={Uri.EscapeDataString("Error de servicio. No se pudo conectar a la base de datos.")}";
             return Redirect(errorUrl);
         }
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            usuario.Principal,
-            usuario.AuthProps
-        );
-
-        return LocalRedirect("/");
     }
 
     [HttpPost("logout")]

@@ -1,0 +1,4 @@
+Id,Titulo,Marca,Modelo,Descripcion,Categoria,Catalogo,ImagenRuta,Precio,Stock
+1000,Notebook HP,HP,250G8,Notebook 15",Tecnología,Electrónica,/images/hp.png,-100,10
+1001,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Accesorios,Electrónica,/images/mouse.png,25.50,-5
+1002,Monitor Samsung,Samsung,M24F390,Monitor LED 24",Tecnología,Electrónica,/images/monitor.png,0,10

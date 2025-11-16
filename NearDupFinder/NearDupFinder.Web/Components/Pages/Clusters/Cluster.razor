@@ -30,11 +30,33 @@
                 </div>
             </div>
 
-            @if (!clusters.Any())
+            
+            @if (!string.IsNullOrEmpty(mensajeError))
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <span class="oi oi-warning me-2"></span>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mensajeError = null"></button>
+                </div>
+            }
+            
+            @if (cargando)
             {
                 <div class="text-center py-5">
-                    <span class="oi oi-info me-2"></span>
-                    No hay clusters para mostrar
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-3 text-muted">Cargando catálogos...</p>
+                </div>
+            }
+            
+            @if (!clusters.Any())
+            {
+             
+                <div class="text-center py-5 my-5">
+                    <div class="mb-4">
+                        <span class="oi oi-info display-1 text-muted"></span>
+                    </div>
+                    <h3 class="h4 text-muted mb-3"> No hay clusters para mostrar</h3>
+                   
                 </div>
             }
             else
@@ -385,18 +407,36 @@
     private bool mostrarModalStockPrecio = false;
     private int? stockMinimo;
     private decimal? precioCanonico;
-
+    private bool _mostrarErrorPopup = false;
+    private string? mensajeError;
+    private bool cargando = true;
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_mostrarErrorPopup)
+        { 
+            _mostrarErrorPopup = false; 
+            await JS.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
+        }
+    }
+    
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            cargando = true;
             await CargarClusters();
             await CargarTitulosCatalogos();
         }
         catch (Exception ex)
         {
-            await JS.InvokeVoidAsync("swalInterop.showError", "Error al Cargar", ex.Message);
+            mensajeError = "Error al cargar con la base de datos. Por favor, intente más tarde."; 
+            _mostrarErrorPopup = true;
         }
+        finally
+        {
+            cargando = false;
+        } 
     }
 
     private async Task CargarClusters()

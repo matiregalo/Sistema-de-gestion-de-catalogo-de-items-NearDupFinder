@@ -21,9 +21,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             
             if (cluster == null)
                 throw new ArgumentNullException(nameof(cluster), "El cluster no puede ser nulo.");
-            //  LOG
-            Console.WriteLine($"DEBUG Agregar: cluster.CreadorId = {cluster.CreadorId}");
-            Console.WriteLine($"DEBUG Agregar: cluster.CatalogoId = {cluster.CatalogoId}");
+        
 
             try
             {
@@ -47,8 +45,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 
                 await _context.SaveChangesAsync();   
                 
-                // ✅ AGREGAR ESTE LOG
-                Console.WriteLine($"DEBUG After Save: cluster.CreadorId = {cluster.CreadorId}");
+                
             }
             catch (DbUpdateException ex)
             {
