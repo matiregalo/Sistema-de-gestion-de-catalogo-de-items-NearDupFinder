@@ -25,8 +25,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
             
             try
             {
-                item.Id = 0;
-                item.Validar();
+                item.Id = 0; 
                
                 var catalogoReal = await _context.Catalogos.FindAsync(item.Catalogo.Id);
                 item.Catalogo = catalogoReal;

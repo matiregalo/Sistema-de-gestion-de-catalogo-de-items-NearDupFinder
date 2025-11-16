@@ -42,6 +42,7 @@ public class UsuarioService : IUsuarioService
                 throw new ArgumentException("El ID de usuario no es válido.");
 
             var usuario = await _repositorio.ObtenerPorId(id);
+            
             return usuario == null ? null : UsuarioToUsuarioDTO(usuario);
         }
         catch (RepositorioException ex)

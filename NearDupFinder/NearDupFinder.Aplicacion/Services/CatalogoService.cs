@@ -20,14 +20,7 @@ public class CatalogoService: ICatalogoService
 
         public async Task<List<Catalogo>> ObtenerTodos()
         {
-            try
-            {
                 return await _repositorio.ObtenerTodos();
-            }
-            catch (Exception ex)
-            {
-                throw new ApplicationException("Error al obtener los catálogos", ex);
-            }
         }
 
         public async Task<Catalogo?> ObtenerPorId(int id)

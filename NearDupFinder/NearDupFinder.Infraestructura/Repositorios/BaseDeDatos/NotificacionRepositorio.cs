@@ -5,17 +5,14 @@ using NearDupFinder.Interfaces.InterfacesRepositorios;
 public class NotificacionRepositorio : INotificacionRepositorio
 {
     private readonly ApplicationDbContext _context;
-
     public NotificacionRepositorio(ApplicationDbContext context)
     {
         _context = context;
     }
-
     public async Task<Notificacion?> ObtenerPorId(int id)
     {
         return await _context.Notificaciones.FindAsync(id);
     }
-
     public async Task<IEnumerable<Notificacion>> ObtenerPorUsuario(int usuarioId)
     {
         return await _context.Notificaciones

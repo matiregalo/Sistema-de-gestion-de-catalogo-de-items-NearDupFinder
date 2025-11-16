@@ -8,10 +8,8 @@ public static class DbInitializer
 {
     public static async Task SeedAsync(ApplicationDbContext context)
     {
-  
        try
        {
-
         if (await context.Usuarios.AnyAsync())
         {
             return; 
@@ -22,16 +20,16 @@ public static class DbInitializer
             new Usuario
             {
                 Email = "admin@gmail.com",
-                PasswordHash = PasswordHasher.Hash("1234"),
+                PasswordHash = PasswordHasher.Hash("Admin@1234"),
                 Nombre = "Admin",
-                Apellido = "",
+                Apellido = "-",
                 FechaNacimiento = new DateTime(1970, 01, 01),
                 Roles = new List<string> { RolesConstantes.ADMINISTRADOR }
             },
             new Usuario
             {
                 Email = "user@gmail.com",
-                PasswordHash = PasswordHasher.Hash("1234"),
+                PasswordHash = PasswordHasher.Hash("User@1234"),
                 Nombre = "Usuario",
                 Apellido = "Revisor",
                 FechaNacimiento = new DateTime(1981, 01, 01),
@@ -39,10 +37,10 @@ public static class DbInitializer
             },
             new Usuario
             {
-            Email = "user2@gmail.com",
-            PasswordHash = PasswordHasher.Hash("1234"),
-            Nombre = "Usuario",
-            Apellido = "Operario",
+            Email = "ope@gmail.com",
+            PasswordHash = PasswordHasher.Hash("Ope@1234"),
+            Nombre = "Operario",
+            Apellido = "-",
             FechaNacimiento = new DateTime(2006, 04, 06),
             Roles = new List<string> { RolesConstantes.OPERARIO }
             }

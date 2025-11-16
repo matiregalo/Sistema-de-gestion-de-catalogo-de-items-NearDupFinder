@@ -47,96 +47,111 @@
             }
             else
             {
-                <div class="card">
-                    <div class="card-header">
-                        <div class="row">
-                            <div class="col">
-                                <h5 class="mb-0">Lista de Items</h5>
-                            </div>
-                            <div class="col-auto">
-                                <div class="d-flex gap-2">
-                                    <div class="input-group input-group-sm" style="width: 160px;">
-                                        <span class="input-group-text">
-                                            <span class="oi oi-cog"></span>
-                                        </span>
-                                        <select class="form-select" id="categoria"
-                                                @bind="FiltroCategoria" @bind:event="onchange">
-                                            <option value="">Categoría</option>
-                                            @foreach (var cat in categoriasDisponibles)
-                                            {
-                                                <option value="@cat">@cat</option>
-                                            }
-                                        </select>
-                                    </div>
+                @if (!items.Any())
+                {
+                    <div class="text-center py-5 my-5">
+                        <div class="mb-4">
+                            <span class="oi oi-info display-1 text-muted"></span>
+                        </div>
+                        <h3 class="h4 text-muted mb-3">No hay items para mostrar</h3> 
+                    </div>
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="row">
+                                <div class="col">
+                                    <h5 class="mb-0">Lista de Items</h5>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="d-flex gap-2">
+                                        <div class="input-group input-group-sm" style="width: 160px;">
+                                            <span class="input-group-text">
+                                                <span class="oi oi-cog"></span>
+                                            </span>
+                                            <select class="form-select" id="categoria"
+                                                    @bind="FiltroCategoria" @bind:event="onchange">
+                                                <option value="">Categoría</option>
+                                                @foreach (var cat in categoriasDisponibles)
+                                                {
+                                                    <option value="@cat">@cat</option>
+                                                }
+                                            </select>
+                                        </div>
 
-                                    <div class="input-group input-group-sm" style="width: 200px;">
-                                        <span class="input-group-text">
-                                            <span class="oi oi-magnifying-glass"></span>
-                                        </span>
-                                        <input type="text" class="form-control" placeholder="Buscar..."
-                                               @bind="FiltroTexto" @bind:event="oninput" />
+                                        <div class="input-group input-group-sm" style="width: 200px;">
+                                            <span class="input-group-text">
+                                                <span class="oi oi-magnifying-glass"></span>
+                                            </span>
+                                            <input type="text" class="form-control" placeholder="Buscar..."
+                                                   @bind="FiltroTexto" @bind:event="oninput"/>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead class="table-light">
-                                <tr>
-                                    <th>Producto (Título)</th>
-                                    <th>Descripcion</th>
-                                    <th>Marca</th>
-                                    <th>Modelo</th>
-                                    <th>Categoria</th>
-                                    <th>Catalogo</th>
-                                    <th>Precio</th>
-                                    <th>Stock</th>
-                                    <th>Estado de duplicación</th>
-                                    <th width="120">Acciones</th>    
-                                </tr>
-                                </thead>
-                                <tbody>
-                                @foreach (var item in itemsFiltrados) 
-                                {
-                                    <tr class="">
-                                        <td>
-                                            <div class="d-flex align-items-center">
-                                                <span class="oi oi-box me-2 text-muted"></span>
-                                                <div>
-                                                    <div class="fw-semibold">@item.Titulo</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td>@item.Descripcion</td>
-                                        <td>@item.Marca</td>
-                                        <td>@item.Modelo</td>
-                                        <td>@item.Categoria</td>
-                                        <td>@item.Catalogo?.Titulo</td>
-                                        <td>@item.Precio</td>
-                                        <td>@item.Stock</td>
-                                    
-                                        <td>  <span class="badge @GetBadgeClass(item.Estado)">
-                                            @item.Estado
-                                        </span></td>
-                                        <td>
-                                            <div class="btn-group btn-group-sm">
-                                                <a class="btn btn-outline-primary" href="/items/@item.Id/edit" title="Editar">
-                                                    <span class="oi oi-pencil"></span>
-                                                </a>
-                                                <button class="btn btn-outline-danger" title="Eliminar" @onclick="(() => DeleteItem(item.Id))">
-                                                    <span class="oi oi-trash"></span>
-                                                </button>
-                                            </div>
-                                        </td>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Producto (Título)</th>
+                                        <th>Descripcion</th>
+                                        <th>Marca</th>
+                                        <th>Modelo</th>
+                                        <th>Categoria</th>
+                                        <th>Catalogo</th>
+                                        <th>Precio</th>
+                                        <th>Stock</th>
+                                        <th>Estado de duplicación</th>
+                                        <th width="120">Acciones</th>
                                     </tr>
-                                }
-                                </tbody>
-                            </table>
+                                    </thead>
+                                    <tbody>
+                                    @foreach (var item in itemsFiltrados)
+                                    {
+                                        <tr class="">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <span class="oi oi-box me-2 text-muted"></span>
+                                                    <div>
+                                                        <div class="fw-semibold">@item.Titulo</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>@item.Descripcion</td>
+                                            <td>@item.Marca</td>
+                                            <td>@item.Modelo</td>
+                                            <td>@item.Categoria</td>
+                                            <td>@item.Catalogo?.Titulo</td>
+                                            <td>@item.Precio</td>
+                                            <td>@item.Stock</td>
+
+                                            <td>
+                                                <span class="badge @GetBadgeClass(item.Estado)">
+                                                    @item.Estado
+                                                </span></td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a class="btn btn-outline-primary" href="/items/@item.Id/edit"
+                                                       title="Editar">
+                                                        <span class="oi oi-pencil"></span>
+                                                    </a>
+                                                    <button class="btn btn-outline-danger" title="Eliminar"
+                                                            @onclick="(() => DeleteItem(item.Id))">
+                                                        <span class="oi oi-trash"></span>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
             }
         </div>
 

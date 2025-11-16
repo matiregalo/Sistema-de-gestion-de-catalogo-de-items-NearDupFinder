@@ -17,31 +17,24 @@ public class SeguridadService : ISeguridadService
     
     public async Task<Usuario> Autenticar(string email, string password)
     {
+        
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) || !Validador.IsEmailValido(email))
         {
             return null;
-        }
-
-        try
+        } 
+      
+        var usuario = await _repositorio.ObtenerPorEmail(email);
+     
+        if (usuario == null)
         {
-            var usuario = await _repositorio.ObtenerPorEmail(email);
-            
-            if (usuario == null)
-            {
-                return null;
-            }
-          
-            if (!PasswordHasher.Verificar(password, usuario.PasswordHash))
-            {
-                return null;
-            }
-          
-           
-            return usuario;
+            return null;
         }
-        catch (Exception ex)
+   
+        if (!PasswordHasher.Verificar(password, usuario.PasswordHash))
         {
-            return null; 
+            return null;
         }
+   
+        return usuario;
     }
 }
