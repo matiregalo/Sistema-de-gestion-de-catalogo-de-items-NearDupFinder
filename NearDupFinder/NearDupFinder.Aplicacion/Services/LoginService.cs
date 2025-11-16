@@ -22,8 +22,8 @@ public class AuthResult
 
 public class LoginService:ILoginService
 {
-    private readonly SeguridadService _seguridadService; 
-    public LoginService(SeguridadService seguridadService)
+    private readonly ISeguridadService _seguridadService; 
+    public LoginService(ISeguridadService seguridadService)
     {
         _seguridadService = seguridadService;
     }

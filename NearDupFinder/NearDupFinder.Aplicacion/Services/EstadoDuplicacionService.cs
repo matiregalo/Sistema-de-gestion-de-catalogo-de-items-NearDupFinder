@@ -5,12 +5,12 @@ using  NearDupFinder.Interfaces.InterfacesServices;
 
 namespace NearDupFinder.Aplicacion.Services;
 
-public class EstadoDuplicacionServiceService : IEstadosDuplicacionService
+public class EstadoDuplicacionService : IEstadosDuplicacionService
 {
     private readonly IDeteccionRepositorio _servicioDetecciones;
-    private readonly GestorClusters _clusters;
+    private readonly IGestorClusters _clusters;
     
-    public EstadoDuplicacionServiceService(IDeteccionRepositorio servicioDetecciones, GestorClusters clusters)
+    public EstadoDuplicacionService(IDeteccionRepositorio servicioDetecciones, IGestorClusters clusters)
     {
         _servicioDetecciones = servicioDetecciones;
         _clusters = clusters;

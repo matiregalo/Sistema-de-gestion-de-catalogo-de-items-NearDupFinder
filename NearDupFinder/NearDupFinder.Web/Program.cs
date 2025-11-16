@@ -70,7 +70,7 @@ builder.Services.AddScoped<IItemService, ItemService>();
 // Clusters
 builder.Services.AddScoped<IClusterRepositorio, ClusterRepositorio>();
 builder.Services.AddScoped<IGestorClusters, GestorClusters>();
-builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
+builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 
 // Usuarios

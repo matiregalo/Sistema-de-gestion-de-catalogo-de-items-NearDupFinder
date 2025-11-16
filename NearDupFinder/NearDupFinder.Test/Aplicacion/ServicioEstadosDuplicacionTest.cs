@@ -14,7 +14,7 @@ public class ServicioEstadosDuplicacionTest
     private IDeteccionRepositorio _deteccionRepositorio;
     private IClusterRepositorio _clusterRepositorio;
     private GestorClusters _gestorClusters;
-    private EstadoDuplicacionServiceService _estadoDuplicacionServiceService;
+    private EstadoDuplicacionService _estadoDuplicacionService;
     private IRepositorioFactory _repositoryFactory;
     private ApplicationDbContext _context;
     private IItemRepositorio _itemRepositorio;
@@ -31,8 +31,8 @@ public class ServicioEstadosDuplicacionTest
         _catalogoRepositorio = _repositoryFactory.CrearCatalogoRepositorio();
         
         _gestorClusters = new GestorClusters(_clusterRepositorio);
-        _estadoDuplicacionServiceService =
-            new EstadoDuplicacionServiceService(_deteccionRepositorio, _gestorClusters);
+        _estadoDuplicacionService =
+            new EstadoDuplicacionService(_deteccionRepositorio, _gestorClusters);
     }
 
     [TestMethod]
@@ -52,7 +52,7 @@ public class ServicioEstadosDuplicacionTest
 
         var itemDto = ItemDto.FromEntity(item);
 
-        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
+        var resultado = await _estadoDuplicacionService.ObtenerEstadoItem(itemDto);
 
         Assert.AreEqual("En clúster", resultado);
     }
@@ -74,7 +74,7 @@ public class ServicioEstadosDuplicacionTest
 
         var itemDto = ItemDto.FromEntity(item);
 
-        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
+        var resultado = await _estadoDuplicacionService.ObtenerEstadoItem(itemDto);
 
         Assert.AreEqual("Con candidatos", resultado);
     }
@@ -90,7 +90,7 @@ public class ServicioEstadosDuplicacionTest
 
         var itemDto = ItemDto.FromEntity(item);
 
-        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
+        var resultado = await _estadoDuplicacionService.ObtenerEstadoItem(itemDto);
 
         Assert.AreEqual("Sin candidatos", resultado);
     }
@@ -118,7 +118,7 @@ public class ServicioEstadosDuplicacionTest
 
         var itemDto = ItemDto.FromEntity(item);
 
-        var resultado = await _estadoDuplicacionServiceService.ObtenerEstadoItem(itemDto);
+        var resultado = await _estadoDuplicacionService.ObtenerEstadoItem(itemDto);
 
         Assert.AreEqual("En clúster", resultado);
     }

@@ -8,14 +8,14 @@ namespace NearDupFinder.Aplicacion.Services;
 
 public class ClusterService : IClusterService
 {
-        private readonly GestorClusters _gestorClusters;
+        private readonly IGestorClusters _gestorClusters;
         private readonly IItemRepositorio _itemRepositorio;
         private readonly IAuditoriaService _auditoriaService;
         private readonly ICatalogoService _catalogoService; 
         
         
         public ClusterService(
-            GestorClusters gestorClusters,
+            IGestorClusters gestorClusters,
             IRepositorioFactory fabrica,
             IAuditoriaService auditoriaService,
                 ICatalogoService catalogoService)
