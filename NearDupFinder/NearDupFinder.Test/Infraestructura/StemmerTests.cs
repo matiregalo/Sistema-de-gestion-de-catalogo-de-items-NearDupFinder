@@ -1,4 +1,4 @@
-﻿using NearDupFinder.Dominio.Interfaces;
+﻿using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura.Services;
 
 namespace ProyectoOb.Infraestructura;

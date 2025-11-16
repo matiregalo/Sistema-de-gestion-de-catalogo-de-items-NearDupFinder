@@ -1,5 +1,4 @@
-using NearDupFinder.Aplicacion.Interfaces;
-using NearDupFinder.Dominio.Entidades;
+using  NearDupFinder.Interfaces.InterfacesServices;
 
  
  
@@ -8,8 +7,7 @@ using System.Text;
 using NearDupFinder.Aplicacion.Dtos;
 
 
-namespace NearDupFinder.Aplicacion.Servicios
-{
+namespace NearDupFinder.Aplicacion.Services;
     public class ExportacionService : IExportacionService
     {
        
@@ -74,4 +72,3 @@ namespace NearDupFinder.Aplicacion.Servicios
             }
         }
     }
-}

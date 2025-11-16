@@ -1,5 +1,5 @@
 ﻿
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using StopWord;
 namespace NearDupFinder.Infraestructura.Services;
 

@@ -1,11 +1,8 @@
-using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
 using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.DTOs;
-using NearDupFinder.Aplicacion.Interfaces;
+using  NearDupFinder.Interfaces.InterfacesServices;
 
-namespace NearDupFinder.Infraestructura.Importacion
+namespace NearDupFinder.Aplicacion.Services
 {
     public class CsvParserService : ICsvParserService
     {

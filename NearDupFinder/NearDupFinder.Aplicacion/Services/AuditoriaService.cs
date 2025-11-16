@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Components.Authorization;
 using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesServices;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
+
 
 namespace NearDupFinder.Aplicacion.Services;
 

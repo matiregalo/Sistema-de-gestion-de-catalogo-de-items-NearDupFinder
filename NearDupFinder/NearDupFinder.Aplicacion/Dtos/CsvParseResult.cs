@@ -1,6 +1,3 @@
-using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.DTOs;
-
 namespace NearDupFinder.Aplicacion.Dtos;
 
 public class CsvParseResult

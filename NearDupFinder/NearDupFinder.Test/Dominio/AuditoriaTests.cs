@@ -2,7 +2,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using Microsoft.AspNetCore.Components.Authorization;
 using System;
 using System.Collections.Generic;

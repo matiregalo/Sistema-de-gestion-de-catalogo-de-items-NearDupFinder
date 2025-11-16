@@ -4,7 +4,9 @@ using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
+using NearDupFinder.Interfaces.InterfacesServices;
+
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using System;

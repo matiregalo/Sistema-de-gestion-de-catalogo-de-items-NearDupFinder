@@ -1,5 +1,5 @@
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Test.Context;
 

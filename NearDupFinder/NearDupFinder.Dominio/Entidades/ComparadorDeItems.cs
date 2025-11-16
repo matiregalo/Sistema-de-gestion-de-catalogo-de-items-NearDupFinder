@@ -51,7 +51,7 @@ public class ComparadorDeItems
         
         // PASO 2: Tokenizar 
         // (stopwords + stemming 
-        var tokenizer = new Tokenizer(_stopWordsRemover, _stemmers);
+        var tokenizer = new TokenizerService(_stopWordsRemover, _stemmers);
         var tokensA = tokenizer.Tokenize(textoNormalizadoA);
         var tokensB = tokenizer.Tokenize(textoNormalizadoB);
         

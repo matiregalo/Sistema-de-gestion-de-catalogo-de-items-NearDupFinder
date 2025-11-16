@@ -1,5 +1,4 @@
 ﻿using Annytab.Stemmer;
-using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Infraestructura.Services;
 

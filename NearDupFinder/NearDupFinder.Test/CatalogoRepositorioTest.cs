@@ -1,6 +1,6 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Test.Context;
 using Microsoft.VisualStudio.TestTools.UnitTesting;

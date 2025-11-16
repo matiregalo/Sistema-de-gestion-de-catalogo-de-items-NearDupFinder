@@ -2,7 +2,7 @@
 using Moq;
 using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;

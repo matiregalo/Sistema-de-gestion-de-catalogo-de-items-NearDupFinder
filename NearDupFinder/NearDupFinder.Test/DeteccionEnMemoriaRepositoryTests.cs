@@ -1,7 +1,7 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Test.Context;

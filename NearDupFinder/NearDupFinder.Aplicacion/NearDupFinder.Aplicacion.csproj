@@ -9,6 +9,9 @@
     <ItemGroup>
       <ProjectReference Include="..\NearDupFinder.Dominio\NearDupFinder.Dominio.csproj" />
     </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\NearDupFinder.Interfaces\NearDupFinder.Interfaces.csproj" />
+    </ItemGroup>
 
     <ItemGroup>
       <Reference Include="Microsoft.AspNetCore.Components.Authorization">

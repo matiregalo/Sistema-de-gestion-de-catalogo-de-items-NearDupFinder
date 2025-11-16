@@ -1,10 +1,10 @@
 ﻿using Moq;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 
 namespace ProyectoOb.Aplicacion;
 

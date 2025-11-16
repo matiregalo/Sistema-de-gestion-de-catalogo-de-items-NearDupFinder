@@ -1,6 +1,6 @@
 using NearDupFinder.Aplicacion;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using Moq;
 using Microsoft.AspNetCore.Http;
 using NearDupFinder.Aplicacion.Services;
@@ -17,7 +17,7 @@ public class LoginServiceTests
     private IRepositorioFactory _repositorioFactory;
 
     private ApplicationDbContext _context;
-    private Seguridad _seguridad;
+    private SeguridadService _seguridadService;
     private LoginService _loginService;
 
     [TestInitialize]
@@ -26,8 +26,8 @@ public class LoginServiceTests
         _context = SqlContextUtils.CreateMemoryContext();
         _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
         _usuarioRepositorio = SqlContextUtils.CreateUsuarioRepositorio(_context);
-        _seguridad = new Seguridad(_usuarioRepositorio);
-        _loginService = new LoginService(_seguridad);
+        _seguridadService = new SeguridadService(_usuarioRepositorio);
+        _loginService = new LoginService(_seguridadService);
     }
 
     [TestMethod]

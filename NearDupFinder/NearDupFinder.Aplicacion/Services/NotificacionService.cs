@@ -1,9 +1,10 @@
-﻿namespace NearDupFinder.Aplicacion.Services;
+﻿using NearDupFinder.Interfaces.InterfacesRepositorios;
+
+namespace NearDupFinder.Aplicacion.Services;
 
 using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.Interfaces;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using  NearDupFinder.Interfaces.InterfacesServices;
 public class NotificacionService : INotificacionService
 {
     private readonly INotificacionRepositorio _notificacionRepo;

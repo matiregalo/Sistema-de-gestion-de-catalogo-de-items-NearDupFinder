@@ -2,7 +2,7 @@
 using NearDupFinder.Dominio;
  
  
-namespace NearDupFinder.Aplicacion.DTOs
+namespace NearDupFinder.Aplicacion.Dtos
 {
     public class ItemDto
     {

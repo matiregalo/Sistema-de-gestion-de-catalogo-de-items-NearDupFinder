@@ -9,12 +9,12 @@ namespace ProyectoOb.Aplicacion;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Aplicacion.Services;
 //using NearDupFinder.Aplicacion.Interfaces;
 //using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura.Repositorios;
 
 [TestClass]

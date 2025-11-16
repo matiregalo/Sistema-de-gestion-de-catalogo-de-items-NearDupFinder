@@ -1,7 +1,7 @@
 ﻿namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Dominio.Entidades;
 using Microsoft.EntityFrameworkCore;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 public class NotificacionRepositorio : INotificacionRepositorio
 {
     private readonly ApplicationDbContext _context;

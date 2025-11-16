@@ -1,10 +1,10 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using  NearDupFinder.Interfaces.InterfacesRepositorios;
  
 
 
-namespace NearDupFinder.Aplicacion.Servicios;
+namespace NearDupFinder.Aplicacion.Services;
 
 public class GestorClusters
 {
