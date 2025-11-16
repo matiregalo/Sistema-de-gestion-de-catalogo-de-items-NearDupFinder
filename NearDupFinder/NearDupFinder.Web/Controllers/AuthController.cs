@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
  
 using System.Security.Claims;
-using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Dominio.Entidades;
 
 namespace NearDupFinder.Web.Controllers;

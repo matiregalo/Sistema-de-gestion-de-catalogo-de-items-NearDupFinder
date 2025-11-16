@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Test", "NearD
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Web", "NearDupFinder.Web\NearDupFinder.Web.csproj", "{A2C5A7BD-227C-40B1-8329-2A4EB071096F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NearDupFinder.Interfaces", "NearDupFinder.Interfaces\NearDupFinder.Interfaces.csproj", "{00120942-C32B-47DC-8FB5-006D7E944778}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,5 +38,9 @@ Global
 		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A2C5A7BD-227C-40B1-8329-2A4EB071096F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00120942-C32B-47DC-8FB5-006D7E944778}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00120942-C32B-47DC-8FB5-006D7E944778}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00120942-C32B-47DC-8FB5-006D7E944778}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00120942-C32B-47DC-8FB5-006D7E944778}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

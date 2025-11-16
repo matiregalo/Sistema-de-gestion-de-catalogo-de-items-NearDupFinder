@@ -7,11 +7,11 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.JSInterop
-@using NearDupFinder.Aplicacion.Interfaces
+@using NearDupFinder.Interfaces.InterfacesServices
 @using NearDupFinder.Dominio.Entidades
-@using NearDupFinder.Dominio
 @using NearDupFinder.Dominio.Exceptions
-@using NearDupFinder.Dominio.Interfaces
+@using NearDupFinder.Interfaces.InterfacesRepositorios
+
 @inject IClusterService ClusterService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject IJSRuntime JS
@@ -401,7 +401,7 @@
     private List<NearDupFinder.Dominio.Entidades.Cluster> clusters = new();
     private Dictionary<int, string> titulosCatalogosCache = new();
     private NearDupFinder.Dominio.Entidades.Cluster? clusterComparar = null;
-    private NearDupFinder.Dominio.Item? miembroAFusionar = null;
+    private NearDupFinder.Dominio.Entidades.Item? miembroAFusionar = null;
     private bool mostrarModalAtributos = false;
     private string imagenSeleccionada = string.Empty;
     private bool mostrarModalStockPrecio = false;
@@ -510,7 +510,7 @@
         }
     }
 
-    private void ElegirAtributos(NearDupFinder.Dominio.Entidades.Cluster cluster, NearDupFinder.Dominio.Item miembro)
+    private void ElegirAtributos(NearDupFinder.Dominio.Entidades.Cluster cluster, NearDupFinder.Dominio.Entidades.Item miembro)
     {
         clusterComparar = cluster;
         miembroAFusionar = miembro;

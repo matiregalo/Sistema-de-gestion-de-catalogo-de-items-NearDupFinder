@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 
 namespace NearDupFinder.Infraestructura.Repositorios

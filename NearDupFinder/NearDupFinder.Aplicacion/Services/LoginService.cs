@@ -4,8 +4,8 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
-using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Interfaces.Dtos;
+using  NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Dominio.Entidades;
 
 
@@ -22,15 +22,15 @@ public class AuthResult
 
 public class LoginService:ILoginService
 {
-    private readonly Seguridad _seguridad; 
-    public LoginService(Seguridad seguridad)
+    private readonly SeguridadService _seguridadService; 
+    public LoginService(SeguridadService seguridadService)
     {
-        _seguridad = seguridad;
+        _seguridadService = seguridadService;
     }
 
     public async Task<ResultadoAutenticacion> Autenticar(string email, string password)
     {
-        var usuario = await _seguridad.Autenticar(email, password);
+        var usuario = await _seguridadService.Autenticar(email, password);
 
         if (usuario is null)
         {

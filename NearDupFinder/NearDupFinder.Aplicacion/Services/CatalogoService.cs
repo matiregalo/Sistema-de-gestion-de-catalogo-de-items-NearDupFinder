@@ -1,8 +1,9 @@
-﻿using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.Interfaces;
-using NearDupFinder.Dominio;
+﻿using NearDupFinder.Interfaces.Dtos;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using  NearDupFinder.Interfaces.InterfacesServices;
+
 namespace NearDupFinder.Aplicacion.Services;
 
 public class CatalogoService: ICatalogoService

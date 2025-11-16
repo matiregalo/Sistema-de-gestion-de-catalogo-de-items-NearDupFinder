@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;

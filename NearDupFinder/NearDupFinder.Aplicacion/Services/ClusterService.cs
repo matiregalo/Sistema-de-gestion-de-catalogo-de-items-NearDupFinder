@@ -1,11 +1,9 @@
 ﻿using System.Text.Json;
-using NearDupFinder.Aplicacion.Interfaces;
-using NearDupFinder.Aplicacion.Servicios;
-using NearDupFinder.Dominio;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
- 
+using  NearDupFinder.Interfaces.InterfacesServices;
+
 namespace NearDupFinder.Aplicacion.Services;
 
 public class ClusterService : IClusterService

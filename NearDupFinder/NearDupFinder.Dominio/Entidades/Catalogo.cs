@@ -1,5 +1,5 @@
 ﻿using NearDupFinder.Dominio.Exceptions;
-namespace NearDupFinder.Dominio;
+namespace NearDupFinder.Dominio.Entidades;
 
 public class Catalogo
 {

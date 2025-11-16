@@ -1,10 +1,8 @@
-using DocumentFormat.OpenXml.Spreadsheet;
-using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.DTOs;
-using NearDupFinder.Aplicacion.Interfaces;
+
+using NearDupFinder.Interfaces.Dtos;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using  NearDupFinder.Interfaces.InterfacesServices;
 
 namespace NearDupFinder.Aplicacion.Services;
 

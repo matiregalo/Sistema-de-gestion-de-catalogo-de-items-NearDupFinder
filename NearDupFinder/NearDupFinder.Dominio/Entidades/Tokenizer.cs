@@ -1,7 +1,6 @@
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Dominio.Entidades;
-
 public class Tokenizer
 {
     private readonly IStopWordsRemover? _stopWordsRemover;

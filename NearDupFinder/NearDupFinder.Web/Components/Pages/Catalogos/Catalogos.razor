@@ -3,16 +3,16 @@
 
 @page "/catalogos"
 @attribute [Authorize]
-@using NearDupFinder.Aplicacion.Dtos
+@using NearDupFinder.Interfaces.Dtos;
 @using NearDupFinder.Dominio.Entidades
 @using NearDupFinder.Dominio.Exceptions
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using NearDupFinder.Aplicacion
-@using NearDupFinder.Aplicacion.Interfaces
+@using NearDupFinder.Interfaces.InterfacesServices
 @using NearDupFinder.Dominio
-@using NearDupFinder.Dominio.Interfaces
+@using NearDupFinder.Interfaces.InterfacesRepositorios
 @inject ICatalogoService CatalogoService
 @inject IItemService ItemService
 @inject IJSRuntime JS

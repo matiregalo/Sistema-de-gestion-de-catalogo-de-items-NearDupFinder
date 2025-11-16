@@ -1,11 +1,8 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using Moq;
-using NearDupFinder.Aplicacion.Servicios;
-using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Aplicacion.Services;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
-using NearDupFinder.Infraestructura.Repositorios;
-using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Test.Context;
 
 namespace NearDupFinder.Test.Dominio;

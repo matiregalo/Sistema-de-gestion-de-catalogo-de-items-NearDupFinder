@@ -1,12 +1,12 @@
 ﻿using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
- 
+using  NearDupFinder.Interfaces.InterfacesRepositorios;
+using NearDupFinder.Interfaces.InterfacesServices;
 
 
-namespace NearDupFinder.Aplicacion.Servicios;
+namespace NearDupFinder.Aplicacion.Services;
 
-public class GestorClusters
+public class GestorClusters : IGestorClusters
 {
     private readonly IClusterRepositorio _repositorio;  
         public GestorClusters(IClusterRepositorio repositorio)

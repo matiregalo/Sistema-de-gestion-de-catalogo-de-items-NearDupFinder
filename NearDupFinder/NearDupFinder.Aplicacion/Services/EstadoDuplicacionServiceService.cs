@@ -1,9 +1,7 @@
-﻿using NearDupFinder.Aplicacion.DTOs;
-using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Aplicacion.Interfaces;
-using NearDupFinder.Aplicacion.Servicios;
-using NearDupFinder.Dominio.Interfaces;
+﻿
+using NearDupFinder.Interfaces.Dtos;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
+using  NearDupFinder.Interfaces.InterfacesServices;
 
 namespace NearDupFinder.Aplicacion.Services;
 

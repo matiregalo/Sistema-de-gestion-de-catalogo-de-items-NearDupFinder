@@ -1,6 +1,6 @@
-﻿using NearDupFinder.Aplicacion.Interfaces;
-using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Interfaces;
+﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
+using  NearDupFinder.Interfaces.InterfacesServices;
 
 namespace NearDupFinder.Aplicacion.Services;
 

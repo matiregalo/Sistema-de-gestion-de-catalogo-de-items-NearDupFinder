@@ -1,11 +1,11 @@
 ﻿namespace NearDupFinder.Test.Aplicacion;
 
 using Moq;
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 using NearDupFinder.Aplicacion.Services;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 
 [TestClass]
 public class NotificacionServiceTests

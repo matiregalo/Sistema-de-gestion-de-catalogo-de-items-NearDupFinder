@@ -1,21 +1,12 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.EntityFrameworkCore;
-using NearDupFinder.Aplicacion;
-using NearDupFinder.Aplicacion.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Aplicacion.Services;
-using NearDupFinder.Aplicacion.Servicios;
-using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Infraestructura;
-using NearDupFinder.Infraestructura.Importacion;
 using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Web.Components;
-using CatalogoRepositorio = NearDupFinder.Infraestructura.Repositorios.BaseDeDatos.CatalogoRepositorio;
-using GestorClusters = NearDupFinder.Aplicacion.Servicios.GestorClusters;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -65,7 +56,7 @@ builder.Services.AddCascadingAuthenticationState();
 
 // Login y seguridad 
 builder.Services.AddScoped<ILoginService, LoginService>();
-builder.Services.AddScoped<Seguridad>();
+builder.Services.AddScoped<ISeguridadService, SeguridadService>();
 
 
 // Detección de duplicados
@@ -78,7 +69,7 @@ builder.Services.AddScoped<IItemService, ItemService>();
 
 // Clusters
 builder.Services.AddScoped<IClusterRepositorio, ClusterRepositorio>();
-builder.Services.AddScoped<GestorClusters>();
+builder.Services.AddScoped<IGestorClusters, GestorClusters>();
 builder.Services.AddScoped<IEstadosDuplicacionService, EstadoDuplicacionServiceService>();
 builder.Services.AddScoped<IClusterService, ClusterService>();
 

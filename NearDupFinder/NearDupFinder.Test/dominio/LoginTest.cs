@@ -1,17 +1,17 @@
 using Moq;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
-using NearDupFinder.Dominio.Interfaces;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Dominio.Utiles;
-using NearDupFinder.Aplicacion.Interfaces;
-
+using NearDupFinder.Interfaces.InterfacesServices;
+using NearDupFinder.Aplicacion.Services;
 namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
 public class LoginTest
 {
     
-    private Seguridad _servicioLogin;
+    private SeguridadService _servicioLogin;
     private Mock<IServicioSeguridadHash> _mockServicioSeguridadHash;
     private Mock<IUsuarioRepositorio> _mockRepositorio;
     
@@ -21,7 +21,7 @@ public class LoginTest
     { 
         _mockRepositorio = new Mock<IUsuarioRepositorio>();
         _mockServicioSeguridadHash = new Mock<IServicioSeguridadHash>();
-        _servicioLogin = new Seguridad(_mockRepositorio.Object);
+        _servicioLogin = new SeguridadService(_mockRepositorio.Object);
     }
     
     [TestCleanup]

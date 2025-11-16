@@ -1,7 +1,6 @@
 ﻿using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Dominio.Entidades;
-
 public class CalculadoraScore
 {
     private const double PESO_TITULO = 0.45;
