@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace NearDupFinder.Aplicacion.Dtos;
+namespace NearDupFinder.Interfaces.Dtos;
 
 public record CrearCatalogoDto(string Titulo, string? Descripcion);
 public record ActualizarCatalogoDto(string Titulo, string? Descripcion);

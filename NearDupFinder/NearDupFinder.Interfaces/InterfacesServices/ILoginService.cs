@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Http;
-using NearDupFinder.Aplicacion.Dtos;
-using NearDupFinder.Aplicacion.Services;
+using NearDupFinder.Interfaces.Dtos;
 
 namespace NearDupFinder.Interfaces.InterfacesServices;
 

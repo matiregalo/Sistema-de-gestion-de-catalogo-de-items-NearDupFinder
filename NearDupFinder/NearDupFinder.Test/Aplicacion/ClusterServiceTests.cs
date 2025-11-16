@@ -5,7 +5,6 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
-using NearDupFinder.Infraestructura.Repositorios;
 using NearDupFinder.Test.Context;
 
 namespace ProyectoOb.Aplicacion;

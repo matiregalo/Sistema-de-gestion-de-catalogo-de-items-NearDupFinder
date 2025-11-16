@@ -1,5 +1,5 @@
 using System.Globalization;
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 using  NearDupFinder.Interfaces.InterfacesServices;
 
 namespace NearDupFinder.Aplicacion.Services

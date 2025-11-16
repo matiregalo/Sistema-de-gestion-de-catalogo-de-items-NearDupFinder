@@ -1,4 +1,4 @@
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 
 namespace NearDupFinder.Interfaces.InterfacesServices;
 

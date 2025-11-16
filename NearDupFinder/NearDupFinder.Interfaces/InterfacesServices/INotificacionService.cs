@@ -1,6 +1,6 @@
 ﻿namespace NearDupFinder.Interfaces.InterfacesServices;
 
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 
 public interface INotificacionService
 {

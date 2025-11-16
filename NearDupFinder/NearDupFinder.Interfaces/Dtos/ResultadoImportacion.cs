@@ -1,6 +1,6 @@
 
 
-namespace NearDupFinder.Aplicacion.Services;
+namespace NearDupFinder.Interfaces.Dtos;
 
 public class ResultadoImportacion
 {

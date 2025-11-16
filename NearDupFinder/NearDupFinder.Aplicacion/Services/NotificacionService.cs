@@ -2,7 +2,7 @@
 
 namespace NearDupFinder.Aplicacion.Services;
 
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 using NearDupFinder.Dominio.Entidades;
 using  NearDupFinder.Interfaces.InterfacesServices;
 public class NotificacionService : INotificacionService

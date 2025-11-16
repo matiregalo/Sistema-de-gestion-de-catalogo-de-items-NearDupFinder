@@ -8,7 +8,7 @@ using NearDupFinder.Test.Context;
 namespace ProyectoOb.Aplicacion;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 using NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Aplicacion.Services;
 //using NearDupFinder.Aplicacion.Interfaces;

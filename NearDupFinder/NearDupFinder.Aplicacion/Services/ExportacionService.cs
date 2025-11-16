@@ -4,7 +4,7 @@ using  NearDupFinder.Interfaces.InterfacesServices;
  
 using ClosedXML.Excel;
 using System.Text;
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 
 
 namespace NearDupFinder.Aplicacion.Services;

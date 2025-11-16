@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 
 namespace NearDupFinder.Test.Aplicacion;
 

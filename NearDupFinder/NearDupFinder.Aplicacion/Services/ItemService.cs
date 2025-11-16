@@ -1,5 +1,5 @@
 
-using NearDupFinder.Aplicacion.Dtos;
+using NearDupFinder.Interfaces.Dtos;
 using  NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;

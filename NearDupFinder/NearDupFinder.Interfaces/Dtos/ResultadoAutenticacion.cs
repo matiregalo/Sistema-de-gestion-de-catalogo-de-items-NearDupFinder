@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 
-namespace NearDupFinder.Aplicacion.Dtos;
+namespace NearDupFinder.Interfaces.Dtos;
 
 public class ResultadoAutenticacion
 {

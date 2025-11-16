@@ -1,4 +1,4 @@
-namespace NearDupFinder.Aplicacion.Dtos;
+namespace NearDupFinder.Interfaces.Dtos;
 
 public class CsvParseResult
 {

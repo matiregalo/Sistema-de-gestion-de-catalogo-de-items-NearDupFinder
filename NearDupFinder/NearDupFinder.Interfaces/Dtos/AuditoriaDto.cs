@@ -1,6 +1,6 @@
 using NearDupFinder.Dominio.Entidades;
 
-namespace NearDupFinder.Aplicacion.Dtos;
+namespace NearDupFinder.Interfaces.Dtos;
 
 public class AuditoriaDto
 {

@@ -42,7 +42,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Importacion\" />
       <Folder Include="Scripts\" />
     </ItemGroup>
 
