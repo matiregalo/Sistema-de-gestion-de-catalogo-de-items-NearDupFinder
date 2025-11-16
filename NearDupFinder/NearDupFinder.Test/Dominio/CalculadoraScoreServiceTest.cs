@@ -1,6 +1,5 @@
-﻿using NearDupFinder.Dominio;
-using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Interfaces.InterfacesRepositorios;
+﻿using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Services;
 
 namespace NearDupFinder.Test.Dominio;

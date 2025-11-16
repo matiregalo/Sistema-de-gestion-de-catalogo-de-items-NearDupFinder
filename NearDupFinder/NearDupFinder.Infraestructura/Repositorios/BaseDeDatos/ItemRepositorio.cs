@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Interfaces.InterfacesRepositorios;
  

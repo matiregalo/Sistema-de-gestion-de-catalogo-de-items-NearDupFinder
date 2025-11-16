@@ -4,7 +4,7 @@ using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Dominio.Utiles;
 using NearDupFinder.Interfaces.InterfacesServices;
-
+using NearDupFinder.Aplicacion.Services;
 namespace NearDupFinder.Test.Dominio;
 
 [TestClass]

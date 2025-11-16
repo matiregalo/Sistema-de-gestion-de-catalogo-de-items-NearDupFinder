@@ -1,6 +1,6 @@
 ﻿using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Interfaces.InterfacesRepositorios;
-using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using  NearDupFinder.Interfaces.InterfacesServices;
 

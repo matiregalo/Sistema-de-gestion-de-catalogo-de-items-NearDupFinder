@@ -23,7 +23,7 @@ public class Comparador
         var textoB = Normalizador.Normalizar(tituloB);
         
        
-        var tokenizer = new TokenizerService(_stopWordsRemover);
+        var tokenizer = new Tokenizer(_stopWordsRemover);
         var tokensA = tokenizer.Tokenize(textoA);
         var tokensB = tokenizer.Tokenize(textoB);
         

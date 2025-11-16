@@ -1,4 +1,4 @@
-﻿using NearDupFinder.Dominio;
+﻿using NearDupFinder.Dominio.Entidades;
 namespace NearDupFinder.Interfaces.InterfacesRepositorios;
 
 public interface ICatalogoRepositorio

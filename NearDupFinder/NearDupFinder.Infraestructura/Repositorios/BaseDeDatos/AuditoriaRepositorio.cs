@@ -4,7 +4,7 @@ using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Interfaces.InterfacesRepositorios;
 
-namespace NearDupFinder.Infraestructura.Repositorios;
+namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 
  public class AuditoriaRepositorio : IAuditoriaRepositorio
 {  

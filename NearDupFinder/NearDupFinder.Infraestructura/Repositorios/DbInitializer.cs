@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Utiles;
 
-namespace NearDupFinder.Infraestructura;
+namespace NearDupFinder.Infraestructura.Repositorios;
 
 public static class DbInitializer
 {

@@ -1,8 +1,6 @@
 ﻿using Moq;
 using NearDupFinder.Interfaces.InterfacesServices;
 using NearDupFinder.Aplicacion.Services;
-using NearDupFinder.Aplicacion.Servicios;
-using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using NearDupFinder.Interfaces.InterfacesRepositorios;

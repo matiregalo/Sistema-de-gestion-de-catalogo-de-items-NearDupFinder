@@ -1,6 +1,5 @@
 ﻿using System.Text.Json;
 using NearDupFinder.Interfaces.InterfacesRepositorios;
-using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 using  NearDupFinder.Interfaces.InterfacesServices;

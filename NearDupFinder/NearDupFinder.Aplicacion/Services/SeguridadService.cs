@@ -1,9 +1,11 @@
 using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Dominio.Utiles;
 using NearDupFinder.Dominio.Entidades;
+using NearDupFinder.Interfaces.InterfacesServices;
 
 namespace NearDupFinder.Aplicacion.Services;
-public class SeguridadService
+
+public class SeguridadService : ISeguridadService
 {
     
     private readonly IUsuarioRepositorio _repositorio; 

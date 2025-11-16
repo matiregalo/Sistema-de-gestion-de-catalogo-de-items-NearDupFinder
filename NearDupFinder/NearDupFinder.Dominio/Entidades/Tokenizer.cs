@@ -1,12 +1,12 @@
 using NearDupFinder.Dominio.Interfaces;
 
 namespace NearDupFinder.Dominio.Entidades;
-public class TokenizerService
+public class Tokenizer
 {
     private readonly IStopWordsRemover? _stopWordsRemover;
     private readonly IStemmers? _stemmers;
     
-    public TokenizerService(IStopWordsRemover? stopWordsRemover = null, IStemmers? stemmers = null)
+    public Tokenizer(IStopWordsRemover? stopWordsRemover = null, IStemmers? stemmers = null)
     {
         _stopWordsRemover = stopWordsRemover;
         _stemmers = stemmers;

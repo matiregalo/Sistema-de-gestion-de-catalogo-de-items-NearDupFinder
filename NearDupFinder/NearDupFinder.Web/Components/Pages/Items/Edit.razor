@@ -133,8 +133,8 @@
     [Parameter]
     public int Id { get; set; }
     private ItemDto currentItem;
-    private Catalogo catalogoMock;
-    private List<Catalogo> catalogosDisponibles = new();
+    private  NearDupFinder.Dominio.Entidades.Catalogo catalogoMock;
+    private List< NearDupFinder.Dominio.Entidades.Catalogo> catalogosDisponibles = new();
     private int selectedCatalogoId;
     public bool cargando = true;
     

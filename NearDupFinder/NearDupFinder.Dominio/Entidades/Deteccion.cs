@@ -72,7 +72,7 @@ public class Deteccion
     public List<string> ObtenerTokensCompartidos(string textoA, string textoB)
     {
         // Pasar ambos servicios al tokenizer
-        var tokenizer = new TokenizerService(_stopWordsRemover, _stemmers);
+        var tokenizer = new Tokenizer(_stopWordsRemover, _stemmers);
         var tokensA = tokenizer.Tokenize(Normalizador.Normalizar(textoA));
         var tokensB = tokenizer.Tokenize(Normalizador.Normalizar(textoB));
 

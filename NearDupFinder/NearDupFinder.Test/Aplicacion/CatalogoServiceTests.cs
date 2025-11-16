@@ -1,6 +1,6 @@
 ﻿using Moq;
 using NearDupFinder.Aplicacion;
-using NearDupFinder.Dominio;
+using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Infraestructura.Repositorios.BaseDeDatos;
 using NearDupFinder.Test.Context;

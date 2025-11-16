@@ -1,18 +1,18 @@
 using Annytab.Stemmer;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Interfaces.InterfacesRepositorios;
+using NearDupFinder.Dominio.Interfaces;
 using NearDupFinder.Infraestructura.Services;
 using Stemmer = NearDupFinder.Infraestructura.Services.Stemmer;
 
 namespace NearDupFinder.Test.Dominio;
 
 [TestClass]
-public class TokenizerServiceTest
+public class TokenizerTest
 {
     [TestMethod]
     public void Tokenize_DebeSepararElTextoPorEspacios()
     {
-        var tokenizer = new TokenizerService();
+        var tokenizer = new Tokenizer();
         var textoNormalizado = "hola mundo de prueba";
         var esperado = new List<string> { "hola", "mundo", "de", "prueba" };
 
@@ -24,7 +24,7 @@ public class TokenizerServiceTest
     [TestMethod]
     public void Tokenize_DebeEliminarTokensDeLongitudUno()
     {
-        var tokenizer = new TokenizerService();
+        var tokenizer = new Tokenizer();
 
         var textoNormalizado = "a uno dos tres cuatro cinco seis";
         var esperado = new List<string> { "uno", "dos", "tres", "cuatro", "cinco", "seis" };
@@ -38,7 +38,7 @@ public class TokenizerServiceTest
     [TestMethod]
     public void Tokenize_DebeManejarStringVacioCorrectamente()
     {
-        var tokenizer = new TokenizerService();
+        var tokenizer = new Tokenizer();
         var textoVacio = "";
         var esperado = new List<string>();
 
@@ -51,7 +51,7 @@ public class TokenizerServiceTest
     public void Tokenize_ConStopWordsRemover_DebeRemoverStopWords()
     {
         var stopWordsRemover = new StopWordsRemover();
-        var tokenizer = new TokenizerService(stopWordsRemover);
+        var tokenizer = new Tokenizer(stopWordsRemover);
         var texto = "el auto de juan es rojo";
 
         var resultado = tokenizer.Tokenize(texto);
@@ -68,7 +68,7 @@ public class TokenizerServiceTest
     [TestMethod]
     public void Tokenize_SinStopWordsRemover_NoDebeRemoverNada()
     {
-        var tokenizer = new TokenizerService(); 
+        var tokenizer = new Tokenizer(); 
         var texto = "el auto de juan";
 
         var resultado = tokenizer.Tokenize(texto);
@@ -84,7 +84,7 @@ public class TokenizerServiceTest
     public void Tokenize_ConTextoCompleto_DebeNormalizarYRemoverStopWords()
     {
         var stopWordsRemover = new StopWordsRemover();
-        var tokenizer = new TokenizerService(stopWordsRemover);
+        var tokenizer = new Tokenizer(stopWordsRemover);
 
 
         var textoOriginal = "Los autos de Juan son muy rápidos";
@@ -105,7 +105,7 @@ public class TokenizerServiceTest
     public void Tokenize_ConStemmingSinStopwords_DeberiaAplicarStemming()
     {
         IStemmers stemmers = new Stemmer();
-        var tokenizer = new TokenizerService(null, stemmers);
+        var tokenizer = new Tokenizer(null, stemmers);
         var texto = "computadoras portatiles celulares";
 
         var resultado = tokenizer.Tokenize(texto);
@@ -121,7 +121,7 @@ public class TokenizerServiceTest
     {
         IStopWordsRemover stopWordsRemover = new StopWordsRemover();
         IStemmers stemmers = new Stemmer();
-        var tokenizer = new TokenizerService(stopWordsRemover, stemmers);
+        var tokenizer = new Tokenizer(stopWordsRemover, stemmers);
         
         var texto = "las computadoras mas modernas del mercado";
 
@@ -138,7 +138,7 @@ public class TokenizerServiceTest
     [TestMethod]
     public void Tokenize_TokensDeUnaLetra_DeberianSerFiltrados()
     {
-        var tokenizer = new TokenizerService();
+        var tokenizer = new Tokenizer();
         var texto = "a b c computadora d e telefono";
 
         var resultado = tokenizer.Tokenize(texto);
@@ -154,7 +154,7 @@ public class TokenizerServiceTest
     public void Tokenize_PalabrasConVariaciones_DeberianReducirseAMismaRaiz()
     {
         IStemmers stemmers = new Stemmer();
-        var tokenizer = new TokenizerService(null, stemmers);
+        var tokenizer = new Tokenizer(null, stemmers);
 
         var texto1 = "computadora";
         var texto2 = "computadoras";

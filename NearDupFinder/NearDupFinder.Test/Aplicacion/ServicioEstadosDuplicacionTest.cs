@@ -1,9 +1,8 @@
 ﻿using NearDupFinder.Aplicacion.Dtos;
 using NearDupFinder.Aplicacion.Services;
-using NearDupFinder.Aplicacion.Servicios;
 using NearDupFinder.Dominio;
 using NearDupFinder.Dominio.Entidades;
-using NearDupFinder.Interfaces.InterfacesServices;
+using NearDupFinder.Interfaces.InterfacesRepositorios;
 using NearDupFinder.Infraestructura;
 using NearDupFinder.Test.Context;
 

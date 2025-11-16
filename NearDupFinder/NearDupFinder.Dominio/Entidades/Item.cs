@@ -1,7 +1,7 @@
 ﻿using NearDupFinder.Dominio.Entidades;
 using NearDupFinder.Dominio.Exceptions;
 
-namespace NearDupFinder.Dominio;
+namespace NearDupFinder.Dominio.Entidades;
 
 
 
