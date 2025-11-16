@@ -135,12 +135,22 @@
     private DateTime fechaFin = DateTime.Now.Date.AddDays(1).AddTicks(-1);
     private bool isExporting;
     private string mensajeError;
-
+    private bool _mostrarErrorPopup = false;
+    
     protected override async Task OnInitializedAsync()
     {
         await CargarLogsAsync();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_mostrarErrorPopup)
+        { 
+            _mostrarErrorPopup = false; 
+            await JSRuntime.InvokeVoidAsync("swalInterop.showError", "Error", mensajeError);
+        }
+    }
+    
     private async Task CargarLogsAsync()
     {
         try

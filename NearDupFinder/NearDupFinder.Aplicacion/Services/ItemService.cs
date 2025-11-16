@@ -209,6 +209,7 @@ namespace NearDupFinder.Aplicacion.Services;
     }
 
     var idsEnArchivo = itemsDto.Where(i => i.Id.HasValue).Select(i => i.Id.Value);
+    
     if (idsEnArchivo.Count() != idsEnArchivo.Distinct().Count())
     {
         resultado.Errores.Add("El archivo CSV contiene IDs duplicados.");
@@ -230,6 +231,7 @@ namespace NearDupFinder.Aplicacion.Services;
             if (dto.Id.HasValue)
             {
                 idFinal = dto.Id.Value;
+               
                 if (await _repositorio.ExisteId(idFinal))
                 {
                     resultado.Errores.Add($"El ítem con ID '{idFinal}' ya existe en el sistema.");

@@ -37,7 +37,8 @@
                 <strong>¡Importación exitosa!</strong> Se importaron @resultado.ItemsImportados ítems.
             </div>
         }
-        else
+        
+        if(resultado.Errores.Count>0)
         {
             <div class="alert alert-danger mt-3">
                 <strong>Error en la importación:</strong>
