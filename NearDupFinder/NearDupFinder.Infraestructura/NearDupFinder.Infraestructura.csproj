@@ -7,7 +7,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\NearDupFinder.Aplicacion\NearDupFinder.Aplicacion.csproj" />
       <ProjectReference Include="..\NearDupFinder.Dominio\NearDupFinder.Dominio.csproj" />
     </ItemGroup>
 
