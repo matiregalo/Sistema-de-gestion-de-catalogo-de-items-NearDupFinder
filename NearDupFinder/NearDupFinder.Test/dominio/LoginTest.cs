@@ -149,11 +149,9 @@ public class LoginTest
             .ThrowsAsync(new LoginException("Error simulado de conexión a la BD"));
 
         // Act
-        
-        var resultado = await _servicioLogin.Autenticar(email, password);
-
-        // Assert
-        Assert.IsNull(resultado);
+        await Assert.ThrowsExceptionAsync<LoginException>(
+            async () => await _servicioLogin.Autenticar(email, password)
+        );
     }
     
 }
