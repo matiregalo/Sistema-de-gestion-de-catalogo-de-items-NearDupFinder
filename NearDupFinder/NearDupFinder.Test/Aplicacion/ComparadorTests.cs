@@ -21,6 +21,10 @@ public class ComparadorTests
                 tokens.Where(t => t != "el" && t != "de").ToList()
             );
         
+        mockStemmers
+            .Setup(x => x.AplicarStemming(It.IsAny<List<string>>(), "es"))
+            .Returns<List<string>, string>((tokens, idioma) => tokens);
+        
         var service = new  ComparadorDeItems(mockStopWordsRemover.Object, mockStemmers.Object);
 
         // Act
@@ -41,7 +45,7 @@ public class ComparadorTests
         // Arrange
         var stopWordsRemover = new StopWordsRemover();
         var mockStemmers = new Mock<IStemmers>(); // se puede dejar vacío si no se usa
-        var service = new ComparadorDeItems(stopWordsRemover, mockStemmers.Object);
+        var service = new ComparadorDeItems(stopWordsRemover, null);
 
         // Act
         var resultado = service.CalcularJaccardTitulo("El auto rojo de Juan", "El auto rojo de María");
@@ -57,7 +61,7 @@ public class ComparadorTests
         // Arrange
         var stopWordsRemover = new StopWordsRemover();
         var mockStemmers = new Mock<IStemmers>();
-        var service = new ComparadorDeItems(stopWordsRemover, mockStemmers.Object);
+        var service = new ComparadorDeItems(stopWordsRemover, null);
 
         // Act
         var resultado = service.CalcularJaccardTitulo("El perro corre rápido", "El gato duerme tranquilo");
