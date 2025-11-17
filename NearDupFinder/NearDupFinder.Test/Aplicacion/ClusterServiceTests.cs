@@ -20,6 +20,7 @@ public class ClusterServiceTests
     private ClusterService _clusterService;
     private IRepositorioFactory _repositoryFactory;
     private ApplicationDbContext _context;
+    private int _usuarioId;
 
     [TestInitialize]
     public void Setup()
@@ -34,13 +35,14 @@ public class ClusterServiceTests
         _catalogoService = new CatalogoService(_repositoryFactory);
 
         _auditoriaService = new Mock<IAuditoriaService>();
+        _usuarioId = 1;
 
 
         _clusterService = new ClusterService(
             _gestorClusters,
             _repositoryFactory ,
             _auditoriaService.Object,
-            _catalogoService 
+            _catalogoService
         );
     }
 
@@ -90,7 +92,7 @@ public class ClusterServiceTests
         _auditoriaService.Setup(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()))
                          .Returns(Task.CompletedTask);
 
-        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id);
+        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id, _usuarioId);
 
         _auditoriaService.Verify(a => a.LogAccion(
             "Confirmar Duplicado", 
@@ -112,7 +114,7 @@ public class ClusterServiceTests
         var catalogo = await CrearYGuardarCatalogo();
         var itemB = await CrearItemCompleto(2, "Item B", catalogo);
 
-        await _clusterService.ConfirmarDuplicados(999, itemB.Id); 
+        await _clusterService.ConfirmarDuplicados(999, itemB.Id, _usuarioId); 
     }
 
     [TestMethod]
@@ -122,7 +124,7 @@ public class ClusterServiceTests
         var catalogo = await CrearYGuardarCatalogo();
         var itemA = await CrearItemCompleto(1, "Item A", catalogo);
 
-        await _clusterService.ConfirmarDuplicados(itemA.Id, 999); 
+        await _clusterService.ConfirmarDuplicados(itemA.Id, 999, _usuarioId); 
     }
 
     #endregion
@@ -136,7 +138,7 @@ public class ClusterServiceTests
         var itemA = await CrearItemCompleto(1, "Item A", catalogo);
         var itemB = await CrearItemCompleto(2, "Item B", catalogo);
 
-        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id);
+        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id, _usuarioId);
         
         _auditoriaService.Setup(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()))
                          .Returns(Task.CompletedTask);
@@ -170,7 +172,7 @@ public class ClusterServiceTests
         var itemA = await CrearItemCompleto(1, "Item A", catalogo);
         var itemB = await CrearItemCompleto(2, "Item B", catalogo);
 
-        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id);
+        await _clusterService.ConfirmarDuplicados(itemA.Id, itemB.Id, _usuarioId);
 
         var resultado = await _clusterService.ObtenerClusterPorItem(itemA.Id);
 
@@ -211,8 +213,8 @@ public class ClusterServiceTests
         var itemB1 = await CrearItemCompleto(3, "Item B1", catalogo);
         var itemB2 = await CrearItemCompleto(4, "Item B2", catalogo);
 
-        await _clusterService.ConfirmarDuplicados(itemA1.Id, itemA2.Id);
-        await _clusterService.ConfirmarDuplicados(itemB1.Id, itemB2.Id);
+        await _clusterService.ConfirmarDuplicados(itemA1.Id, itemA2.Id, _usuarioId);
+        await _clusterService.ConfirmarDuplicados(itemB1.Id, itemB2.Id, _usuarioId);
 
         var resultado = await _clusterService.ObtenerClustersPorCatalogo(catalogo.Id);
 
@@ -246,8 +248,8 @@ public class ClusterServiceTests
         var item3 = await CrearItemCompleto(3, "Item 3", catalogo2);
         var item4 = await CrearItemCompleto(4, "Item 4", catalogo2);
 
-        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id);
-        await _clusterService.ConfirmarDuplicados(item3.Id, item4.Id);
+        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id, _usuarioId);
+        await _clusterService.ConfirmarDuplicados(item3.Id, item4.Id, _usuarioId);
 
         var resultado = await _clusterService.ObtenerTodosClusters();
 
@@ -272,7 +274,7 @@ public class ClusterServiceTests
         item2.Stock = 3;
         await _itemRepositorio.Actualizar(item2);
 
-        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id);
+        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id, _usuarioId);
 
         var cluster = await _clusterService.ObtenerClusterPorItem(item1.Id);
         Assert.IsNotNull(cluster);
@@ -298,7 +300,7 @@ public class ClusterServiceTests
         item2.Stock = 10;
         await _itemRepositorio.Actualizar(item2);
 
-        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id);
+        await _clusterService.ConfirmarDuplicados(item1.Id, item2.Id, _usuarioId);
 
         var cluster = await _clusterService.ObtenerClusterPorItem(item1.Id);
         var canonicoId = cluster.Canonico.Id;
