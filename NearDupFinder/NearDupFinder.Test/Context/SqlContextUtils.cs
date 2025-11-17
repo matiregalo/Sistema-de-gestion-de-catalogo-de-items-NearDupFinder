@@ -29,6 +29,7 @@ namespace NearDupFinder.Test.Context
             var itemRepositorio = CreateItemRepositorio(context);
             var auditoriaRepositorio = CreateAuditoriaRepositorio(context);
             var usuarioRepositorio = CreateUsuarioRepositorio(context);
+            var notificacionRepositorio = CreateNotificacionRepositorio(context);
 
             return new TestCompleteRepositoryFactory(
                 catalogoRepositorio,
@@ -36,7 +37,8 @@ namespace NearDupFinder.Test.Context
                 deteccionRepositorio,
                 itemRepositorio,
                 auditoriaRepositorio,
-                usuarioRepositorio
+                usuarioRepositorio,
+                notificacionRepositorio 
             );
         }
         
@@ -73,6 +75,10 @@ namespace NearDupFinder.Test.Context
         {
             var contextFactory = CreateDbContextFactory(context);
             return new DeteccionRepositorio(contextFactory);
+        }
+        public static INotificacionRepositorio CreateNotificacionRepositorio(ApplicationDbContext context)
+        {
+            return new NotificacionRepositorio(context);
         }
 
         private class TestDbContextFactory : IDbContextFactory<ApplicationDbContext>
@@ -121,6 +127,7 @@ namespace NearDupFinder.Test.Context
             private readonly IItemRepositorio _itemRepositorio;
             private readonly IAuditoriaRepositorio _auditoriaRepositorio;
             private readonly IUsuarioRepositorio _usuarioRepositorio;
+            private readonly INotificacionRepositorio _notificacionRepositorio;
 
             public TestCompleteRepositoryFactory(
                 ICatalogoRepositorio catalogoRepositorio,
@@ -128,7 +135,8 @@ namespace NearDupFinder.Test.Context
                 IDeteccionRepositorio deteccionRepositorio,
                 IItemRepositorio itemRepositorio,
                 IAuditoriaRepositorio auditoriaRepositorio,
-                IUsuarioRepositorio usuarioRepositorio)
+                IUsuarioRepositorio usuarioRepositorio,
+                INotificacionRepositorio notificacionRepositorio)
             {
                 _catalogoRepositorio = catalogoRepositorio;
                 _clusterRepositorio = clusterRepositorio;
@@ -136,6 +144,7 @@ namespace NearDupFinder.Test.Context
                 _itemRepositorio = itemRepositorio;
                 _auditoriaRepositorio = auditoriaRepositorio;
                 _usuarioRepositorio = usuarioRepositorio;
+                _notificacionRepositorio = notificacionRepositorio;
             }
 
             public ICatalogoRepositorio CrearCatalogoRepositorio() => _catalogoRepositorio;
@@ -144,6 +153,7 @@ namespace NearDupFinder.Test.Context
             public IItemRepositorio CrearItemRepositorio() => _itemRepositorio;
             public IAuditoriaRepositorio CrearAuditoriaRepositorio() => _auditoriaRepositorio;
             public IUsuarioRepositorio CrearUsuarioRepositorio() => _usuarioRepositorio;
+            public INotificacionRepositorio CrearNotificacionRepositorio() => _notificacionRepositorio;
         }
     }
 }

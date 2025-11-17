@@ -18,6 +18,7 @@ public class GestorClustersTest
     private IItemRepositorio _itemRepositorio;
     private ICatalogoRepositorio _catalogoRepositorio;
     private bool _catalogoGuardado;
+    private int _usuarioId;
 
     [TestInitialize]
     public void Setup()
@@ -29,10 +30,11 @@ public class GestorClustersTest
         _catalogoRepositorio = _repositoryFactory.CrearCatalogoRepositorio();
         _gestor = new GestorClusters(_clusterRepositorio);
         _catalogoGuardado = false;
-        
+        _usuarioId = 1;
+
         _context.Database.EnsureDeleted();
         _context.Database.EnsureCreated();
-        
+
         _catalogo = new Catalogo { Titulo = "Test Catalogo" };
     }
 
@@ -73,7 +75,7 @@ public class GestorClustersTest
         var item1 = await CrearYGuardarItem(1);
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
         Assert.IsTrue(await _gestor.PerteneceACluster(item1));
         Assert.IsTrue(await _gestor.PerteneceACluster(item2));
@@ -91,8 +93,8 @@ public class GestorClustersTest
         var itemB = await CrearYGuardarItem(2, "iPhone 13", "Smartphone Apple");
         var itemC = await CrearYGuardarItem(3, "iPhone 13", "Smartphone Apple 128GB");
 
-        await _gestor.ConfirmarDuplicado(itemA, itemB);
-        await _gestor.ConfirmarDuplicado(itemB, itemC);
+        await _gestor.ConfirmarDuplicado(itemA, itemB, _usuarioId);
+        await _gestor.ConfirmarDuplicado(itemB, itemC, _usuarioId);
 
         var cluster = await _gestor.ObtenerCluster(itemA);
         Assert.IsNotNull(cluster);
@@ -115,8 +117,8 @@ public class GestorClustersTest
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple con características");
         var item3 = await CrearYGuardarItem(3, descripcion: "Smartphone Apple");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
-        await _gestor.ConfirmarDuplicado(item2, item3);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
+        await _gestor.ConfirmarDuplicado(item2, item3, _usuarioId);
 
         await _gestor.ExcluirItem(item1);
 
@@ -136,8 +138,8 @@ public class GestorClustersTest
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple con características extendidas y detalladas");
         var item3 = await CrearYGuardarItem(3, descripcion: "Smartphone Apple medio");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
-        await _gestor.ConfirmarDuplicado(item2, item3);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
+        await _gestor.ConfirmarDuplicado(item2, item3, _usuarioId);
 
         var clusterAntes = await _gestor.ObtenerCluster(item2);
         Assert.AreEqual(item2.Id, clusterAntes.Canonico.Id);
@@ -164,7 +166,7 @@ public class GestorClustersTest
         item2.Catalogo = catalogo2;
         await _itemRepositorio.Actualizar(item2);
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
     }
 
     [TestMethod]
@@ -183,7 +185,7 @@ public class GestorClustersTest
         var item1 = await CrearYGuardarItem(1);
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
         await _gestor.ExcluirItem(item1);
 
@@ -209,11 +211,11 @@ public class GestorClustersTest
     [TestMethod]
     public async Task ConfirmarDuplicadoCanonicoConCamposVacios()
     {
-        var item1 = await CrearYGuardarItem(1, descripcion: "Smartphone Apple con todas las características", 
+        var item1 = await CrearYGuardarItem(1, descripcion: "Smartphone Apple con todas las características",
                              marca: "", modelo: "", categoria: "");
         var item2 = await CrearYGuardarItem(2, marca: "Apple", modelo: "A2482", categoria: "Smartphones");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
         var cluster = await _gestor.ObtenerCluster(item1);
         Assert.AreEqual(item1.Id, cluster.Canonico.Id);
@@ -239,8 +241,8 @@ public class GestorClustersTest
         item2Cat2.Catalogo = catalogo2;
         await _itemRepositorio.Actualizar(item2Cat2);
 
-        await _gestor.ConfirmarDuplicado(item1Cat1, item2Cat1);
-        await _gestor.ConfirmarDuplicado(item1Cat2, item2Cat2);
+        await _gestor.ConfirmarDuplicado(item1Cat1, item2Cat1, _usuarioId);
+        await _gestor.ConfirmarDuplicado(item1Cat2, item2Cat2, _usuarioId);
 
         var clustersCat1 = await _gestor.ObtenerClustersPorCatalogo(_catalogo.Id);
         var clustersCat2 = await _gestor.ObtenerClustersPorCatalogo(catalogo2.Id);
@@ -257,7 +259,7 @@ public class GestorClustersTest
         Item item1 = null;
         var item2 = CrearItem(2);
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
     }
 
     [TestMethod]
@@ -267,7 +269,7 @@ public class GestorClustersTest
         var item1 = CrearItem(1);
         Item item2 = null;
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
     }
 
     [TestMethod]
@@ -277,9 +279,9 @@ public class GestorClustersTest
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
         var item3 = await CrearYGuardarItem(3, "iPhone 13 Pro", "Smartphone Premium");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
-        await _gestor.ConfirmarDuplicado(item1, item3);
+        await _gestor.ConfirmarDuplicado(item1, item3, _usuarioId);
 
         var cluster = await _gestor.ObtenerCluster(item1);
         Assert.IsNotNull(cluster);
@@ -296,9 +298,9 @@ public class GestorClustersTest
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
         var item3 = await CrearYGuardarItem(3, "iPhone 13 Pro", "Smartphone Premium");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
-        await _gestor.ConfirmarDuplicado(item3, item2);
+        await _gestor.ConfirmarDuplicado(item3, item2, _usuarioId);
 
         var cluster = await _gestor.ObtenerCluster(item2);
         Assert.IsNotNull(cluster);
@@ -316,10 +318,10 @@ public class GestorClustersTest
         var item3 = await CrearYGuardarItem(3, "iPhone 13 Pro", "Smartphone Premium");
         var item4 = await CrearYGuardarItem(4, "iPhone 13 Pro Max", "Smartphone Premium Max");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
-        await _gestor.ConfirmarDuplicado(item3, item4);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
+        await _gestor.ConfirmarDuplicado(item3, item4, _usuarioId);
 
-        await _gestor.ConfirmarDuplicado(item2, item3);
+        await _gestor.ConfirmarDuplicado(item2, item3, _usuarioId);
 
         var cluster = await _gestor.ObtenerCluster(item1);
         Assert.IsNotNull(cluster);
@@ -346,11 +348,11 @@ public class GestorClustersTest
         var item1 = await CrearYGuardarItem(1);
         var item2 = await CrearYGuardarItem(2, descripcion: "Smartphone Apple");
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
         var clusterAntes = await _gestor.ObtenerCluster(item1);
         int miembrosAntes = clusterAntes.Miembros.Count;
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
         var clusterDespues = await _gestor.ObtenerCluster(item1);
         Assert.AreEqual(miembrosAntes, clusterDespues.Miembros.Count);
@@ -411,7 +413,7 @@ public class GestorClustersTest
         var item1 = await CrearYGuardarItem(2, stock: 5);
         var item2 = await CrearYGuardarItem(3, stock: 3);
 
-        await _gestor.ConfirmarDuplicado(item1, item2);
+        await _gestor.ConfirmarDuplicado(item1, item2, _usuarioId);
 
         int clusterId = (await _clusterRepositorio.ObtenerClusterIdPorItem(item1.Id)).Value;
         int stockTotal = await _gestor.ObtenerStockTotalPorCluster(clusterId);

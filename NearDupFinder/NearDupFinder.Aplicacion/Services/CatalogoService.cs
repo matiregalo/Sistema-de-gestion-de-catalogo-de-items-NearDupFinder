@@ -91,7 +91,6 @@ public class CatalogoService: ICatalogoService
                 throw new CatalogoException($"No se encontró el catálogo con ID {id}");
             }
 
-            // TODO: En el futuro, verificar que no tenga items asociados
             
             try
             {
