@@ -212,7 +212,7 @@ public void Constructor_ConCreadorIdInvalido_LanzaExcepcion()
     };
 
     // Act & Assert
-    var cluster = new Cluster(items, 0);
+    var cluster = new Cluster(items, -1);
 }
     
 }
