@@ -96,7 +96,7 @@ public class ClusterServiceTests
 
         _auditoriaService.Verify(a => a.LogAccion(
             "Confirmar Duplicado", 
-            $"Items {itemA.Id} y {itemB.Id} confirmados como duplicados"
+            $"Items {itemA.Id} y {itemB.Id} confirmados como duplicados por usuario {_usuarioId}"
         ), Times.Once);
 
         var clusterA = await _clusterService.ObtenerClusterPorItem(itemA.Id);
