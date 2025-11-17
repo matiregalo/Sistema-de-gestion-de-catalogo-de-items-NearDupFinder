@@ -71,7 +71,21 @@ public class ApplicationDbContext : DbContext
                     .HasOne(i => i.Cluster)
                     .WithMany(c => c.Miembros)
                     .HasForeignKey(i => i.ClusterId)
-                    .OnDelete(DeleteBehavior.SetNull);
+                    .OnDelete(DeleteBehavior.SetNull); 
                 
+                
+                modelBuilder.Entity<Deteccion>()
+                    .HasOne(d => d.ItemA)
+                    .WithMany()
+                    .HasForeignKey(d => d.ItemAId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                modelBuilder.Entity<Deteccion>()
+                    .HasOne(d => d.ItemB)
+                    .WithMany()
+                    .HasForeignKey(d => d.ItemBId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+           
     }
 }

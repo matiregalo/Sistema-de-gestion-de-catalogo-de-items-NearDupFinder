@@ -4,7 +4,10 @@ public class Notificacion
 {
     public int Id { get; set; }
     public int ItemId { get; private set; }
+    
+    public Item Item { get; set; }
     public int UsuarioId { get; private set; }
+    public Usuario Usuario { get; set; }
     public string Mensaje { get; private set; }
     public bool Leida { get; private set; }
     public DateTime FechaCreacion { get; private set; }
