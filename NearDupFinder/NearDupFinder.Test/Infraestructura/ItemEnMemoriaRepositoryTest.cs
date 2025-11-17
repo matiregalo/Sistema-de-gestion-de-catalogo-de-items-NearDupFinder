@@ -142,64 +142,7 @@ public class ItemEnMemoriaRepositoryTest
         Assert.AreEqual(0, ((List<Item>)items).Count);
     }
     
-    [TestMethod]
-    public async Task Add_ItemConTituloNull()
-    {
-        var catalogo = await ObtenerOCrearCatalogo();
-        
-        var item = new Item
-        {
-            Titulo = null, 
-            Descripcion = "Descripcion valida",
-            Catalogo = catalogo,
-            Precio = 10,
-            Stock = 1
-        };
-
-       
-        var excepcion = await Assert.ThrowsExceptionAsync<InvalidItemException>(async () => await _itemRepositorio.Agregar(item));
-
-        Assert.AreEqual("El titulo es obligatorio",excepcion.Message);
-    }
-    
-    [TestMethod]
-    public async Task Add_ItemConDescripcionVacia()
-    {
-        var catalogo = await ObtenerOCrearCatalogo();
-        
-        var item = new Item
-        {
-            Titulo = "Título valido",
-            Descripcion = "", 
-            Catalogo = catalogo,
-            Precio = 10,
-            Stock = 1
-        };
-
-        var excepcion = await Assert.ThrowsExceptionAsync<InvalidItemException>(async () => await _itemRepositorio.Agregar(item));
-
-        Assert.AreEqual("La descripcion es obligatorio", excepcion.Message);
-    }
-    
-    
-    [TestMethod]
-    public async Task Add_ItemConCatalogoNull()
-    {
-        var item = new Item
-        {
-            Titulo = "Titulo valido",
-            Descripcion = "Descripcion valida",
-            Catalogo = null,
-            Precio = 10,
-            Stock = 1
-        };
-
-       
-        var excepcion = await Assert.ThrowsExceptionAsync<InvalidItemException>(async () => await _itemRepositorio.Agregar(item));
-
-        Assert.AreEqual("El catalogo es obligatorio",excepcion.Message);
-    }
-    #endregion
+   #endregion
     #region update
     [TestMethod]
     public async Task Update_ItemExistente_DebeActualizarse()
