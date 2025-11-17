@@ -21,10 +21,10 @@ public class ComparadorTests
                 tokens.Where(t => t != "el" && t != "de").ToList()
             );
         
-        var service = new Comparador(mockStopWordsRemover.Object, mockStemmers.Object);
+        var service = new  ComparadorDeItems(mockStopWordsRemover.Object, mockStemmers.Object);
 
         // Act
-        var resultado = service.CompararTitulos("el auto rojo", "el auto azul");
+        var resultado = service.CalcularJaccardTitulo("el auto rojo", "el auto azul");
 
         // Assert
         mockStopWordsRemover.Verify(
@@ -41,10 +41,10 @@ public class ComparadorTests
         // Arrange
         var stopWordsRemover = new StopWordsRemover();
         var mockStemmers = new Mock<IStemmers>(); // se puede dejar vacío si no se usa
-        var service = new Comparador(stopWordsRemover, mockStemmers.Object);
+        var service = new ComparadorDeItems(stopWordsRemover, mockStemmers.Object);
 
         // Act
-        var resultado = service.CompararTitulos("El auto rojo de Juan", "El auto rojo de María");
+        var resultado = service.CalcularJaccardTitulo("El auto rojo de Juan", "El auto rojo de María");
 
         // Assert
         Assert.IsTrue(resultado > 0.4 && resultado < 0.6, 
@@ -57,10 +57,10 @@ public class ComparadorTests
         // Arrange
         var stopWordsRemover = new StopWordsRemover();
         var mockStemmers = new Mock<IStemmers>();
-        var service = new Comparador(stopWordsRemover, mockStemmers.Object);
+        var service = new ComparadorDeItems(stopWordsRemover, mockStemmers.Object);
 
         // Act
-        var resultado = service.CompararTitulos("El perro corre rápido", "El gato duerme tranquilo");
+        var resultado = service.CalcularJaccardTitulo("El perro corre rápido", "El gato duerme tranquilo");
 
         // Assert
         Assert.IsTrue(resultado < 0.3, 

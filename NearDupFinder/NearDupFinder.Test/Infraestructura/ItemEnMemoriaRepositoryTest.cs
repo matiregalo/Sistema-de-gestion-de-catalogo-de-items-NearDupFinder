@@ -32,7 +32,7 @@ public class ItemEnMemoriaRepositoryTest
     private IAuditoriaService auditoriaService; 
     private ICatalogoService catalogoService; 
     private ICsvParserService csvParserService;
- 
+    private Mock<INotificacionService> _mockNotificacionService;
     
     
     [TestInitialize]
@@ -46,7 +46,8 @@ public class ItemEnMemoriaRepositoryTest
         
         _context.Database.EnsureDeleted();
         _context.Database.EnsureCreated();
-    
+        csvParserService = new Mock<ICsvParserService>().Object;
+        _mockNotificacionService = new Mock<INotificacionService>();
         catalogoTest = new Catalogo 
         { 
             Titulo = "Catalogo Test",
@@ -300,7 +301,7 @@ public class ItemEnMemoriaRepositoryTest
 
         auditoriaService = new AuditoriaService(mockRepoFactory.Object, mockAuthStateProvider.Object);
         catalogoService = new CatalogoService(_repositorioFactory);
-        _itemService = new ItemService(_repositorioFactory, auditoriaService, csvParserService, catalogoService, _deteccionRepositorio);
+        _itemService = new ItemService(_repositorioFactory, auditoriaService, csvParserService, catalogoService, _deteccionRepositorio, _mockNotificacionService.Object);
 
         
         var item1 = new Item()
