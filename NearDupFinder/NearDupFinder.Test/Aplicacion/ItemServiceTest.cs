@@ -24,6 +24,8 @@ public class ItemServiceTests
     private Mock<IAuditoriaService> _mockAuditoria;
     private ICatalogoService _catalogoService;
     private Mock<ICsvParserService> _mockCsvParser;
+    private Mock<INotificacionService> _mockNotificacionService;
+
     
     private ItemDto _itemDePruebaDto;
     private Item _itemDePrueba;
@@ -36,7 +38,8 @@ public class ItemServiceTests
         _repositorioFactory = SqlContextUtils.CreateCompleteRepositoryFactory(_context);
         _itemRepositorio = SqlContextUtils.CreateItemRepositorio(_context);
         _deteccionRepositorio = SqlContextUtils.CreateDeteccionRepositorio(_context);
-        
+        _mockNotificacionService = new Mock<INotificacionService>();
+
         _mockAuditoria = new Mock<IAuditoriaService>();
         _catalogoService = new CatalogoService(_repositorioFactory);
         _mockCsvParser = new Mock<ICsvParserService>();
@@ -46,7 +49,8 @@ public class ItemServiceTests
             _mockAuditoria.Object,
             _mockCsvParser.Object,
             _catalogoService,
-            _deteccionRepositorio
+            _deteccionRepositorio,
+            _mockNotificacionService.Object
         );
 
             _catalogoDePrueba = new Catalogo { Id = 1, Titulo = "Catalogo General" };
