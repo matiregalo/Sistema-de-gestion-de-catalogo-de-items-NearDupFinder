@@ -207,8 +207,67 @@ public class ItemEnMemoriaRepositoryTest
         Assert.AreEqual(item2.Id, items.First().Id);
     }
 
-   
-    
+    [TestMethod]
+    public async Task Delete_ItemConDetecciones_DebeEliminarDetecciones()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        item1.Titulo = "iPhone 13 Negro 128GB";
+        item1.Descripcion = "Smartphone Apple iPhone 13 de 128GB color negro con pantalla Super Retina XDR";
+        item2.Titulo = "iPhone 13 Pro Negro 128GB";
+        item2.Descripcion = "Smartphone Apple iPhone 13 Pro de 128GB color negro con pantalla Super Retina XDR";
+
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+
+        var deteccion = new Deteccion(item1, item2);
+        await _deteccionRepositorio.Agregar(deteccion);
+
+        var deteccionesAntes = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(1, deteccionesAntes.Count());
+
+        await _itemRepositorio.Eliminar(item1.Id);
+
+        var deteccionesDespues = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(0, deteccionesDespues.Count());
+    }
+
+    [TestMethod]
+    public async Task Delete_ItemQueEsCanonico_DebeRemoverDelCluster()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        var item3 = CrearItemValido(catalogo);
+
+        item1.Titulo = "iPhone 13";
+        item1.Descripcion = "Descripcion larga para iPhone 13";
+        item2.Titulo = "iPhone 13 Pro";
+        item2.Descripcion = "Descripcion larga para iPhone 13 Pro";
+        item3.Titulo = "iPhone 13 Max";
+        item3.Descripcion = "Descripcion larga para iPhone 13 Max";
+
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+        await _itemRepositorio.Agregar(item3);
+
+        var clusterRepo = SqlContextUtils.CreateClusterRepositorio(_context);
+        var gestorClusters = new GestorClusters(clusterRepo);
+
+        await gestorClusters.ConfirmarDuplicado(item1, item2, 1);
+        await gestorClusters.ConfirmarDuplicado(item1, item3, 1);
+
+        var cluster = await gestorClusters.ObtenerCluster(item1);
+        Assert.IsNotNull(cluster);
+        var canonicoId = cluster.Canonico.Id;
+
+        await _itemRepositorio.Eliminar(canonicoId);
+
+        var canonicoEliminado = await _itemRepositorio.ObtenerPorId(canonicoId);
+        Assert.IsNull(canonicoEliminado);
+    }
+
     #endregion 
     
     private Item CrearItemValido(Catalogo catalogo = null)
@@ -222,7 +281,168 @@ public class ItemEnMemoriaRepositoryTest
             Stock = 1,
         };
     }
-     
+
+    #region ObtenerSiguienteId
+
+    [TestMethod]
+    public async Task ObtenerSiguienteId_CuandoNoHayItems_DebeRetornar1()
+    {
+        var siguienteId = await _itemRepositorio.ObtenerSiguienteId();
+        Assert.AreEqual(1, siguienteId);
+    }
+
+    [TestMethod]
+    public async Task ObtenerSiguienteId_CuandoHayItems_DebeRetornarMaxIdMasUno()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        var item3 = CrearItemValido(catalogo);
+
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+        await _itemRepositorio.Agregar(item3);
+
+        var siguienteId = await _itemRepositorio.ObtenerSiguienteId();
+        Assert.AreEqual(4, siguienteId);
+    }
+
+    [TestMethod]
+    public async Task ObtenerSiguienteId_DespuesDeEliminar_DebeRetornarMaxIdMasUno()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        var item3 = CrearItemValido(catalogo);
+
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+        await _itemRepositorio.Agregar(item3);
+
+        await _itemRepositorio.Eliminar(item2.Id);
+
+        var siguienteId = await _itemRepositorio.ObtenerSiguienteId();
+        Assert.AreEqual(4, siguienteId); 
+    }
+
+    #endregion
+
+    #region Actualizar - Casos adicionales
+
+    [TestMethod]
+    public async Task Actualizar_ItemConDetecciones_DebeEliminarDetecciones()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item1 = CrearItemValido(catalogo);
+        var item2 = CrearItemValido(catalogo);
+        item1.Titulo = "iPhone 13 Negro 128GB";
+        item1.Descripcion = "Smartphone Apple iPhone 13 de 128GB color negro con pantalla Super Retina XDR";
+        item2.Titulo = "iPhone 13 Pro Negro 128GB";
+        item2.Descripcion = "Smartphone Apple iPhone 13 Pro de 128GB color negro con pantalla Super Retina XDR";
+
+        await _itemRepositorio.Agregar(item1);
+        await _itemRepositorio.Agregar(item2);
+
+        var deteccion = new Deteccion(item1, item2);
+        await _deteccionRepositorio.Agregar(deteccion);
+
+        var deteccionesAntes = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(1, deteccionesAntes.Count());
+
+        item1.Titulo = "iPhone 14 Negro 256GB";
+        await _itemRepositorio.Actualizar(item1);
+
+        var deteccionesDespues = await _deteccionRepositorio.ObtenerPendientes();
+        Assert.AreEqual(0, deteccionesDespues.Count());
+    }
+
+    [TestMethod]
+    public async Task Actualizar_CambioDeCatalogo_DebeActualizarCatalogo()
+    {
+        var catalogo1 = await ObtenerOCrearCatalogo();
+        var catalogo2 = new Catalogo
+        {
+            Titulo = "Nuevo Catálogo",
+            Descripcion = "Descripción del nuevo catálogo"
+        };
+        await _catalogoRepositorio.Agregar(catalogo2);
+
+        var item = CrearItemValido(catalogo1);
+        await _itemRepositorio.Agregar(item);
+
+        item.Catalogo = catalogo2;
+        await _itemRepositorio.Actualizar(item);
+
+        var itemActualizado = await _itemRepositorio.ObtenerPorId(item.Id);
+        Assert.IsNotNull(itemActualizado.Catalogo);
+        Assert.AreEqual(catalogo2.Id, itemActualizado.Catalogo.Id);
+        Assert.AreEqual("Nuevo Catálogo", itemActualizado.Catalogo.Titulo);
+    }
+
+    [TestMethod]
+    public async Task Actualizar_ItemInvalido_DebeLanzarInvalidItemException()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item = CrearItemValido(catalogo);
+        await _itemRepositorio.Agregar(item);
+
+        item.Titulo = ""; 
+
+        await Assert.ThrowsExceptionAsync<InvalidItemException>(
+            async () => await _itemRepositorio.Actualizar(item)
+        );
+    }
+
+    #endregion
+
+    #region ExisteItemConCatalogo
+
+    [TestMethod]
+    public async Task ExisteItemConCatalogo_CuandoExiste_DebeRetornarTrue()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item = CrearItemValido(catalogo);
+        await _itemRepositorio.Agregar(item);
+
+        var existe = await _itemRepositorio.ExisteItemConCatalogo(catalogo.Id);
+
+        Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
+    public async Task ExisteItemConCatalogo_CuandoNoExiste_DebeRetornarFalse()
+    {
+        var existe = await _itemRepositorio.ExisteItemConCatalogo(999);
+
+        Assert.IsFalse(existe);
+    }
+
+    #endregion
+
+    #region ExisteId
+
+    [TestMethod]
+    public async Task ExisteId_CuandoExiste_DebeRetornarTrue()
+    {
+        var catalogo = await ObtenerOCrearCatalogo();
+        var item = CrearItemValido(catalogo);
+        await _itemRepositorio.Agregar(item);
+
+        var existe = await _itemRepositorio.ExisteId(item.Id);
+
+        Assert.IsTrue(existe);
+    }
+
+    [TestMethod]
+    public async Task ExisteId_CuandoNoExiste_DebeRetornarFalse()
+    {
+        var existe = await _itemRepositorio.ExisteId(999);
+
+        Assert.IsFalse(existe);
+    }
+
+    #endregion
+
     [TestMethod]
     public async Task Add_ItemConSimilitudAlta_DebeCrearDeteccion()
     {
