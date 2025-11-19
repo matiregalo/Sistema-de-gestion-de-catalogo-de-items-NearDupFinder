@@ -407,4 +407,98 @@ public class CatalogoServiceTests
     }
 
     #endregion
+
+    #region ObtenerTituloCatalogoPorId Tests
+
+    [TestMethod]
+    public async Task ObtenerTituloCatalogoPorId_CuandoExiste_RetornaTitulo()
+    {
+        var catalogo = new Catalogo(1, "Catálogo de Prueba", "Descripción");
+        await _catalogoRepositorio.Agregar(catalogo);
+        var todos = await _catalogoRepositorio.ObtenerTodos();
+        var id = todos.First().Id;
+
+        var resultado = await _service.ObtenerTituloCatalogoPorId(id);
+
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual("Catálogo de Prueba", resultado);
+    }
+
+    [TestMethod]
+    public async Task ObtenerTituloCatalogoPorId_CuandoNoExiste_RetornaNull()
+    {
+        var resultado = await _service.ObtenerTituloCatalogoPorId(999);
+
+        Assert.IsNull(resultado);
+    }
+
+    #endregion
+
+    #region Tests de Excepciones Genericas con Mocks
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task Agregar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
+    {
+        // Arrange
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+        var mockRepo = new Mock<ICatalogoRepositorio>();
+
+        mockRepoFactory.Setup(f => f.CrearCatalogoRepositorio()).Returns(mockRepo.Object);
+        mockRepo.Setup(r => r.ObtenerTodos()).ReturnsAsync(new List<Catalogo>());
+        mockRepo.Setup(r => r.Agregar(It.IsAny<Catalogo>()))
+                .ThrowsAsync(new InvalidOperationException("Error inesperado"));
+
+        var service = new CatalogoService(mockRepoFactory.Object);
+        var dto = new CrearCatalogoDto("Nuevo", "Descripción");
+
+        // Act
+        await service.Agregar(dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task Actualizar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
+    {
+        // Arrange
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+        var mockRepo = new Mock<ICatalogoRepositorio>();
+
+        var catalogoExistente = new Catalogo(1, "Original");
+
+        mockRepoFactory.Setup(f => f.CrearCatalogoRepositorio()).Returns(mockRepo.Object);
+        mockRepo.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(catalogoExistente);
+        mockRepo.Setup(r => r.ObtenerTodos()).ReturnsAsync(new List<Catalogo> { catalogoExistente });
+        mockRepo.Setup(r => r.Actualizar(It.IsAny<Catalogo>()))
+                .ThrowsAsync(new InvalidOperationException("Error inesperado"));
+
+        var service = new CatalogoService(mockRepoFactory.Object);
+        var dto = new ActualizarCatalogoDto("Actualizado", "Nueva Descripción");
+
+        // Act
+        await service.Actualizar(1, dto);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ApplicationException))]
+    public async Task Eliminar_CuandoRepositorioLanzaExcepcionGenerica_LanzaApplicationException()
+    {
+        // Arrange
+        var mockRepoFactory = new Mock<IRepositorioFactory>();
+        var mockRepo = new Mock<ICatalogoRepositorio>();
+
+        var catalogoExistente = new Catalogo(1, "Existente");
+
+        mockRepoFactory.Setup(f => f.CrearCatalogoRepositorio()).Returns(mockRepo.Object);
+        mockRepo.Setup(r => r.ObtenerPorId(1)).ReturnsAsync(catalogoExistente);
+        mockRepo.Setup(r => r.Eliminar(1))
+                .ThrowsAsync(new InvalidOperationException("Error inesperado"));
+
+        var service = new CatalogoService(mockRepoFactory.Object);
+
+        // Act
+        await service.Eliminar(1);
+    }
+
+    #endregion
 }
