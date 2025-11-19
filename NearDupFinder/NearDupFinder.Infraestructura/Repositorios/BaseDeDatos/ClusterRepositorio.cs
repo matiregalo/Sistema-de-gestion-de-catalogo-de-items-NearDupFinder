@@ -63,7 +63,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 throw new ArgumentNullException(nameof(cluster), "El cluster no puede ser nulo.");
 
             var clusterOriginal = await _context.Clusters
-                .Include(c => c.Canonico)  // ✅ Incluir Canonico para actualizar la referencia
+                .Include(c => c.Canonico)  
                 .FirstOrDefaultAsync(c => c.Id == cluster.Id);
 
             if (clusterOriginal == null)
@@ -71,11 +71,11 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 throw new ItemNotFoundException($"No se encontró el cluster con Id {cluster.Id} para actualizar.");
             }
 
-            // ✅ Usar reflexión para copiar propiedades con setter privado
+            
             var entry = _context.Entry(clusterOriginal);
             entry.CurrentValues.SetValues(cluster);
 
-            // ✅ Copiar explícitamente las propiedades con setter privado
+            
             entry.Property("CreadorId").CurrentValue = cluster.GetType()
                 .GetProperty("CreadorId")!
                 .GetValue(cluster);
@@ -84,7 +84,7 @@ namespace NearDupFinder.Infraestructura.Repositorios.BaseDeDatos
                 .GetProperty("CatalogoId")!
                 .GetValue(cluster);
 
-            // ✅ Actualizar la referencia al Canónico
+            
             if (clusterOriginal.Canonico?.Id != cluster.Canonico?.Id)
             {
                 var nuevoCanonigo = await _context.Items.FindAsync(cluster.Canonico.Id);
