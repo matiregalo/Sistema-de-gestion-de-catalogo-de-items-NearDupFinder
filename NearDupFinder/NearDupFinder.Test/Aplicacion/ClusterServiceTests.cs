@@ -319,7 +319,7 @@ public class ClusterServiceTests
 
     #endregion
 
-    #region Tests para FusionarMiembros
+    #region Tests para Fusionar
 
     [TestMethod]
     public async Task FusionarMiembros_CuandoItemsExisten_DeberiaFusionarCorrectamente()
@@ -334,9 +334,93 @@ public class ClusterServiceTests
         await _clusterService.FusionarMiembros(miembro.Id, canonico.Id);
 
         _auditoriaService.Verify(a => a.LogAccion("FusionarMiembros", It.IsAny<string>()), Times.Once);
-        
+
         var miembroEliminado = await _itemRepositorio.ObtenerPorId(miembro.Id);
         Assert.IsNull(miembroEliminado);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ItemNotFoundException))]
+    public async Task FusionarMiembros_CuandoMiembroNoExiste_DeberiaLanzarExcepcion()
+    {
+        var catalogo = await CrearYGuardarCatalogo();
+        var canonico = await CrearItemCompleto(1, "Canónico", catalogo);
+
+        await _clusterService.FusionarMiembros(999, canonico.Id);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(ItemNotFoundException))]
+    public async Task FusionarMiembros_CuandoCanonicoNoExiste_DeberiaLanzarExcepcion()
+    {
+        var catalogo = await CrearYGuardarCatalogo();
+        var miembro = await CrearItemCompleto(2, "Miembro", catalogo);
+
+        await _clusterService.FusionarMiembros(miembro.Id, 999);
+    }
+
+    [TestMethod]
+    [ExpectedException(typeof(InvalidOperationException))]
+    public async Task FusionarMiembros_CuandoMismoItem_DeberiaLanzarExcepcion()
+    {
+        var catalogo = await CrearYGuardarCatalogo();
+        var item = await CrearItemCompleto(1, "Item", catalogo);
+
+        await _clusterService.FusionarMiembros(item.Id, item.Id);
+    }
+
+    [TestMethod]
+    public async Task FusionarMiembros_CuandoMiembroEstaEnCluster_DeberiaExcluirDelCluster()
+    {
+        var catalogo = await CrearYGuardarCatalogo();
+        var canonico = await CrearItemCompleto(1, "Canónico", catalogo);
+        var miembro = await CrearItemCompleto(2, "Miembro", catalogo);
+        var otroItem1 = await CrearItemCompleto(3, "Otro Item 1", catalogo);
+        var otroItem2 = await CrearItemCompleto(4, "Otro Item 2", catalogo);
+
+        await _clusterService.ConfirmarDuplicados(miembro.Id, otroItem1.Id, _usuarioId);
+        await _clusterService.ConfirmarDuplicados(miembro.Id, otroItem2.Id, _usuarioId);
+
+        var clusterAntes = await _clusterService.ObtenerClusterPorItem(miembro.Id);
+        Assert.IsNotNull(clusterAntes);
+        Assert.AreEqual(3, clusterAntes.Miembros.Count);
+
+        _auditoriaService.Setup(a => a.LogAccion(It.IsAny<string>(), It.IsAny<string>()))
+                         .Returns(Task.CompletedTask);
+
+        await _clusterService.FusionarMiembros(miembro.Id, canonico.Id);
+
+        var miembroEliminado = await _itemRepositorio.ObtenerPorId(miembro.Id);
+        Assert.IsNull(miembroEliminado);
+
+        
+        var clusterDespues = await _clusterService.ObtenerClusterPorItem(otroItem1.Id);
+        Assert.IsNotNull(clusterDespues);
+        Assert.IsFalse(clusterDespues.Miembros.Any(m => m.Id == miembro.Id));
+        Assert.AreEqual(2, clusterDespues.Miembros.Count);
+    }
+
+    #endregion
+
+    #region Tests para ObtenerTituloCatalogoPorId
+
+    [TestMethod]
+    public async Task ObtenerTituloCatalogoPorId_CuandoExiste_DeberiaRetornarTitulo()
+    {
+        var catalogo = await CrearYGuardarCatalogo(1, "Catálogo de Electrónica");
+
+        var resultado = await _clusterService.ObtenerTituloCatalogoPorId(catalogo.Id);
+
+        Assert.IsNotNull(resultado);
+        Assert.AreEqual("Catálogo de Electrónica", resultado);
+    }
+
+    [TestMethod]
+    public async Task ObtenerTituloCatalogoPorId_CuandoNoExiste_DeberiaRetornarNull()
+    {
+        var resultado = await _clusterService.ObtenerTituloCatalogoPorId(999);
+
+        Assert.IsNull(resultado);
     }
 
     #endregion
