@@ -388,7 +388,8 @@ public async Task EjecutarDeteccionAutomatica(ItemDto itemNuevoDto)
        }
        
        
-       private string GetContentType(string filePath) {
+       private string GetContentType(string filePath) 
+       {
          
            string extension = Path.GetExtension(filePath).ToLowerInvariant();
            
