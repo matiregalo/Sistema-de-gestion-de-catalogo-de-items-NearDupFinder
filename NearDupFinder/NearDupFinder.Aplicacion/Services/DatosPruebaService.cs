@@ -351,10 +351,15 @@ if (items.Count() < MIN_ITEMS)
         foreach (var item in nuevosItems)
             await _itemService.Agregar(item);
 
+        
+        var itemsParaCluster = nuevosItems
+            .OrderBy(x => random.Next())      
+            .Take(MIN_CLUSTERES)              
+            .ToList();
       
-        for (int i = 0; i < MIN_CLUSTERES; i++)
+        foreach (var original in itemsParaCluster)
         {
-            var original = nuevosItems[random.Next(nuevosItems.Count)];
+            
             var catalogo = original.Catalogo;
 
             string tituloDuplicado = original.Titulo switch

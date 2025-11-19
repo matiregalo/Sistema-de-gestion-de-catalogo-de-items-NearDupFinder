@@ -1,0 +1,4 @@
+Id,Titulo,Marca,Modelo,Descripcion,Categoria,Catalogo,ImagenRuta,Precio,Stock
+abc,Notebook HP,HP,250G8,Notebook 15",Tecnología,Electrónica,/images/hp.png,599.99,10
+2,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Accesorios,Electrónica,/images/mouse.png,25,abc
+3,Parlante JBL,JBL,Go3,Parlante portátil,Audio,Electrónica,/images/jbl.png,precio,30

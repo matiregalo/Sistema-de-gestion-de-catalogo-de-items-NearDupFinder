@@ -6,14 +6,15 @@ namespace NearDupFinder.Dominio.Entidades;
 public class Cluster
 {
     public int Id { get; set; }
-    
     public int? CanonicoId { get; set; }  
     public Item? Canonico { get; set; }
- 
-    public List<Item> Miembros { get; set; }
+    public List<Item> Miembros { get; set; } 
     public int CatalogoId { get; private set; }
+    
+    public Catalogo Catalogo { get; set; }
     public int CreadorId { get; private set; }
-
+    
+    public Usuario Creador { get; set; } 
     public Cluster()
     {
         

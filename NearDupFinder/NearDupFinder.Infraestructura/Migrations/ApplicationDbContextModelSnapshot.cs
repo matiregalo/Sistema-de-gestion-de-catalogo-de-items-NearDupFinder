@@ -22,26 +22,6 @@ namespace NearDupFinder.Infraestructura.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("NearDupFinder.Dominio.Catalogo", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Descripcion")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Titulo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Catalogos");
-                });
-
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Auditoria", b =>
                 {
                     b.Property<int>("Id")
@@ -70,6 +50,26 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.ToTable("Auditorias");
                 });
 
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Catalogo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Catalogos");
+                });
+
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Cluster", b =>
                 {
                     b.Property<int>("Id")
@@ -90,6 +90,10 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CanonicoId");
+
+                    b.HasIndex("CatalogoId");
+
+                    b.HasIndex("CreadorId");
 
                     b.ToTable("Clusters");
                 });
@@ -145,7 +149,61 @@ namespace NearDupFinder.Infraestructura.Migrations
 
                     b.HasIndex("CatalogoId");
 
+                    b.HasIndex("ItemAId");
+
+                    b.HasIndex("ItemBId");
+
                     b.ToTable("Detecciones");
+                });
+
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Item", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CatalogoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Categoria")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ClusterId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImagenBase64")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Marca")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Modelo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StockMinimo")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CatalogoId");
+
+                    b.HasIndex("ClusterId");
+
+                    b.ToTable("Items");
                 });
 
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Notificacion", b =>
@@ -220,80 +278,62 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.ToTable("Usuarios");
                 });
 
-            modelBuilder.Entity("NearDupFinder.Dominio.Item", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CatalogoId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Categoria")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ClusterId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Descripcion")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ImagenBase64")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Marca")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Modelo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Precio")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("Stock")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("StockMinimo")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Titulo")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CatalogoId");
-
-                    b.HasIndex("ClusterId");
-
-                    b.ToTable("Items");
-                });
-
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Cluster", b =>
                 {
-                    b.HasOne("NearDupFinder.Dominio.Item", "Canonico")
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Item", "Canonico")
                         .WithMany()
                         .HasForeignKey("CanonicoId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("Canonico");
-                });
-
-            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Deteccion", b =>
-                {
-                    b.HasOne("NearDupFinder.Dominio.Catalogo", "Catalogo")
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Catalogo", "Catalogo")
                         .WithMany()
                         .HasForeignKey("CatalogoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Usuario", "Creador")
+                        .WithMany()
+                        .HasForeignKey("CreadorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Canonico");
+
                     b.Navigation("Catalogo");
+
+                    b.Navigation("Creador");
                 });
 
-            modelBuilder.Entity("NearDupFinder.Dominio.Item", b =>
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Deteccion", b =>
                 {
-                    b.HasOne("NearDupFinder.Dominio.Catalogo", "Catalogo")
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Catalogo", "Catalogo")
+                        .WithMany()
+                        .HasForeignKey("CatalogoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Item", "ItemA")
+                        .WithMany()
+                        .HasForeignKey("ItemAId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Item", "ItemB")
+                        .WithMany()
+                        .HasForeignKey("ItemBId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Catalogo");
+
+                    b.Navigation("ItemA");
+
+                    b.Navigation("ItemB");
+                });
+
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Item", b =>
+                {
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Catalogo", "Catalogo")
                         .WithMany()
                         .HasForeignKey("CatalogoId");
 
@@ -305,6 +345,25 @@ namespace NearDupFinder.Infraestructura.Migrations
                     b.Navigation("Catalogo");
 
                     b.Navigation("Cluster");
+                });
+
+            modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Notificacion", b =>
+                {
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("NearDupFinder.Dominio.Entidades.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Item");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("NearDupFinder.Dominio.Entidades.Cluster", b =>

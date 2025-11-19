@@ -1,0 +1,3 @@
+Id,Titulo,Marca,Modelo,Descripcion,Categoria,Catalogo,ImagenRuta,Precio,Stock
+10,Notebook HP,HP,250G8,Notebook 15",Tecnología,Electrónica,/images/hp.png,599.99,10
+10,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Accesorios,Electrónica,/images/mouse.png,25.50,100

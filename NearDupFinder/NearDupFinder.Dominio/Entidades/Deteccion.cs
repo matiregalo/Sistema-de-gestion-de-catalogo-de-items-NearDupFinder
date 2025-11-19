@@ -5,7 +5,10 @@ public class Deteccion
 {
    public int Id { get; set; }
     public int ItemAId { get; private set; }
+    public Item ItemA { get; private set; }
+   
     public int ItemBId { get; private set; }
+    public Item ItemB { get; private set; }
     public DateTime FechaDeteccion { get; private set; }
     public string Estado { get; private set; }
     public double JaccardTitulo { get; private set; }
