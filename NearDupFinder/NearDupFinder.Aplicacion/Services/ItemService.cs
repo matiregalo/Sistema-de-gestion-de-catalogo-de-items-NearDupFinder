@@ -39,6 +39,8 @@ namespace NearDupFinder.Aplicacion.Services;
        {
            var item = ItemDto.ToEntity(itemDto);
            
+            item.Validar();
+           
             await _repositorio.Agregar(item);
             itemDto.Id = item.Id;
             await EjecutarDeteccionAutomatica(itemDto);
@@ -85,6 +87,8 @@ namespace NearDupFinder.Aplicacion.Services;
                throw new ItemNotFoundException($"Item con ID {itemDto.Id} no encontrado.");
            }
            
+          
+           
            var tituloOriginal = itemOriginal.Titulo;
            var descripcionOriginal = itemOriginal.Descripcion;
            var marcaOriginal = itemOriginal.Marca;
@@ -96,6 +100,8 @@ namespace NearDupFinder.Aplicacion.Services;
            var imagenBase64Original = itemOriginal.ImagenBase64;
            
            var item = ItemDto.ToEntity(itemDto);
+           
+           item.Validar();
            
            await _repositorio.Actualizar(item);
            

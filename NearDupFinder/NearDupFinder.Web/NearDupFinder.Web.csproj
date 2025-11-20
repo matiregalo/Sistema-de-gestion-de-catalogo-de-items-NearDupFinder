@@ -29,7 +29,6 @@
    
     
     <ItemGroup>
-      <Folder Include="Auth\" />
       <Folder Include="wwwroot\imagenes\" />
     </ItemGroup>
 
