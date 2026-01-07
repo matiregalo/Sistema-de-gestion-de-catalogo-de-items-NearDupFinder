@@ -1,0 +1,90 @@
+<step title="Incoming Request" date="2026-01-07T19:09:53.904" instance="3a1d11" url="/api/publish?type=zip" method="POST" type="request" pid="5420,2,7" Cache-Control="no-cache" Content-Length="11218923" Content-Type="application/octet-stream" Accept="*/*" Accept-Encoding="gzip, deflate" Authorization="Bea..." Host="neardupfinder-web-dyewecbvd2g0fkev.scm.brazilsouth-01.azurewebsites.net" User-Agent="AZURECLI/2.81.0 (MSI)" x-ms-client-request-id="5f581f8b-ebfc-11f0-80bc-a8a15963d674" X-ARR-LOG-ID="5f581f8b-ebfc-11f0-80bc-a8a15963d674" CLIENT-IP="186.53.219.146:62755" X-SITE-DEPLOYMENT-ID="neardupfinder-web" WAS-DEFAULT-HOSTNAME="neardupfinder-web-dyewecbvd2g0fkev.scm.brazilsouth-01.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip" >
+  <step title="Cleanup Xml Logs" date="2026-01-07T19:09:53.922" /><!-- duration: 0ms -->
+  <step title="OneDeploy" date="2026-01-07T19:09:54.235" >
+    <step title="Starting PushDeployAsync" date="2026-01-07T19:09:54.326" /><!-- duration: 0ms -->
+    <step title="Updating shutdown sentinel last write time" date="2026-01-07T19:09:54.516" SemaphoreCount="7" /><!-- duration: 13ms -->
+    <step title="LockFile &apos;C:\home\site\locks\deployments.lock&apos; acquired" date="2026-01-07T19:09:54.560" /><!-- duration: 16ms -->
+    <step title="Saving request content to C:\local\Temp\zipdeploy\i3u1sli1.zip" date="2026-01-07T19:09:54.576" >
+      <step title="Total 11,218,923 bytes written to C:\local\Temp\zipdeploy\i3u1sli1.zip" date="2026-01-07T19:09:54.938" /><!-- duration: 13ms -->
+    </step><!-- duration: 375ms -->
+    <step title="LockFile &apos;C:\home\site\locks\deployments.lock&apos; released" date="2026-01-07T19:09:54.967" /><!-- duration: 0ms -->
+    <step title="Deleting shutdown sentinel file" date="2026-01-07T19:09:54.982" SemaphoreCount="8" /><!-- duration: 0ms -->
+    <step title="Starting FetchDeploy" date="2026-01-07T19:09:54.998" /><!-- duration: 0ms -->
+    <step title="Attempting to fetch target branch HEAD" date="2026-01-07T19:09:55.014" /><!-- duration: 0ms -->
+    <step title="Updating shutdown sentinel last write time" date="2026-01-07T19:09:55.045" SemaphoreCount="7" /><!-- duration: 16ms -->
+    <step title="LockFile &apos;C:\home\site\locks\deployments.lock&apos; acquired" date="2026-01-07T19:09:55.076" /><!-- duration: 16ms -->
+    <step title="Performing fetch based deployment" date="2026-01-07T19:09:55.110" >
+      <step title="Creating temporary deployment" date="2026-01-07T19:09:55.123" /><!-- duration: 141ms -->
+      <step title="Fetching changes." date="2026-01-07T19:09:55.467" /><!-- duration: 16ms -->
+      <step title="Starting LocalZipHandler" date="2026-01-07T19:09:55.498" /><!-- duration: 16ms -->
+      <step title="Starting LocalZipFetch" date="2026-01-07T19:09:55.514" /><!-- duration: 16ms -->
+      <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file C:\local\Temp\zipdeploy\i3u1sli1.zip (10.70 MB) to C:\local\Temp\zipdeploy\extracted" date="2026-01-07T19:09:55.545" /><!-- duration: 0ms -->
+      <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file C:\local\Temp\zipdeploy\i3u1sli1.zip (10.70 MB) to C:\local\Temp\zipdeploy\extracted" date="2026-01-07T19:09:55.561" >
+        <step title="Extracting 153 entries to C:\local\Temp\zipdeploy\extracted directory" date="2026-01-07T19:09:55.639" >
+          <step title="Extracting to C:\local\Temp\zipdeploy\extracted\Annytab.Stemmer.dll ..." date="2026-01-07T19:09:55.639" /><!-- duration: 50ms -->
+          <step title="Extracting to C:\local\Temp\zipdeploy\extracted\appsettings.Development.json ..." date="2026-01-07T19:09:55.701" /><!-- duration: 0ms -->
+          <step title="Extracting to C:\local\Temp\zipdeploy\extracted\appsettings.json ..." date="2026-01-07T19:09:55.701" /><!-- duration: 16ms -->
+          <step title="Extracting to C:\local\Temp\zipdeploy\extracted\Azure.Core.dll ..." date="2026-01-07T19:09:55.717" /><!-- duration: 16ms -->
+          <step title="Extracting to C:\local\Temp\zipdeploy\extracted\Azure.Identity.dll ..." date="2026-01-07T19:09:55.751" /><!-- duration: 12ms -->
+          <step title="Omitting extracting file traces ..." date="2026-01-07T19:09:55.764" /><!-- duration: 130ms -->
+        </step><!-- duration: 2034ms -->
+      </step><!-- duration: 2125ms -->
+      <step title="None repository commit" date="2026-01-07T19:09:57.703" >
+        <step title="Commit id: 0036fd4c76264d9591a32d74dc67ecd0" date="2026-01-07T19:09:57.733" Message="OneDeploy" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 15ms -->
+      </step><!-- duration: 45ms -->
+      <step title="Before sending BuildRequestReceived status to /api/updatedeploystatus" date="2026-01-07T19:09:57.764" /><!-- duration: 0ms -->
+      <step title="DeploymentManager.Deploy(id:0036fd4c76264d9591a32d74dc67ecd0)" date="2026-01-07T19:09:57.779" >
+        <step title="Collecting changeset information" date="2026-01-07T19:09:57.795" /><!-- duration: 80ms -->
+        <step title="Updating submodules" date="2026-01-07T19:09:57.889" >
+          <step title="Updating submodules." date="2026-01-07T19:09:57.951" /><!-- duration: 0ms -->
+        </step><!-- duration: 94ms -->
+        <step title="Preparing deployment for commit id &apos;0036fd4c76&apos;." date="2026-01-07T19:09:58.076" /><!-- duration: 16ms -->
+        <step title="Determining deployment builder" date="2026-01-07T19:09:58.173" >
+          <step title="Builder is OneDeployBuilder" date="2026-01-07T19:09:58.186" /><!-- duration: 0ms -->
+        </step><!-- duration: 28ms -->
+        <step title="Copying SSH keys" date="2026-01-07T19:09:58.232" /><!-- duration: 0ms -->
+        <step title="Building" date="2026-01-07T19:09:58.248" >
+          <step title="Running build. Project type: OneDeploy" date="2026-01-07T19:09:58.295" /><!-- duration: 16ms -->
+          <step title="Copying the manifest" date="2026-01-07T19:09:58.389" /><!-- duration: 16ms -->
+          <step title="Clean deploying to C:\home\site\wwwroot" date="2026-01-07T19:09:58.482" /><!-- duration: 16ms -->
+          <step title="Generating deployment script." date="2026-01-07T19:09:58.592" /><!-- duration: 16ms -->
+          <step title="Generating deployment script" date="2026-01-07T19:09:58.607" >
+            <step title="Using cached version of the deployment script for command: -y --no-dot-deployment -r &quot;C:\local\Temp\zipdeploy\extracted&quot; -o &quot;C:\home\site\deployments\tools&quot; --basic --sitePath &quot;C:\local\Temp\zipdeploy\extracted&quot;" date="2026-01-07T19:09:58.782" /><!-- duration: 13ms -->
+            <step title="Using cached version of deployment script (command: &apos;azure -y --no-dot-deployment -r &quot;C:\local\Temp\zipdeploy\extracted&quot; -o &quot;C:\home\site\deployments\tools&quot; --basic --sitePath &quot;C:\local\Temp\zipdeploy\extracted&quot;&apos;)." date="2026-01-07T19:09:58.826" /><!-- duration: 0ms -->
+          </step><!-- duration: 250ms -->
+          <step title="Running deployment command..." date="2026-01-07T19:09:58.936" /><!-- duration: 16ms -->
+          <step title="Command: &quot;C:\home\site\deployments\tools\deploy.cmd&quot;" date="2026-01-07T19:09:58.967" /><!-- duration: 0ms -->
+          <step title="Executing external process" date="2026-01-07T19:09:59.018" type="process" path="starter.cmd" arguments="&quot;C:\home\site\deployments\tools\deploy.cmd&quot;" >
+            <step title="Handling Basic Web Site deployment." date="2026-01-07T19:10:00.326" /><!-- duration: 19ms -->
+            <step title="Creating app_offline.htm" date="2026-01-07T19:10:02.311" /><!-- duration: 0ms -->
+            <step title="KuduSync.NET from: &apos;C:\local\Temp\zipdeploy\extracted&apos; to: &apos;C:\home\site\wwwroot&apos;" date="2026-01-07T19:10:02.389" /><!-- duration: 0ms -->
+            <step title="Copying file: &apos;NearDupFinder.Aplicacion.dll&apos;" date="2026-01-07T19:10:02.499" /><!-- duration: 0ms -->
+            <step title="Copying file: &apos;NearDupFinder.Aplicacion.pdb&apos;" date="2026-01-07T19:10:02.911" /><!-- duration: 171ms -->
+            <step title="Copying file: &apos;NearDupFinder.Dominio.dll&apos;" date="2026-01-07T19:10:03.186" /><!-- duration: 0ms -->
+            <step title="Copying file: &apos;NearDupFinder.Dominio.pdb&apos;" date="2026-01-07T19:10:03.233" /><!-- duration: 0ms -->
+            <step title="Copying file: &apos;NearDupFinder.Infraestructura.dll&apos;" date="2026-01-07T19:10:03.248" /><!-- duration: 0ms -->
+            <step title="Copying file: &apos;NearDupFinder.Infraestructura.pdb&apos;" date="2026-01-07T19:10:03.264" /><!-- duration: 16ms -->
+            <step title="Copying file: &apos;NearDupFinder.Interfaces.dll&apos;" date="2026-01-07T19:10:03.295" /><!-- duration: 0ms -->
+            <step title="Copying file: &apos;NearDupFinder.Interfaces.pdb&apos;" date="2026-01-07T19:10:03.311" /><!-- duration: 0ms -->
+            <step title="Deleting app_offline.htm" date="2026-01-07T19:10:03.326" /><!-- duration: 16ms -->
+            <step title="Finished successfully." date="2026-01-07T19:10:03.359" /><!-- duration: 0ms -->
+          </step><!-- duration: 4355ms -->
+          <step title="Build completed succesfully." date="2026-01-07T19:10:03.451" /><!-- duration: 16ms -->
+          <step title="Running post deployment command(s)..." date="2026-01-07T19:10:03.529" /><!-- duration: 16ms -->
+          <step title="Requesting site restart" date="2026-01-07T19:10:03.764" /><!-- duration: 0ms -->
+          <step title="Requesting site restart" date="2026-01-07T19:10:03.764" /><!-- duration: 16ms -->
+          <step title="Requesting site restart. Attempt #1" date="2026-01-07T19:10:03.858" /><!-- duration: 0ms -->
+          <step title="Requesting site restart. Attempt #1" date="2026-01-07T19:10:03.904" /><!-- duration: 31ms -->
+          <step title="Successfully requested a restart. Attempt #1" date="2026-01-07T19:10:05.688" /><!-- duration: 0ms -->
+          <step title="Successfully requested a restart. Attempt #1" date="2026-01-07T19:10:05.701" /><!-- duration: 16ms -->
+          <step title="Deployment successful. DEPLOYMENTINFO: deploymentPath = OneDeploy, deployer = OneDeploy, os = windows, sku = Basic, siteName = neardupfinder-web, siteHostName = neardupfinder-web-dyewecbvd2g0fkev.brazilsouth-01.azurewebsites.net, deploymentStatus = Success" date="2026-01-07T19:10:05.826" /><!-- duration: 0ms -->
+        </step><!-- duration: 7906ms -->
+      </step><!-- duration: 8375ms -->
+      <step title="Cleaning up temp files" date="2026-01-07T19:10:06.170" /><!-- duration: 0ms -->
+      <step title="Skip function trigger and logicapp sync because function is not enabled." date="2026-01-07T19:10:06.203" /><!-- duration: 0ms -->
+    </step><!-- duration: 11170ms -->
+    <step title="LockFile &apos;C:\home\site\locks\deployments.lock&apos; released" date="2026-01-07T19:10:06.295" /><!-- duration: 16ms -->
+    <step title="Deleting shutdown sentinel file" date="2026-01-07T19:10:06.326" SemaphoreCount="8" /><!-- duration: 0ms -->
+  </step><!-- duration: 12107ms -->
+  <step title="Outgoing response" date="2026-01-07T19:10:06.342" type="response" statusCode="200" statusText="OK" Server="Microsoft-IIS/10.0" x-ms-request-id="5f581f8b-ebfc-11f0-80bc-a8a15963d674" Cache-Control="private" X-AspNet-Version="4.0.30319" /><!-- duration: 16ms -->
+</step><!-- duration: 12453ms -->

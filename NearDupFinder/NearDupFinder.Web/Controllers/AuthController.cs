@@ -14,10 +14,12 @@ namespace NearDupFinder.Web.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly ILoginService _authService;
+    private readonly ILogger<AuthController> _logger;
 
-    public AuthController(ILoginService authService)
+    public AuthController(ILoginService authService, ILogger<AuthController> logger)
     {
         _authService = authService;
+        _logger = logger;
     }
 
     [HttpPost("login")]
@@ -56,6 +58,16 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
+            // Log detallado del error
+            _logger.LogError(ex, "Error en login para email: {Email}. Error: {Message}, StackTrace: {StackTrace}, InnerException: {InnerException}", 
+                model.Email, ex.Message, ex.StackTrace, ex.InnerException?.Message);
+            
+            Console.WriteLine($"=== ERROR EN LOGIN ===");
+            Console.WriteLine($"Email: {model.Email}");
+            Console.WriteLine($"Error: {ex.Message}");
+            Console.WriteLine($"StackTrace: {ex.StackTrace}");
+            Console.WriteLine($"InnerException: {ex.InnerException?.Message}");
+            
             var errorUrl =
                 $"/login?MensajeError={Uri.EscapeDataString("Error de servicio. No se pudo conectar a la base de datos.")}";
             return Redirect(errorUrl);
