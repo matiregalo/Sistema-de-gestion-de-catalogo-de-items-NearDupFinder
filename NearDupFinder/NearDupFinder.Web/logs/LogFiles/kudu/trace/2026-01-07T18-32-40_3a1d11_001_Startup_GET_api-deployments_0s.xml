@@ -1,3 +1,0 @@
-<step title="Startup Request" date="2026-01-07T18:32:40.120" instance="3a1d11" url="/api/deployments/?$orderby=ReceivedTime%20desc&amp;$top=20&amp;api-version=2022-03-01" method="GET" type="request" pid="5824,2,7" ScmType="None" >
-  <step title="Cleanup Xml Logs" date="2026-01-07T18:32:40.151" /><!-- duration: 30ms -->
-</step><!-- duration: 80ms -->
